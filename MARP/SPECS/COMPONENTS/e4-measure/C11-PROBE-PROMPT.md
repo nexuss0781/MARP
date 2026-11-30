@@ -35,6 +35,7 @@ C11 proposes/records measurements only. It must **not** emit terms/candidates/no
   Result<bool> verify_period(Source&, const Observation&);
   u64 ilog2_q24(u64 x);
   ```
+- **ChangePoint authority (amended, E4-I13):** `probe` for `ChangePoint` consumes the C10 evidence tuple (§4.5.1) for the segment; it does not recompute §4.5 and does not inspect bytes outside the recorded evidence range `E`. C10 MUST expose that tuple read-only. `ChangePoint` locality is governed by E4-I13, not E4-I7.
 - **Period rule:** reported only when `verified=true` (full byte check `b[i]==b[i-p]` for all `i>=p`). `verified=false` must not be reported.
 - **Errors:** `Io` unreadable/short; `Invalid` segment outside input, period present with `verified=false`, sample window outside range, contract violations; `Limit` count/range caps. No throw/panic.
 - **No FP/locale/clock/random/global mutable state.**

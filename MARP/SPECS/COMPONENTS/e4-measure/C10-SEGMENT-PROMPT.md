@@ -32,6 +32,7 @@ C10 measures structure boundaries only. It must **not** build terms/candidates, 
   struct Segment { BigInt begin, end; u32 depth; u8 level; };
   Result<std::vector<Segment>> segment(Source&, const Provenance&, const Policy&, std::vector<Segment>* tree = nullptr);
   ```
+- **Change-point evidence (amended, §4.5.1):** C10 MUST expose, for any segment whose `begin` is an inserted change point, the read-only evidence tuple `(b, E_begin, E_end, W=4096, hop=2048, cap, dedup_window=2048)` with `E = [max(0,b-4096), min(L,b+4096))`. C11 consumes it; C10 applies the global cap/dedup over the full input and does not recompute them on `E`.
 - **Invariants:** S1 leaves partition `[0,L)` exactly (sorted, contiguous, no gap/overlap); S2 node = union of children; S3 non-empty leaf `begin<end` (empty input => one `[0,0)`); S4 depends only on bytes, `SCALES`, fixed constants; S5 independent of thread count/completion order. E4-I1,E4-I3,E4-I8,E4-I9,E4-I11,E4-I12 apply.
 - **Fixed-point (no FP):** `ilog2_q24`, `H0_q24`, zero-frac Q24 as defined (§4.2, §4.5) using integer/128-bit intermediates; KAT-pinned where specified.
 - **Effort:** selects scales/probe budget context per §4.10 (scales set by effort level as specified); effort never changes exactness of boundaries/values produced.

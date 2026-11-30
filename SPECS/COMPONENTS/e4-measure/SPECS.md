@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | **Document ID** | MARP2-E4 |
-| **Version** | 1.0 |
-| **Status** | Normative for E4. Derived from `SPECS-V2.md`. |
+| **Version** | 1.1 |
+| **Status** | Normative for E4. Derived from `SPECS-V2.md`. Amended 2026-12-01: ChangePoint authority boundary (E4-I13, §4.5.1) resolves the C11 locality conflict. |
 | **Parent** | `MARP/SPECS/SPECS-V2.md` |
 | **Decomposition** | `MARP/SPECS/COMPONENTS-V2.md` |
 | **Depends on** | E1 (frozen). E4 MUST NOT link E2–E7. Gate ordering still requires `E2-G`. |
@@ -186,6 +186,16 @@ Change points are added to `B_64` before dedup:
 
 The cap and thresholds are format constants. They make the boundary set finite and deterministic; they do not claim optimal segmentation.
 
+#### 4.5.1 Change-point evidence record (normative)
+
+For every boundary `b` inserted by §4.5, C10 records, in the segment tree / gate corpus, the tuple
+
+```
+(b, E_begin, E_end, W=4096, hop=2048, cap=L/2048+16, dedup_window=2048)
+```
+
+where `E = [max(0, b - 4096), min(L, b + 4096))` is the **evidence range**. This tuple is the only authority for a `ChangePoint` observation's reproducibility. The global cap and dedup are applied over the full input during C10 and are **not** recomputed on `E`; `E` is used only to (a) verify the local entropy/zero-frac deltas that justified `b`, and (b) make the observation independently checkable. C10 MUST expose this tuple read-only for any segment whose `begin` is an inserted change point; C11 consumes it and MUST NOT recompute §4.5.
+
 ### 4.6 Segment tree
 
 `B_k` denotes the boundary set for `SCALES[k]`, with `k = 0` finest.
@@ -242,6 +252,8 @@ struct Observation {
 
 No field is a `double`. No field may be omitted. An observation without `where` is invalid. A field not used by its kind is zero.
 
+For `ChangePoint`, `where = [b, next_boundary)` is the segment produced by C10 whose `begin` is `b`; it is always valid because C10 emits it. The evidence range `E` (§4.5.1) is recorded separately in the gate corpus (`segments.tsv`/`observations.tsv` as `evidence_begin`, `evidence_end`) and need not equal `where`; `E` may be larger than `where`, in particular when the segment is shorter than 8192 bytes.
+
 ### 4.8 Probe definitions
 
 All probes are exact and deterministic.
@@ -259,7 +271,7 @@ All probes are exact and deterministic.
 | `AffineFit` | `b[i]=(a+i·s) mod 256` over the whole range | 1 if exact fit | `a \| (s<<8)` |
 | `QuadraticFit` | second difference constant over the whole range | 1 if exact fit | `d2` |
 | `Stride` | best stride from `{2,3,4,8,16,32,64,256,4096}` if it lowers H0 by `>= 0.5 bit` | `H_q24` | `stride` |
-| `ChangePoint` | a boundary inserted by §4.5 | 1 | `offset` |
+| `ChangePoint` | a boundary inserted by §4.5; reproducibility governed by E4-I13 evidence range `E` and the recorded fixed parameters. The observation does not claim that bytes outside `E` were inspected. | 1 | `offset` |
 
 `Period` reports its value in the `period` field; `digest` holds the SHA-256 prefix of the connection polynomial for `BitComplexity` and is zero for every other kind. Entropy and fraction kinds use Q24.24 in `value`; exact-integer kinds use `value` as an integer.
 
@@ -318,6 +330,8 @@ The pass reads the input once. It hashes and rolls the gear hash simultaneously.
 
 Segmentation may read the input multiple times, once per scale, but every read is deterministic. Change-point detection reads the input once at window granularity.
 
+**Change-point evidence tuple (C10 contract).** For any segment whose `begin` is an inserted change point, C10 MUST expose read-only the tuple `(b, E_begin, E_end, W=4096, hop=2048, cap, dedup_window=2048)` defined in §4.5.1. C11 consumes this tuple; it MUST NOT recompute §4.5. C10 evidence is committed in the gate corpus so that a `ChangePoint` observation is independently reproducible.
+
 ### 5.3 Probe
 
 | operation | precondition | postcondition |
@@ -326,6 +340,8 @@ Segmentation may read the input multiple times, once per scale, but every read i
 | `verify_period(source, obs)` | `obs.kind = Period` | full byte verification; `verified` true only on success |
 
 `probe` never returns a term, candidate, or node. Its return type contains none.
+
+For `ChangePoint`, `probe` reads the C10 evidence tuple (§4.5.1) for the segment and records `evidence_begin`/`evidence_end` in the gate corpus; it does not inspect bytes outside that range and does not recompute §4.5.
 
 ### 5.4 Merge
 
@@ -343,12 +359,13 @@ Parallel work is merged by **segment begin offset**, then by `ProbeKind` ordinal
 | E4-I4 | Every `Period` with `verified = true` passes the full byte check. |
 | E4-I5 | No field is floating point. |
 | E4-I6 | No probe writes to an `Ir` or returns a term. |
-| E4-I7 | Every observation's range lies inside its segment and inside the input. |
+| E4-I7 | Every observation's `where` lies inside its segment and inside the input, **except** `ChangePoint`, whose `where` is the segment whose `begin` is `b` and whose reproducibility is governed by E4-I13. |
 | E4-I8 | Boundaries are independent of the probe results; probes never move boundaries. |
 | E4-I9 | The leaves partition the input exactly. |
 | E4-I10 | Sampling is recorded; a sampled result never claims full-range observation. |
 | E4-I11 | Re-reading the same range yields the same bytes. |
 | E4-I12 | No global mutable state; parallel probes are isolated. |
+| E4-I13 | **ChangePoint provenance.** A `ChangePoint` observation never asserts locality to its `where`. Its `where` is the inserted boundary's segment (as produced by C10), and its reproducibility is governed by an explicitly recorded evidence range `E = [b − 4096, b + 4096)` clipped to `[0, L)`, plus the fixed parameters `(W=4096, hop=2048, thresholds, cap, dedup_window=2048)`. Re-running §4.5 on `E` with those parameters (and the global grid/cap/dedup state recorded in the gate corpus) must reproduce the identical `verified` result. Mutating bytes outside `E` must not change the observation; mutating bytes inside `E` may. |
 
 ---
 
@@ -362,7 +379,7 @@ Parallel work is merged by **segment begin offset**, then by `ProbeKind` ordinal
 | O8.4 | leaves partition the input | gap/overlap scan |
 | O8.5 | every observation reproduces from its `where` and parameters | re-run each probe |
 | O8.6 | every verified period satisfies the full byte check | independent scan |
-| O8.7 | observations are local: bytes outside `where` do not affect them | mutation outside range |
+| O8.7 | observations are local: bytes outside the recorded range do not affect them (`where` for all kinds except `ChangePoint`, whose recorded range is `E` per E4-I13) | mutation outside range |
 | O8.8 | fixed-point and integer KATs match the independent oracle | pinned table |
 | O8.9 | every probe kind, every bit plane, and the sampled path are exercised | coverage counters |
 | O8.10 | change points are detected at a pinned sharp boundary within 1 MiB | pinned fixture |
@@ -508,11 +525,11 @@ The corpus is generated from a fixed seed; every fixture's SHA-256 is recorded. 
    - require identical `value`, `aux`, `period`, `digest`, `sampled`, `sample_count`, `param`;
    - require `where` inside its segment and the source.
 7. For every `Period` with `verified = true`: independently scan the range and require `b[i] = b[i-p]` for all `i >= p`. For `verified = false`, require the observation is absent (the API must not report an unverified period).
-8. Locality: for each fixture, mutate one byte outside a selected observation's range; require that observation to be identical. Repeat for 100 observations across fixtures.
+8. Locality: for each fixture, mutate one byte outside a selected observation's recorded range; require that observation to be identical. For `ChangePoint`, mutate one byte outside its recorded evidence range `E` (§4.5.1); mutating a byte inside `E` is permitted to change `verified` and must be re-checked. Repeat for 100 observations across fixtures, including at least one `ChangePoint`.
 9. Compare `ilog2_q24` and every entropy value against H3's independent integer implementation on `M-KAT` and on 1 000 random count vectors.
 10. Run the 1-vs-4-thread comparison again with the merge deliberately shuffled by completion order; require identical output.
 11. Rename independence: run `provenance`, `segment`, and the full probe set on every `M-NAME` file; require outputs identical to the first, byte-for-byte. Any difference fails `V2-G14`.
-12. Check coverage counters: every `ProbeKind`, all 8 bit planes, `H2` full and sampled paths, `Repeat16` full and sampled paths, every stride in the fixed set, at least one change point on `M-CHANGE`, and at least one exact `AffineFit`, `QuadraticFit`, `Period` with `p < N`, and `Runs` maximum. Any zero counter fails.
+12. Check coverage counters: every `ProbeKind`, all 8 bit planes, `H2` full and sampled paths, `Repeat16` full and sampled paths, every stride in the fixed set, at least one change point on `M-CHANGE`, and at least one exact `AffineFit`, `QuadraticFit`, `Period` with `p < N`, and `Runs` maximum. At least one `ChangePoint` observation must have a segment shorter than 8192 bytes (proving the evidence-range path, not the locality shortcut). Any zero counter fails.
 13. Assert `M-CHANGE` yields a change point within 1 MiB of the zero→random boundary.
 14. Write one row per check; PASS only if every row is `PASS`.
 
