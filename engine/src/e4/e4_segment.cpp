@@ -358,6 +358,74 @@ MeasureResult<std::vector<u64>> change_points(Source& source) {
 }
 
 // ---------------------------------------------------------------------------
+// Change-point evidence (E4 §4.5.1, E4-I13)
+// ---------------------------------------------------------------------------
+
+// §4.5.1's tuple, recomputed from the recorded evidence range `E` alone.
+//
+// `E` is `[max(0, b-W), min(L, b+W))`: the 4096 bytes on each side of `b`, which
+// is exactly the pair of windows the §4.5 comparison used.  Both windows are
+// therefore full whenever `E` has `2W` bytes, and `verified` reports that the
+// local predicate still holds on those bytes:
+//
+//     dH0 = |H0_q24(E[0,W)) - H0_q24(E[W,2W))| >= 2^24   or
+//     dZ  = |Z_q24(E[0,W))   - Z_q24(E[W,2W))|   >= 2^22
+//
+// The global cap and dedup are deliberately not re-applied: §4.5.1 says they are
+// C10's full-input business and "are not recomputed on `E`".  A clipped `E` (a
+// change point nearer than `W` to an end of the input) cannot hold two full
+// windows, so it is reported with `verified = false` and zero deltas rather than
+// with a claim its bytes do not support.
+MeasureResult<std::vector<ChangeEvidence>> change_point_evidence(Source& source) {
+    const MeasureResult<u64> length_result = source_length(source);
+    if (!length_result.ok()) return length_result.code();
+    const u64 length = length_result.value();
+
+    const MeasureResult<std::vector<u64>> points = scan_change_points(source, length);
+    if (!points.ok()) return points.code();
+
+    const u64 cap = length / kChangeHop + kChangeCapSlack;
+    std::vector<ChangeEvidence> out;
+    out.reserve(points.value().size());
+
+    std::array<u8, static_cast<std::size_t>(2u * kChangeWindow)> pair_buf{};
+    for (const u64 b : points.value()) {
+        ChangeEvidence ev;
+        ev.b = b;
+        ev.begin = (b > kChangeWindow) ? (b - kChangeWindow) : 0u;
+        ev.end = std::min<u64>(length, b + kChangeWindow);
+        ev.window = static_cast<u32>(kChangeWindow);
+        ev.hop = static_cast<u32>(kChangeHop);
+        ev.cap = cap;
+        ev.dedup_window = static_cast<u32>(kChangeDedupBytes);
+
+        // Two complete windows, both inside the input: the only situation in
+        // which the §4.5 comparison is defined on `E`.  `scan_change_points`
+        // already guarantees it (it only reports `W <= i <= L - W`), so this is
+        // a guard, not a second rule: a clipped `E` is reported unverified.
+        const bool two_full_windows = b >= kChangeWindow && b + kChangeWindow <= length;
+        if (two_full_windows) {
+            const std::span<u8> dst(pair_buf.data(), pair_buf.size());
+            if (source.read(BigInt(ev.begin), dst) != MeasureCode::Ok) return MeasureCode::Io;
+            const std::span<const u8> left(pair_buf.data(),
+                                           static_cast<std::size_t>(kChangeWindow));
+            const std::span<const u8> right(pair_buf.data() + kChangeWindow,
+                                            static_cast<std::size_t>(kChangeWindow));
+            const u64 h0_left = h0_q24(left);
+            const u64 h0_right = h0_q24(right);
+            const u64 z_left = zero_frac_q24(left);
+            const u64 z_right = zero_frac_q24(right);
+            ev.delta_h0_q24 = h0_left > h0_right ? h0_left - h0_right : h0_right - h0_left;
+            ev.delta_zero_frac_q24 = z_left > z_right ? z_left - z_right : z_right - z_left;
+            ev.verified = ev.delta_h0_q24 >= kChangeEntropyQ24 ||
+                          ev.delta_zero_frac_q24 >= kChangeZeroFracQ24;
+        }
+        out.push_back(ev);
+    }
+    return out;
+}
+
+// ---------------------------------------------------------------------------
 // Rendering
 // ---------------------------------------------------------------------------
 

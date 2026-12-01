@@ -181,6 +181,60 @@ struct ScaleLevels {
 [[nodiscard]] MeasureResult<std::vector<u64>> change_points(Source& source);
 
 // ---------------------------------------------------------------------------
+// Change-point evidence (§4.5.1, E4-I13) — the C11 handover
+// ---------------------------------------------------------------------------
+
+// §4.5.1: "C10 MUST expose this tuple read-only for any segment whose `begin` is
+// an inserted change point; C11 consumes it and MUST NOT recompute §4.5."
+//
+// One record per inserted change point `b`, in ascending `b`:
+//
+//   b                      the inserted boundary (§4.5)
+//   begin/end              the evidence range `E = [max(0, b-W), min(L, b+W))`
+//   window, hop, cap       format constants (`W`, `W/2`, `L/2048+16`)
+//   dedup_window           the 2048-byte dedup window
+//   verified               the §4.5 predicates still hold on the recorded bytes
+//                          of `E`: both windows are full, and
+//                          `dH0 >= 2^24 || dZ >= 2^22`
+//   delta_h0_q24, delta_zero_frac_q24
+//                          the two deltas the insertion used, recomputed from `E`
+//
+// The tuple is read-only evidence: it belongs to C10, carries no probe result,
+// and is the *only* thing a `ChangePoint` observation may repeat.  It is
+// additive — `segment()` and `tree_text()` are unchanged by it.
+struct ChangeEvidence {
+    u64 b = 0;               // the inserted boundary
+    u64 begin = 0;           // E.begin = max(0, b - W)
+    u64 end = 0;             // E.end   = min(L, b + W)
+    u64 delta_h0_q24 = 0;    // |H0(left) - H0(right)| in Q24
+    u64 delta_zero_frac_q24 = 0;  // |Z(left) - Z(right)| in Q24
+    bool verified = false;   // both full windows present and a threshold met
+    u32 window = 0;          // W
+    u32 hop = 0;             // W / 2
+    u64 cap = 0;             // L / 2048 + 16
+    u32 dedup_window = 0;    // 2048
+};
+
+[[nodiscard]] inline bool operator==(const ChangeEvidence& a, const ChangeEvidence& b) noexcept {
+    return a.b == b.b && a.begin == b.begin && a.end == b.end &&
+           a.delta_h0_q24 == b.delta_h0_q24 &&
+           a.delta_zero_frac_q24 == b.delta_zero_frac_q24 && a.verified == b.verified &&
+           a.window == b.window && a.hop == b.hop && a.cap == b.cap &&
+           a.dedup_window == b.dedup_window;
+}
+[[nodiscard]] inline bool operator!=(const ChangeEvidence& a, const ChangeEvidence& b) noexcept {
+    return !(a == b);
+}
+
+// The §4.5.1 tuples for `source`, ascending by `b`.  Each one is recomputed from
+// its own evidence range `E` only: the global cap and dedup are *not* applied
+// here, exactly as §4.5.1 states ("the global cap and dedup are applied over the
+// full input during C10 and are not recomputed on `E`").  Two consequences the
+// C11 gate measures: every tuple is reproducible from `E` alone, and a byte
+// outside `E` cannot change it.
+[[nodiscard]] MeasureResult<std::vector<ChangeEvidence>> change_point_evidence(Source& source);
+
+// ---------------------------------------------------------------------------
 // Resource caps (E4 §9 `Limit`)
 // ---------------------------------------------------------------------------
 
