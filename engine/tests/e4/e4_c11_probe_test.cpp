@@ -229,25 +229,33 @@ std::pair<u64, u64> ref_repeat16(std::span<const u8> bytes) {
 }
 
 // Textbook Berlekamp–Massey on a `std::vector<int>` of bits, polynomial as ints.
+//
+// Written to be readable and portable, not fast: the indices are `std::size_t`
+// throughout (a signed `i - j` would be a narrowing implicit conversion under
+// `-Wconversion`), every element is explicitly initialised, and the `1 * ...`
+// product keeps both operands `int` so the bit mask is an `int` and not an
+// integer promotion that changes the type of the XOR.
 std::pair<unsigned, std::vector<int>> ref_bm(const std::vector<int>& s) {
-    const int n = static_cast<int>(s.size());
-    std::vector<int> c(static_cast<std::size_t>(n) + 1u, 0);
-    std::vector<int> b(static_cast<std::size_t>(n) + 1u, 0);
-    std::vector<int> t(static_cast<std::size_t>(n) + 1u, 0);
+    const std::size_t n = s.size();
+    std::vector<int> c(n + 1u, 0);
+    std::vector<int> b(n + 1u, 0);
+    std::vector<int> t(n + 1u, 0);
     c[0] = 1;
     b[0] = 1;
-    int l = 0;
-    int m = 1;
-    for (int i = 0; i < n; ++i) {
-        int d = s[static_cast<std::size_t>(i)];
-        for (int j = 1; j <= l; ++j) d ^= c[static_cast<std::size_t>(j)] & s[static_cast<std::size_t>(i - j)];
-        if (d == 1) {
+    std::size_t l = 0;
+    std::size_t m = 1;
+    for (std::size_t i = 0; i < n; ++i) {
+        int d = s[i] != 0 ? 1 : 0;
+        for (std::size_t j = 1; j <= l; ++j) {
+            d ^= (1 * c[j]) & (1 * s[i - j]);
+        }
+        if (d != 0) {
             t = c;
-            for (int j = 0; j + m <= n; ++j) c[static_cast<std::size_t>(j + m)] ^= b[static_cast<std::size_t>(j)];
-            if (2 * l <= i) {
-                l = i + 1 - l;
+            for (std::size_t j = 0; j + m <= n; ++j) c[j + m] ^= b[j];
+            if (2u * l <= i) {
+                l = i + 1u - l;
                 b = t;
-                m = 1;
+                m = 1u;
             } else {
                 ++m;
             }
