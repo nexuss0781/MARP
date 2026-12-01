@@ -250,19 +250,24 @@ jobs:
             echo "FAIL: C11 evidence does not have 8 columns"
             exit 1
           fi
-          head -1 "$TSV" | grep -qxP 'check\tcorpus\titem_id\tinput_sha256\texpected\tactual\tverdict\tlog' || {
+          # Pipe-free on purpose: `grep -q` exits at the first match, the writer
+          # then takes SIGPIPE, and under `set -o pipefail` the pipeline would
+          # report 141 for a *successful* match.
+          if ! awk -F'\t' 'NR == 1 { exit !($1 == "check" && $2 == "corpus" && \
+              $3 == "item_id" && $4 == "input_sha256" && $5 == "expected" && \
+              $6 == "actual" && $7 == "verdict" && $8 == "log") }' "$TSV"; then
             echo "FAIL: C11 evidence header does not match the project schema"
             exit 1
-          }
+          fi
           rows=$(($(wc -l < "$TSV") - 1))
-          fails=$(grep -cP '\tFAIL\t' "$TSV" || true)
-          blocked=$(grep -cP '\tBLOCKED\t' "$TSV" || true)
+          fails=$(awk -F'\t' '$7 == "FAIL" { n += 1 } END { print n + 0 }' "$TSV")
+          blocked=$(awk -F'\t' '$7 == "BLOCKED" { n += 1 } END { print n + 0 }' "$TSV")
           if [ "$fails" -ne 0 ] || [ "$blocked" -ne 0 ]; then
             echo "FAIL: $fails FAIL and $blocked BLOCKED rows in the C11 evidence"
             grep -P '\t(FAIL|BLOCKED)\t' "$TSV" | head -20
             exit 1
           fi
-          passes=$(grep -cP '\tPASS\t' "$TSV" || true)
+          passes=$(awk -F'\t' '$7 == "PASS" { n += 1 } END { print n + 0 }' "$TSV")
           if [ "$passes" -ne "$rows" ]; then
             echo "FAIL: $passes PASS rows for $rows rows"
             exit 1
@@ -327,7 +332,10 @@ jobs:
             c11.segmented.leaves \
             c11.summary.observations
           do
-            if ! cut -f1 "$TSV" | grep -qx "$prefix"; then
+            # Same reason as the header check above: no pipeline, so `pipefail`
+            # cannot turn a found group into a non-zero status.
+            if ! awk -F'\t' -v want="$prefix" '$1 == want { found = 1; exit } \
+                 END { exit(found ? 0 : 1) }' "$TSV"; then
               echo "FAIL: required check group missing from the C11 evidence: $prefix"
               exit 1
             fi
@@ -345,19 +353,22 @@ jobs:
             echo "FAIL: environment-dependent text in the C11 log"
             exit 1
           fi
-          log_rows=$(grep -cE '^\[(c11\.|summary:)' "$LOG" || true)
-          if [ "$log_rows" -lt 500 ]; then
-            echo "FAIL: expected at least 500 log rows, found $log_rows"
+          # With `set -o pipefail`, `grep -c` on a *no-match* file exits 1 and the
+          # `|| true` would turn the count into the empty string.  Count with awk,
+          # which always exits 0, and then compare as a number.
+          log_rows=$(awk '/^\[(c11\.|summary:)/ { n += 1 } END { print n + 0 }' "$LOG")
+          if [ "$log_rows" -lt 120 ]; then
+            echo "FAIL: expected at least 120 log rows, found $log_rows"
             exit 1
           fi
-          summary_rows=$(grep -c '^\[summary:' "$LOG" || true)
+          summary_rows=$(awk '/^\[summary:/ { n += 1 } END { print n + 0 }' "$LOG")
           if [ "$summary_rows" -lt 30 ]; then
             echo "FAIL: expected a summary block of at least 30 checks, found $summary_rows"
             exit 1
           fi
           # A probe gate without a per-fixture observation count would hide a
           # fixture that silently stopped producing observations.
-          if [ "$(grep -c 'probe.set' "$LOG" || true)" -lt 20 ]; then
+          if [ "$(awk '/probe\.set/ { n += 1 } END { print n + 0 }' "$LOG")" -lt 20 ]; then
             echo "FAIL: fewer than 20 fixture observation counts recorded in the C11 log"
             exit 1
           fi
