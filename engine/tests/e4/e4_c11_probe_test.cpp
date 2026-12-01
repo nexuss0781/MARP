@@ -807,7 +807,7 @@ TEST(C11Fits, AffineExact) {
     }
     // One mutation breaks the fit.
     Bytes broken = ramp(4096u, 0u, 1u);
-    broken[2000u] ^= 0x01u;
+    broken.at(2000u) ^= 0x01u;
     EXPECT_EQ(find(probe_bytes(broken), ProbeKind::AffineFit)->value, 0u);
 }
 
@@ -1304,8 +1304,8 @@ TEST(C11Locality, MutationOutsideWhereChangesNothing) {
 
     // Mutate bytes on both sides of the range, keeping the range itself intact.
     Bytes mutated = bytes;
-    for (std::size_t i = 0; i < 5000u; ++i) mutated[i] ^= 0xFFu;
-    for (std::size_t i = 9000u; i < mutated.size(); ++i) mutated[i] ^= 0xA5u;
+    for (std::size_t i = 0; i < 5000u; ++i) mutated.at(i) ^= 0xFFu;
+    for (std::size_t i = 9000u; i < mutated.size(); ++i) mutated.at(i) ^= 0xA5u;
     SpanSource mutated_source(std::span<const u8>(mutated.data(), mutated.size()));
     const auto after = probe(mutated_source, seg, Policy{5});
     ASSERT_TRUE(after.ok());
@@ -1323,7 +1323,7 @@ TEST(C11Locality, MutationInsideWhereChangesSomething) {
     const auto before = probe(source, seg, Policy{5});
     ASSERT_TRUE(before.ok());
     Bytes mutated = bytes;
-    mutated[1234u] ^= 0xFFu;
+    mutated.at(1234u) ^= 0xFFu;
     SpanSource mutated_source(std::span<const u8>(mutated.data(), mutated.size()));
     const auto after = probe(mutated_source, seg, Policy{5});
     ASSERT_TRUE(after.ok());
@@ -1374,7 +1374,7 @@ TEST(C11Locality, ChangePointUsesTheEvidenceRange) {
             // Mutate a byte outside `E`: the observation cannot change.
             Bytes outside = bytes;
             const u64 far = (ev.end + 1024u < bytes.size()) ? (ev.end + 1024u) : 0u;
-            outside[static_cast<std::size_t>(far)] ^= 0xFFu;
+            outside.at(static_cast<std::size_t>(far)) ^= 0xFFu;
             SpanSource outside_source(
                 std::span<const u8>(outside.data(), outside.size()));
             const auto outside_record = probe_changepoint(outside_source, leaf, Policy{5});
@@ -1387,7 +1387,7 @@ TEST(C11Locality, ChangePointUsesTheEvidenceRange) {
             // they do, so may `verified` — but the evidence range itself and the
             // reproducibility contract must still hold.
             Bytes inside = bytes;
-            inside[static_cast<std::size_t>(ev.begin)] ^= 0xFFu;
+            inside.at(static_cast<std::size_t>(ev.begin)) ^= 0xFFu;
             SpanSource inside_source(std::span<const u8>(inside.data(), inside.size()));
             const auto inside_evidence = change_point_evidence(inside_source);
             ASSERT_TRUE(inside_evidence.ok());
