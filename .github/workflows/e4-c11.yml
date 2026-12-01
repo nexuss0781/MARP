@@ -178,13 +178,21 @@ jobs:
           rc=${PIPESTATUS[0]}
           if [ "$rc" -ne 0 ]; then
             echo "::error::C11 build failed (make exit $rc)"
+            # Emit only the compiler diagnostics, with their context lines.  The
+            # runner maps every `::error::` to a check-run annotation and the
+            # annotation API caps how many it returns, so echoing the whole build
+            # log would push the actual diagnostic out of the response.
             n=0
             while IFS= read -r diag; do
               [ -n "$diag" ] || continue
               echo "::error::$diag"
               n=$((n + 1))
-              [ "$n" -lt 40 ] || break
-            done < /tmp/c11_build.log
+              [ "$n" -lt 8 ] || break
+            done < <(grep -nE 'error:|warning:|undefined reference|multiple definition' \
+                       /tmp/c11_build.log | head -8)
+            echo "--- diagnostics (context) ---"
+            grep -nE 'error:|warning:|undefined reference|multiple definition' -A3 \
+              /tmp/c11_build.log | head -40
             exit "$rc"
           fi
           echo "PASS: C11 built warning-free under -Werror"
@@ -460,6 +468,14 @@ jobs:
             sha256sum -c "$sums" > /dev/null
           done
           echo "PASS: C10 still green, all evidence manifests verify, frozen components untouched"
+
+      - name: Upload C11 build log
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e4-c11-build-log
+          path: /tmp/c11_build.log
+          retention-days: 7
 
       - name: Upload C11 evidence artifact
         uses: actions/upload-artifact@v4
