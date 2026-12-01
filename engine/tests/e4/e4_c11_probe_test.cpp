@@ -240,8 +240,8 @@ std::pair<unsigned, std::vector<int>> ref_bm(const std::vector<int>& s) {
     std::vector<int> c(n + 1u, 0);
     std::vector<int> b(n + 1u, 0);
     std::vector<int> t(n + 1u, 0);
-    c[0] = 1;
-    b[0] = 1;
+    c[0u] = 1;
+    b[0u] = 1;
     std::size_t l = 0;
     std::size_t m = 1;
     for (std::size_t i = 0; i < n; ++i) {
@@ -607,7 +607,7 @@ TEST(C11Repeat16, MatchesNaiveCount) {
     cases.push_back({"short-16", splitmix_bytes(16, 0x65ull)});
     {
         Bytes b(600, 0x00u);
-        b[300] = 0x01u;  // one window differs
+        b[300u] = 0x01u;  // one window differs
         cases.push_back({"zeros-with-one-difference", b});
     }
     for (const Case& c : cases) {
@@ -747,15 +747,15 @@ TEST(C11BitComplexity, KnownLinearComplexities) {
     const auto zero = berlekamp_massey(std::vector<u8>(64, 0u));
     EXPECT_EQ(zero.linear_complexity, 0u);
     EXPECT_EQ(zero.polynomial.size(), 1u);
-    EXPECT_EQ(zero.polynomial[0], 1u);
+    EXPECT_EQ(zero.polynomial[0u], 1u);
 
     // 0101…: L = 2, C(x) = 1 + x^2 → bits 0 and 2 set.
     std::vector<u8> alternating(64u);
     for (std::size_t i = 0; i < alternating.size(); ++i) alternating[i] = static_cast<u8>((i & 1u) ? 0u : 1u);
     const auto alt = berlekamp_massey(alternating);
     EXPECT_EQ(alt.linear_complexity, 2u);
-    EXPECT_EQ(alt.polynomial[0] & 0b101u, 0b101u);
-    EXPECT_EQ((alt.polynomial[0] >> 1u) & 1u, 0u);
+    EXPECT_EQ(alt.polynomial[0u] & 0b101u, 0b101u);
+    EXPECT_EQ((alt.polynomial[0u] >> 1u) & 1u, 0u);
 
     // An LFSR of order 8 (x^8 + x^6 + x^5 + x^4 + 1) produces L = 8.
     std::vector<u8> lfsr(512u);
@@ -807,7 +807,7 @@ TEST(C11Fits, AffineExact) {
     }
     // One mutation breaks the fit.
     Bytes broken = ramp(4096, 0u, 1u);
-    broken[2000] ^= 0x01u;
+    broken[2000u] ^= 0x01u;
     EXPECT_EQ(find(probe_bytes(broken), ProbeKind::AffineFit)->value, 0u);
 }
 
@@ -1064,9 +1064,9 @@ TEST(C11Effort, StrideSetMatchesTable) {
     const auto small = probe_stride_set(0u);
     ASSERT_TRUE(small.ok());
     EXPECT_EQ(small.value().count, 3u);
-    EXPECT_EQ(small.value().strides[0], 2u);
-    EXPECT_EQ(small.value().strides[1], 4u);
-    EXPECT_EQ(small.value().strides[2], 8u);
+    EXPECT_EQ(small.value().strides[0u], 2u);
+    EXPECT_EQ(small.value().strides[1u], 4u);
+    EXPECT_EQ(small.value().strides[2u], 8u);
     const auto full = probe_stride_set(5u);
     ASSERT_TRUE(full.ok());
     EXPECT_EQ(full.value().count, 9u);
@@ -1323,7 +1323,7 @@ TEST(C11Locality, MutationInsideWhereChangesSomething) {
     const auto before = probe(source, seg, Policy{5});
     ASSERT_TRUE(before.ok());
     Bytes mutated = bytes;
-    mutated[1234] ^= 0xFFu;
+    mutated[1234u] ^= 0xFFu;
     SpanSource mutated_source(std::span<const u8>(mutated.data(), mutated.size()));
     const auto after = probe(mutated_source, seg, Policy{5});
     ASSERT_TRUE(after.ok());

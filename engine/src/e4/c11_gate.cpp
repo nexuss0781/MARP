@@ -394,8 +394,8 @@ std::pair<unsigned, std::vector<int>> reference_bm(const std::vector<int>& s) {
 
 bool reference_affine(std::span<const u8> bytes, u8* a, u8* step) {
     if (bytes.empty()) return false;
-    *a = bytes[0];
-    *step = bytes.size() >= 2u ? static_cast<u8>(bytes[1] - bytes[0]) : u8{0};
+    *a = bytes[0u];
+    *step = bytes.size() >= 2u ? static_cast<u8>(bytes[1u] - bytes[0u]) : u8{0};
     for (std::size_t i = 0; i < bytes.size(); ++i) {
         const unsigned want = (static_cast<unsigned>(*a) +
                                static_cast<unsigned>(i % 256u) * static_cast<unsigned>(*step)) %
@@ -407,8 +407,8 @@ bool reference_affine(std::span<const u8> bytes, u8* a, u8* step) {
 
 bool reference_quadratic(std::span<const u8> bytes, u8* d2) {
     if (bytes.size() < 3u) return false;
-    *d2 = static_cast<u8>(static_cast<unsigned>(bytes[2]) -
-                          (2u * static_cast<unsigned>(bytes[1])) + bytes[0]);
+    *d2 = static_cast<u8>(static_cast<unsigned>(bytes[2u]) -
+                          (2u * static_cast<unsigned>(bytes[1u])) + bytes[0u]);
     for (std::size_t i = 1; i + 2u < bytes.size(); ++i) {
         const u8 value = static_cast<u8>(static_cast<unsigned>(bytes[i + 2u]) -
                                         (2u * static_cast<unsigned>(bytes[i + 1u])) +
