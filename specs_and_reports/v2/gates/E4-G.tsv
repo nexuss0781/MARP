@@ -1,0 +1,469 @@
+check	fixture	item_id	input_sha256	expected	actual	verdict	log
+corpus.count	E4	M-CORE-through-M-NAME	-	29	29	PASS	complete §12.3 corpus inventory
+corpus.fixture	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0	0	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	1	1	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	1	1	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	2	2	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	1	1	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	255	255	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	256	256	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	257	257	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	4095	4095	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	4096	4096	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	4097	4097	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	63	63	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	64	64	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	65	65	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	112	112	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	5242880	5242880	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	262144	262144	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	1024000	1024000	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.fixture	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	1048576	1048576	PASS	fixed-seed fixture hash
+corpus.observations-preserved	E4	observations.tsv	-	C11 artifact present	preserved	PASS	not overwritten; C11 remains owner
+corpus.segments	E4	segments.tsv	-	written	written	PASS	all tree nodes serialized
+corpus.size	E4	materialised	-	<20MiB	18076725	PASS	measurement corpus size cap
+corpus.write	E4	corpus.tsv	-	written	written	PASS	atomic corpus TSV
+name.independence	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	5 identical outputs	identical	PASS	4 extensions/names + symlink
+precondition	E4-G	C09	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/C09-PROVENANCE.tsv is green
+precondition	E4-G	C10	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/C10-SEGMENT.tsv is green
+precondition	E4-G	C11	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/C11-PROBE.tsv is green
+precondition	E4-G	E0-G	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/E0-G.tsv is green
+precondition	E4-G	E1-G	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/E1-G.tsv is green
+precondition	E4-G	E2-G	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/E2-G.tsv is green
+precondition	E4-G	H3	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/H3-ORACLE.tsv is green
+probe.change-boundary	E4	M-CHANGE	-	within 1MiB of 256KiB	present	PASS	zero-to-random change detected
+probe.coverage.affine	E4-G	AffineFit	-	exact fit	present	PASS	at least one exact affine fit
+probe.coverage.change-point	E4-G	M-CHANGE	-	at least one	present	PASS	M-CHANGE yields ChangePoint
+probe.coverage.kinds	E4-G	all-kinds	-	12	12	PASS	every ProbeKind exercised
+probe.coverage.period	E4-G	Period	-	full-check + p<N	546570	PASS	verified nontrivial period full-scanned
+probe.coverage.planes	E4-G	bit-planes	-	8	8	PASS	all eight planes exercised
+probe.coverage.quadratic	E4-G	QuadraticFit	-	exact fit	present	PASS	at least one exact quadratic fit
+probe.coverage.runs	E4-G	Runs	-	max_run > 0	present	PASS	nonzero Runs maximum observed
+probe.coverage.sample-paths	E4-G	H2-Repeat16	-	exact+sampled	all paths	PASS	H2 and Repeat16 exact and sampled
+probe.coverage.short-change	E4-G	ChangePoint	-	segment <8192B	present	PASS	short ChangePoint segment exercised
+probe.coverage.strides	E4-G	fixed-set	-	9	9	PASS	all fixed stride candidates exercised
+probe.entropy-kat	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	H0 integer reference	match	PASS	M-KAT byte entropy cross-check
+probe.entropy-random	E4	1000-count-vectors	-	1000	match	PASS	H0 integer reference matches every deterministic vector
+probe.fixedpoint-kat	E4	M-KAT	-	14 values	match	PASS	ilog2_q24 matches independent integer reference
+probe.leaf-count	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	65536	65536	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	45639	45639	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	1	1	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	1	1	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	1	1	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	1	1	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	1	1	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	4096	4096	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	9	9	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	5	5	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	9	9	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	83	83	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	95	95	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	91	91	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	1	1	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	1	1	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	2	2	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	4096	4096	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	8	8	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	70539	70539	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	123365	123365	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	16384	16384	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	23401	23401	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	24631	24631	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	24180	24180	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	27151	27151	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	27401	27401	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	24304	24304	PASS	all segmentation leaves passed to probe
+probe.leaf-count	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	65536	65536	PASS	all segmentation leaves passed to probe
+probe.leaf-reproduction	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	every leaf observation exact	1638400	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	every leaf observation exact	1140984	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	every leaf observation exact	25	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	every leaf observation exact	25	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	every leaf observation exact	25	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	every leaf observation exact	25	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	every leaf observation exact	25	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	every leaf observation exact	102400	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	every leaf observation exact	225	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	every leaf observation exact	125	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	every leaf observation exact	225	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	every leaf observation exact	2075	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	every leaf observation exact	2375	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	every leaf observation exact	2275	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	every leaf observation exact	25	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	every leaf observation exact	25	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	every leaf observation exact	50	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	every leaf observation exact	102400	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	every leaf observation exact	200	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	every leaf observation exact	1763475	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	every leaf observation exact	3084130	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	every leaf observation exact	409600	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	every leaf observation exact	585025	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	every leaf observation exact	615775	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	every leaf observation exact	604500	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	every leaf observation exact	678775	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	every leaf observation exact	685025	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	every leaf observation exact	607600	PASS	re-run from identical range and evidence
+probe.leaf-reproduction	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	every leaf observation exact	1638400	PASS	re-run from identical range and evidence
+probe.locality	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	outside byte ignored	identical	PASS	every fixture; observation fields unchanged
+probe.locality-changepoint	E4	M-CHANGE	-	mutate outside evidence E	identical	PASS	ChangePoint tuple remains local
+probe.locality-coverage	E4-G	100-observations	-	>=100 + ChangePoint	725	PASS	outside-range mutation checks
+probe.merge-order	E4	M-CHANGE-8KiB	-	1t=4t after shuffle	identical	PASS	reverse completion order then §5.4 sort
+probe.sample-path	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	H2+Repeat16 exact	exercised	PASS	whole-range path observed
+probe.sample-path	E4	M-SAMPLE-2MiB+1	e9a099c75ef837c28bc91683bee127e463fa0ee10c11fd816f8d2d428c0d610e	H2+Repeat16 sampled	exercised	PASS	whole-range path observed
+probe.strides	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	4096/0;eligible=9	4096/0;eligible=9	PASS	independent conditional-entropy reference
+provenance.gear	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	f5e3c130f6540000	f5e3c130f6540000	PASS	matches independent byte scan
+provenance.gear	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	b072dca65fb64a6a	b072dca65fb64a6a	PASS	matches independent byte scan
+provenance.gear	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0000000000000000	0000000000000000	PASS	matches independent byte scan
+provenance.gear	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	76b9b12f6627fb5a	76b9b12f6627fb5a	PASS	matches independent byte scan
+provenance.gear	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	434bd59e4ce63e5a	434bd59e4ce63e5a	PASS	matches independent byte scan
+provenance.gear	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	7ef535532fa3d3e8	7ef535532fa3d3e8	PASS	matches independent byte scan
+provenance.gear	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	0000000000000000	0000000000000000	PASS	matches independent byte scan
+provenance.gear	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	bf6c2c3debfdd058	bf6c2c3debfdd058	PASS	matches independent byte scan
+provenance.gear	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	8acd2fedbb86f69a	8acd2fedbb86f69a	PASS	matches independent byte scan
+provenance.gear	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	48b2dfe5120bd760	48b2dfe5120bd760	PASS	matches independent byte scan
+provenance.gear	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	79d786b94c66b9ca	79d786b94c66b9ca	PASS	matches independent byte scan
+provenance.gear	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	356aba06d1f89f28	356aba06d1f89f28	PASS	matches independent byte scan
+provenance.gear	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	72f869659c6f56f8	72f869659c6f56f8	PASS	matches independent byte scan
+provenance.gear	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	98240c200d537a1c	98240c200d537a1c	PASS	matches independent byte scan
+provenance.gear	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	e447defdbf97a80e	e447defdbf97a80e	PASS	matches independent byte scan
+provenance.gear	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	abf369558c580d26	abf369558c580d26	PASS	matches independent byte scan
+provenance.gear	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	31f7c45cc63ea22e	31f7c45cc63ea22e	PASS	matches independent byte scan
+provenance.gear	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	b072dca65fb64a6a	b072dca65fb64a6a	PASS	matches independent byte scan
+provenance.gear	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	20b0f469fb2fa460	20b0f469fb2fa460	PASS	matches independent byte scan
+provenance.gear	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	43b3fdd1d6956d00	43b3fdd1d6956d00	PASS	matches independent byte scan
+provenance.gear	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	b23d15cddc686566	b23d15cddc686566	PASS	matches independent byte scan
+provenance.gear	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	0000000000000000	0000000000000000	PASS	matches independent byte scan
+provenance.gear	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	3b26dd9987b11664	3b26dd9987b11664	PASS	matches independent byte scan
+provenance.gear	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	734f5bf6e4270856	734f5bf6e4270856	PASS	matches independent byte scan
+provenance.gear	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	daad80d4f89470f0	daad80d4f89470f0	PASS	matches independent byte scan
+provenance.gear	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	ebb0d6f15a4f4c16	ebb0d6f15a4f4c16	PASS	matches independent byte scan
+provenance.gear	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	516af56251b489b4	516af56251b489b4	PASS	matches independent byte scan
+provenance.gear	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	f7dd925962d4cd7a	f7dd925962d4cd7a	PASS	matches independent byte scan
+provenance.gear	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	0000000000000000	0000000000000000	PASS	matches independent byte scan
+provenance.length	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	1048576	1048576	PASS	exact input length
+provenance.length	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	1048576	1048576	PASS	exact input length
+provenance.length	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0	0	PASS	exact input length
+provenance.length	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	1	1	PASS	exact input length
+provenance.length	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	1	1	PASS	exact input length
+provenance.length	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	2	2	PASS	exact input length
+provenance.length	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	1	1	PASS	exact input length
+provenance.length	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	1048576	1048576	PASS	exact input length
+provenance.length	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	255	255	PASS	exact input length
+provenance.length	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	256	256	PASS	exact input length
+provenance.length	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	257	257	PASS	exact input length
+provenance.length	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	4095	4095	PASS	exact input length
+provenance.length	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	4096	4096	PASS	exact input length
+provenance.length	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	4097	4097	PASS	exact input length
+provenance.length	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	63	63	PASS	exact input length
+provenance.length	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	64	64	PASS	exact input length
+provenance.length	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	65	65	PASS	exact input length
+provenance.length	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	1048576	1048576	PASS	exact input length
+provenance.length	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	112	112	PASS	exact input length
+provenance.length	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	1048576	1048576	PASS	exact input length
+provenance.length	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	5242880	5242880	PASS	exact input length
+provenance.length	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	262144	262144	PASS	exact input length
+provenance.length	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	1024000	1024000	PASS	exact input length
+provenance.length	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	1048576	1048576	PASS	exact input length
+provenance.length	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	1048576	1048576	PASS	exact input length
+provenance.length	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	1048576	1048576	PASS	exact input length
+provenance.length	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	1048576	1048576	PASS	exact input length
+provenance.length	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	1048576	1048576	PASS	exact input length
+provenance.length	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	1048576	1048576	PASS	exact input length
+provenance.seed	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	15542639458788481011	15542639458788481011	PASS	derive_seed reproducible
+provenance.seed	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	9327862182189891955	9327862182189891955	PASS	derive_seed reproducible
+provenance.seed	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	14777452526476645205	14777452526476645205	PASS	derive_seed reproducible
+provenance.seed	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	4573221764944723399	4573221764944723399	PASS	derive_seed reproducible
+provenance.seed	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	14921305824775702632	14921305824775702632	PASS	derive_seed reproducible
+provenance.seed	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	11263483875194083009	11263483875194083009	PASS	derive_seed reproducible
+provenance.seed	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	1460161604807706147	1460161604807706147	PASS	derive_seed reproducible
+provenance.seed	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	13016811572022467536	13016811572022467536	PASS	derive_seed reproducible
+provenance.seed	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	5971149066420722743	5971149066420722743	PASS	derive_seed reproducible
+provenance.seed	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	10777600728412078566	10777600728412078566	PASS	derive_seed reproducible
+provenance.seed	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	2269437597595342797	2269437597595342797	PASS	derive_seed reproducible
+provenance.seed	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	1482702521095518761	1482702521095518761	PASS	derive_seed reproducible
+provenance.seed	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	12774059900602122367	12774059900602122367	PASS	derive_seed reproducible
+provenance.seed	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	14579589912783157120	14579589912783157120	PASS	derive_seed reproducible
+provenance.seed	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	1119778884114138640	1119778884114138640	PASS	derive_seed reproducible
+provenance.seed	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	10635596537496140022	10635596537496140022	PASS	derive_seed reproducible
+provenance.seed	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	10644535711000234902	10644535711000234902	PASS	derive_seed reproducible
+provenance.seed	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	4036228313875833783	4036228313875833783	PASS	derive_seed reproducible
+provenance.seed	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	6744292818580579807	6744292818580579807	PASS	derive_seed reproducible
+provenance.seed	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	10146641310143403123	10146641310143403123	PASS	derive_seed reproducible
+provenance.seed	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	10044086276768143463	10044086276768143463	PASS	derive_seed reproducible
+provenance.seed	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	15598432598925330275	15598432598925330275	PASS	derive_seed reproducible
+provenance.seed	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	17421512075650271148	17421512075650271148	PASS	derive_seed reproducible
+provenance.seed	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	2535870607054461943	2535870607054461943	PASS	derive_seed reproducible
+provenance.seed	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	11791982368420388837	11791982368420388837	PASS	derive_seed reproducible
+provenance.seed	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	12378805938311448870	12378805938311448870	PASS	derive_seed reproducible
+provenance.seed	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	2420206993413510847	2420206993413510847	PASS	derive_seed reproducible
+provenance.seed	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	12886667500767886322	12886667500767886322	PASS	derive_seed reproducible
+provenance.seed	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	15980214420275679612	15980214420275679612	PASS	derive_seed reproducible
+provenance.sha256	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	PASS	matches H3 and corpus digest
+provenance.sha256	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	PASS	matches H3 and corpus digest
+segment.S4	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.S4	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	leaf level 0	PASS	PASS	all returned candidates are finest-scale leaves
+segment.boundaries	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	all 11 independent scale sets	64:65537;256:16385;1024:4097;4096:1025;16384:257;65536:65;262144:17;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	all 11 independent scale sets	64:39439;256:9809;1024:2448;4096:617;16384:158;65536:39;262144:11;1048576:4;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	all 11 independent scale sets	64:1;256:1;1024:1;4096:1;16384:1;65536:1;262144:1;1048576:1;4194304:1;16777216:1;67108864:1;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	all 11 independent scale sets	64:2;256:2;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	all 11 independent scale sets	64:2;256:2;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	all 11 independent scale sets	64:2;256:2;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	all 11 independent scale sets	64:2;256:2;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	all 11 independent scale sets	64:4097;256:1025;1024:257;4096:65;16384:17;65536:5;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	all 11 independent scale sets	64:9;256:4;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	all 11 independent scale sets	64:5;256:3;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	all 11 independent scale sets	64:9;256:4;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	all 11 independent scale sets	64:81;256:17;1024:6;4096:3;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	all 11 independent scale sets	64:89;256:22;1024:7;4096:3;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	all 11 independent scale sets	64:86;256:24;1024:6;4096:3;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	all 11 independent scale sets	64:3;256:2;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	all 11 independent scale sets	64:2;256:2;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	all 11 independent scale sets	64:3;256:2;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	all 11 independent scale sets	64:4097;256:1025;1024:257;4096:65;16384:17;65536:5;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	all 11 independent scale sets	64:8;256:3;1024:2;4096:2;16384:2;65536:2;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	all 11 independent scale sets	64:65537;256:16385;1024:4049;4096:998;16384:251;65536:5;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	all 11 independent scale sets	64:119397;256:29709;1024:7324;4096:1829;16384:432;65536:138;262144:24;1048576:7;4194304:3;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	all 11 independent scale sets	64:16385;256:4097;1024:1025;4096:257;16384:65;65536:17;262144:5;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	all 11 independent scale sets	64:21952;256:5292;1024:1291;4096:322;16384:62;65536:22;262144:11;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	all 11 independent scale sets	64:22949;256:5530;1024:1377;4096:316;16384:78;65536:23;262144:6;1048576:4;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	all 11 independent scale sets	64:22754;256:5314;1024:1346;4096:402;16384:65;65536:5;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	all 11 independent scale sets	64:24321;256:7169;1024:2050;4096:258;16384:17;65536:5;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	all 11 independent scale sets	64:25084;256:6400;1024:1792;4096:513;16384:17;65536:5;262144:2;1048576:2;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	all 11 independent scale sets	64:22734;256:5507;1024:1372;4096:327;16384:81;65536:24;262144:7;1048576:3;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.boundaries	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	all 11 independent scale sets	64:65537;256:16385;1024:4097;4096:1025;16384:257;65536:65;262144:17;1048576:5;4194304:2;16777216:2;67108864:2;	PASS	all boundaries match independent byte-buffer reference
+segment.changepoints	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59			PASS	change points match independent reference
+segment.changepoints	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	260096,262144,264192,522240,524288,526336,784384,786432,788480	260096,262144,264192,522240,524288,526336,784384,786432,788480	PASS	change points match independent reference
+segment.changepoints	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855			PASS	change points match independent reference
+segment.changepoints	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89			PASS	change points match independent reference
+segment.changepoints	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd			PASS	change points match independent reference
+segment.changepoints	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153			PASS	change points match independent reference
+segment.changepoints	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d			PASS	change points match independent reference
+segment.changepoints	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72			PASS	change points match independent reference
+segment.changepoints	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d			PASS	change points match independent reference
+segment.changepoints	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80			PASS	change points match independent reference
+segment.changepoints	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2			PASS	change points match independent reference
+segment.changepoints	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115			PASS	change points match independent reference
+segment.changepoints	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28			PASS	change points match independent reference
+segment.changepoints	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039			PASS	change points match independent reference
+segment.changepoints	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0			PASS	change points match independent reference
+segment.changepoints	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea			PASS	change points match independent reference
+segment.changepoints	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44			PASS	change points match independent reference
+segment.changepoints	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83			PASS	change points match independent reference
+segment.changepoints	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095			PASS	change points match independent reference
+segment.changepoints	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3			PASS	change points match independent reference
+segment.changepoints	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	1046528,1048576,1050624,2095104,2097152	1046528,1048576,1050624,2095104,2097152	PASS	change points match independent reference
+segment.changepoints	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90			PASS	change points match independent reference
+segment.changepoints	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8			PASS	change points match independent reference
+segment.changepoints	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051			PASS	change points match independent reference
+segment.changepoints	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984			PASS	change points match independent reference
+segment.changepoints	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8			PASS	change points match independent reference
+segment.changepoints	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6			PASS	change points match independent reference
+segment.changepoints	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f			PASS	change points match independent reference
+segment.changepoints	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58			PASS	change points match independent reference
+segment.determinism	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.determinism	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	2x1t=2x4t	byte-identical	PASS	boundaries and tree bytes identical
+segment.partition	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.partition	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	[0,L)	exact	PASS	ordered leaves partition the complete input
+segment.soundness	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.soundness	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	S1-S3	PASS	PASS	partition, root containment, depth and level invariants
+segment.tree-reference	E4	M-BITPLANE	f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59	87380	87380	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-CHANGE	e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07	60744	60744	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-CORE-empty	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	1	1	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-CORE-ff	a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89	1	1	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-CORE-one	559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd	1	1	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-CORE-two	38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153	1	1	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-CORE-zero	6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d	1	1	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-COUNT	16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72	5465	5465	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-EDGE-255	4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d	21	21	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-EDGE-256	059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80	16	16	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-EDGE-257	45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2	21	21	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-EDGE-4095	c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115	113	113	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-EDGE-4096	109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28	132	132	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-EDGE-4097	37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039	128	128	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-EDGE-63	a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0	1	1	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-EDGE-64	77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea	1	1	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-EDGE-65	329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44	12	12	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-GRAD	fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83	5465	5465	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-KAT	83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095	19	19	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-LFSR	0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3	98963	98963	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-MIX	fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92	164585	164585	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-NAME	8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90	21848	21848	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-NEAR	72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8	30929	30929	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-RAND	0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051	32533	32533	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-TEXT	ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984	31932	31932	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-TILE	054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8	37975	37975	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-TILE+1	954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6	36940	36940	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-TRANSPOSE	196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f	32145	32145	PASS	full tree matches clean-room recursion
+segment.tree-reference	E4	M-ZERO	30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58	87383	87383	PASS	full tree matches clean-room recursion

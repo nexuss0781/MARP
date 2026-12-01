@@ -1,0 +1,67 @@
+# MARP v2 — E4-G integrated MEASURE gate, isolated C++20 build.
+#
+# Dependencies are limited to frozen E1 + E4 C09/C10/C11 and the standalone
+# H3 clean-room SHA-256 reference. No E3/E5/E6/E7 or application layer objects
+# are linked. E4-G's independent references live only in src/e4g/.
+
+CXX ?= g++
+E4_WARN := -std=c++20 -pedantic -Wall -Wextra -Werror \
+           -Wconversion -Wshadow -Wnull-dereference \
+           -Wdouble-promotion -Wformat=2
+E4_INC := -I. -I../include -I../harness/oracle/include -Isrc/e4g
+E4_CXXFLAGS ?= $(E4_WARN) -O2 $(E4_INC)
+E4_SANFLAGS := $(E4_WARN) -O1 -g -fno-omit-frame-pointer \
+               -fsanitize=address,undefined -fno-sanitize-recover=all $(E4_INC)
+
+E4_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_gear.cpp
+E4_PROVIDER_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
+E4_GATE_SRCS := src/e4g/e4g_provenance.cpp src/e4g/e4g_segment.cpp \
+                src/e4g/e4g_probe.cpp src/e4g/e4g_gate.cpp
+E4_ORACLE_SRC := ../harness/oracle/src/sha256.cpp
+E4_SRCS := $(E4_E1_SRCS) $(E4_PROVIDER_SRCS) $(E4_GATE_SRCS) $(E4_ORACLE_SRC)
+E4_HEADERS := ../include/mapr/e4/e4_measure.hpp ../include/mapr/e4/e4_segment.hpp \
+              ../include/mapr/e4/e4_probe.hpp ../include/mapr/e1_sha256.hpp \
+              ../include/mapr/e1_gear.hpp src/e4g/e4g_common.hpp \
+              src/e4g/e4g_corpus.hpp src/e4g/e4g_reference.hpp \
+              src/e4g/e4g_segment.hpp src/e4g/e4g_probe.hpp \
+              src/e4g/e4g_provenance.hpp ../harness/oracle/include/marp/oracle/oracle.hpp
+
+.PHONY: e4-all e4-gate e4-evidence e4-verify-evidence e4-isolation e4-check e4-clean
+
+e4-all: bin/e4g_gate
+
+e4-gate: bin/e4g_gate
+
+bin/e4g_gate: $(E4_SRCS) $(E4_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(E4_CXXFLAGS) -o $@ $(E4_SRCS) -pthread
+
+e4-evidence: bin/e4g_gate
+	./bin/e4g_gate --root ..
+
+e4-verify-evidence: bin/e4g_gate
+	./bin/e4g_gate --root .. --verify
+
+# Gate isolation: no downstream component object/source may enter the E4-G
+# link, and the E4 component surface itself must remain measurement-only.
+e4-isolation:
+	@echo "Checking E4-G build graph excludes E3/E5/E6/E7 and harness engine code..."
+	@! grep -nE 'src/e[3567]/|src/(e2|e3)g/|harness/(src|include)/' Makefile.e4 \
+	  || { echo "FAIL: forbidden downstream source in E4-G Makefile"; exit 1; }
+	@echo "Checking the frozen E4 library includes only E1/C09/C10/C11..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"](mapr/(e2|e3|e5|e6|e7)/|marp/harness/|mapr/oracle)' \
+	    src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp \
+	    ../include/mapr/e4/e4_measure.hpp ../include/mapr/e4/e4_segment.hpp \
+	    ../include/mapr/e4/e4_probe.hpp \
+	  || { echo "FAIL: forbidden include in E4 library"; exit 1; }
+	@echo "Checking no E3/E5/E6/E7 or term symbols in E4-G binary..."
+	@nm -C bin/e4g_gate > /tmp/e4g_nm.txt
+	@! grep -E 'marp::v2::(Ir|Dag|Candidate|CandidateSet|Atom|Node|discover|induce|select|encode|decode|validate)\b|marp::harness::|marp::v2::e[3567]::' /tmp/e4g_nm.txt \
+	  || { rm -f /tmp/e4g_nm.txt; echo "FAIL: downstream symbol linked into E4-G"; exit 1; }
+	@rm -f /tmp/e4g_nm.txt
+	@echo "E4-G isolation PASS."
+
+e4-check: e4-all e4-isolation e4-verify-evidence
+
+e4-clean:
+	rm -f bin/e4g_gate bin/e4g_gate_san
