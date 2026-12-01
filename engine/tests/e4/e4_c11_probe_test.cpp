@@ -406,7 +406,7 @@ TEST(C11Fixed, ReferenceIsMonotone) {
 // ---------------------------------------------------------------------------
 
 TEST(C11Entropy, SingleSymbolIsZero) {
-    const Bytes bytes(4096, 0x5Au);
+    const Bytes bytes(4096u, 0x5Au);
     const auto obs = probe_bytes(bytes);
     const auto h0 = find(obs, ProbeKind::H0);
     const auto h1 = find(obs, ProbeKind::H1);
@@ -441,11 +441,11 @@ TEST(C11Entropy, H1AndH2MatchIndependentReferences) {
         Bytes bytes;
     };
     std::vector<Case> cases;
-    cases.push_back({"random-4KiB", splitmix_bytes(4096, 0xC11ull)});
-    cases.push_back({"tile-256-8KiB", tile(256, 8192, 0x11ull)});
-    cases.push_back({"ramp-1024", ramp(1024, 7, 3)});
+    cases.push_back({"random-4KiB", splitmix_bytes(4096u, 0xC11ull)});
+    cases.push_back({"tile-256-8KiB", tile(256u, 8192u, 0x11ull)});
+    cases.push_back({"ramp-1024", ramp(1024u, 7u, 3u)});
     cases.push_back({"two-symbol", [] {
-                         Bytes b(777);
+                         Bytes b(777u);
                          for (std::size_t i = 0; i < b.size(); ++i) {
                              b[i] = static_cast<u8>((i % 5u == 0u) ? 0x00u : 0xFFu);
                          }
@@ -513,7 +513,7 @@ TEST(C11Runs, KnownPatterns) {
         EXPECT_EQ(runs->aux, c.longest) << "size=" << c.bytes.size();
     }
     // The helper itself agrees with a direct scan on a random range.
-    const Bytes random = splitmix_bytes(5000, 0x3ull);
+    const Bytes random = splitmix_bytes(5000u, 0x3ull);
     u64 expect_runs = 1u;
     u64 expect_longest = 1u;
     u64 current = 1u;
@@ -540,11 +540,11 @@ TEST(C11Period, SmallestPeriodMatchesNaiveScan) {
     cases.push_back(tile(7u, 700u, 0x21ull));
     cases.push_back(tile(1u, 64u, 0x22ull));
     cases.push_back(tile(64u, 256u, 0x23ull));
-    cases.push_back(ramp(300, 3, 1));
+    cases.push_back(ramp(300u, 3u, 1u));
     for (const std::size_t period : {1u, 2u, 3u, 5u, 17u}) {
         cases.push_back(tile(period, 5u * period + 3u, 0x30ull + period));
     }
-    cases.push_back(splitmix_bytes(500, 0x31ull));
+    cases.push_back(splitmix_bytes(500u, 0x31ull));
     for (const Bytes& bytes : cases) {
         EXPECT_EQ(smallest_period(std::span<const u8>(bytes.data(), bytes.size())),
                   ref_smallest_period(std::span<const u8>(bytes.data(), bytes.size())));
@@ -575,7 +575,7 @@ TEST(C11Period, ReportedAndVerified) {
 }
 
 TEST(C11Period, NoNontrivialPeriodIsReportedAsLength) {
-    const Bytes bytes = splitmix_bytes(4096, 0x51ull);
+    const Bytes bytes = splitmix_bytes(4096u, 0x51ull);
     const auto obs = probe_bytes(bytes);
     const auto period = find(obs, ProbeKind::Period);
     ASSERT_TRUE(period.has_value());
@@ -600,13 +600,13 @@ TEST(C11Repeat16, MatchesNaiveCount) {
         Bytes bytes;
     };
     std::vector<Case> cases;
-    cases.push_back({"random-512", splitmix_bytes(512, 0x61ull)});
+    cases.push_back({"random-512", splitmix_bytes(512u, 0x61ull)});
     cases.push_back({"tile-16-512", tile(16u, 512u, 0x62ull)});
     cases.push_back({"tile-32-1024", tile(32u, 1024u, 0x63ull)});
-    cases.push_back({"short-15", splitmix_bytes(15, 0x64ull)});
-    cases.push_back({"short-16", splitmix_bytes(16, 0x65ull)});
+    cases.push_back({"short-15", splitmix_bytes(15u, 0x64ull)});
+    cases.push_back({"short-16", splitmix_bytes(16u, 0x65ull)});
     {
-        Bytes b(600, 0x00u);
+        Bytes b(600u, 0x00u);
         b[300u] = 0x01u;  // one window differs
         cases.push_back({"zeros-with-one-difference", b});
     }
@@ -646,7 +646,7 @@ TEST(C11Repeat16, DoesNotCountAcrossTheRangeBoundary) {
 
 TEST(C11Skew, KnownPlanes) {
     {
-        const Bytes zeros(1000, 0x00u);
+        const Bytes zeros(1000u, 0x00u);
         const auto obs = probe_bytes(zeros);
         for (u32 plane = 0; plane < 8u; ++plane) {
             const auto skew = find(obs, ProbeKind::Skew, plane);
@@ -656,7 +656,7 @@ TEST(C11Skew, KnownPlanes) {
         }
     }
     {
-        const Bytes ones(1000, 0xFFu);
+        const Bytes ones(1000u, 0xFFu);
         const auto obs = probe_bytes(ones);
         for (u32 plane = 0; plane < 8u; ++plane) {
             EXPECT_EQ(find(obs, ProbeKind::Skew, plane)->value, 1ull << 24) << plane;
@@ -664,7 +664,7 @@ TEST(C11Skew, KnownPlanes) {
     }
     {
         // 0xAA = 10101010: planes 0, 2, 4, 6 are all ones; 1, 3, 5, 7 all zeros.
-        const Bytes alternating(512, 0xAAu);
+        const Bytes alternating(512u, 0xAAu);
         const auto obs = probe_bytes(alternating);
         for (u32 plane = 0; plane < 8u; ++plane) {
             const u64 want = (plane % 2u == 0u) ? (1ull << 24) : 0u;
@@ -673,7 +673,7 @@ TEST(C11Skew, KnownPlanes) {
     }
     {
         // A partial fraction: 1 in 4 bytes has bit 7 set.
-        Bytes bytes(1024, 0x00u);
+        Bytes bytes(1024u, 0x00u);
         for (std::size_t i = 0; i < bytes.size(); i += 4u) bytes[i] = 0x80u;
         const auto obs = probe_bytes(bytes);
         EXPECT_EQ(find(obs, ProbeKind::Skew, 0u)->value, 1ull << 22);  // 0.25
@@ -691,11 +691,11 @@ TEST(C11BitComplexity, LinearComplexityMatchesTextbookBM) {
         Bytes bytes;
     };
     std::vector<Case> cases;
-    cases.push_back({"random-256", splitmix_bytes(256, 0x81ull)});
-    cases.push_back({"zeros-256", Bytes(256, 0x00u)});
-    cases.push_back({"ones-256", Bytes(256, 0xFFu)});
+    cases.push_back({"random-256", splitmix_bytes(256u, 0x81ull)});
+    cases.push_back({"zeros-256", Bytes(256u, 0x00u)});
+    cases.push_back({"ones-256", Bytes(256u, 0xFFu)});
     cases.push_back({"alternating", [] {
-                         Bytes b(256);
+                         Bytes b(256u);
                          for (std::size_t i = 0; i < b.size(); ++i) {
                              b[i] = static_cast<u8>((i & 1u) ? 0xFFu : 0x00u);
                          }
@@ -744,7 +744,7 @@ TEST(C11BitComplexity, LinearComplexityMatchesTextbookBM) {
 
 TEST(C11BitComplexity, KnownLinearComplexities) {
     // All-zero plane: L = 0, digest of C(x) = 1.
-    const auto zero = berlekamp_massey(std::vector<u8>(64, 0u));
+    const auto zero = berlekamp_massey(std::vector<u8>(64u, 0u));
     EXPECT_EQ(zero.linear_complexity, 0u);
     EXPECT_EQ(zero.polynomial.size(), 1u);
     EXPECT_EQ(zero.polynomial[0u], 1u);
@@ -787,10 +787,10 @@ TEST(C11Fits, AffineExact) {
         u8 step;
     };
     const std::vector<Case> cases = {
-        {ramp(4096, 0u, 1u), true, 0x00u, 0x01u},
-        {ramp(4096, 5u, 3u), true, 0x05u, 0x03u},
-        {ramp(4096, 250u, 7u), true, 0xFAu, 0x07u},
-        {Bytes(1000, 0x42u), true, 0x42u, 0x00u},
+        {ramp(4096u, 0u, 1u), true, 0x00u, 0x01u},
+        {ramp(4096u, 5u, 3u), true, 0x05u, 0x03u},
+        {ramp(4096u, 250u, 7u), true, 0xFAu, 0x07u},
+        {Bytes(1000u, 0x42u), true, 0x42u, 0x00u},
         {{0x11u}, true, 0x11u, 0x00u},
         {{}, false, 0x00u, 0x00u},
     };
@@ -806,7 +806,7 @@ TEST(C11Fits, AffineExact) {
         }
     }
     // One mutation breaks the fit.
-    Bytes broken = ramp(4096, 0u, 1u);
+    Bytes broken = ramp(4096u, 0u, 1u);
     broken[2000u] ^= 0x01u;
     EXPECT_EQ(find(probe_bytes(broken), ProbeKind::AffineFit)->value, 0u);
 }
@@ -814,7 +814,7 @@ TEST(C11Fits, AffineExact) {
 TEST(C11Fits, QuadraticExact) {
     {
         // b[i] = i*i mod 256 has a constant second difference of 2.
-        Bytes bytes(1024);
+        Bytes bytes(1024u);
         for (std::size_t i = 0; i < bytes.size(); ++i) {
             bytes[i] = static_cast<u8>((i * i) & 0xFFu);
         }
@@ -827,13 +827,13 @@ TEST(C11Fits, QuadraticExact) {
     }
     {
         // A ramp is the d2 = 0 quadratic.
-        const Bytes ramp_bytes = ramp(1024, 9u, 1u);
+        const Bytes ramp_bytes = ramp(1024u, 9u, 1u);
         const auto fit = find(probe_bytes(ramp_bytes), ProbeKind::QuadraticFit);
         EXPECT_EQ(fit->value, 1u);
         EXPECT_EQ(fit->aux, 0u);
     }
     {
-        const Bytes random = splitmix_bytes(1024, 0x91ull);
+        const Bytes random = splitmix_bytes(1024u, 0x91ull);
         EXPECT_EQ(find(probe_bytes(random), ProbeKind::QuadraticFit)->value, 0u);
     }
     {
@@ -853,7 +853,7 @@ TEST(C11Stride, DetectsColumnStructure) {
         // and odd columns 1 or 3, so every column is constant and H(2) = 0.  The
         // aggregate improves on H0 by the whole 2 bits, and stride 4 ties at 0 —
         // ties choose the smallest stride (R3).
-        Bytes bytes(4096);
+        Bytes bytes(4096u);
         for (std::size_t i = 0; i < bytes.size(); ++i) bytes[i] = static_cast<u8>(i & 3u);
         const auto obs = probe_bytes(bytes);
         const auto stride = find(obs, ProbeKind::Stride);
@@ -867,7 +867,7 @@ TEST(C11Stride, DetectsColumnStructure) {
     {
         // stride 2 structure: even bytes 0x00, odd bytes 0xFF — both columns are
         // constant, so H(2) = 0.
-        Bytes bytes(4096);
+        Bytes bytes(4096u);
         for (std::size_t i = 0; i < bytes.size(); ++i) {
             bytes[i] = static_cast<u8>((i & 1u) ? 0xFFu : 0x00u);
         }
@@ -917,7 +917,7 @@ TEST(C11Stride, EntropyMatchesExplicitStridedReference) {
     // Uniform random bytes: every candidate's aggregate is within a fraction of a
     // bit of the same value, so if a stride is selected it must be an exact
     // reference value below H0.
-    const Bytes random = splitmix_bytes(8192, 0x93ull);
+    const Bytes random = splitmix_bytes(8192u, 0x93ull);
     const auto random_stride = find(probe_bytes(random), ProbeKind::Stride);
     ASSERT_TRUE(random_stride.has_value());
     if (random_stride->aux != 0u) {
@@ -932,7 +932,7 @@ TEST(C11Stride, EntropyMatchesExplicitStridedReference) {
 // ---------------------------------------------------------------------------
 
 TEST(C11Probe, FullSetAtEffortFive) {
-    const Bytes bytes = splitmix_bytes(4096, 0xA1ull);
+    const Bytes bytes = splitmix_bytes(4096u, 0xA1ull);
     const auto obs = probe_bytes(bytes);
     // 1 H0 + 1 H1 + 1 H2 + 1 Runs + 1 Period + 1 Repeat16 + 8 Skew +
     // 8 BitComplexity + 1 AffineFit + 1 QuadraticFit + 1 Stride = 24.
@@ -948,7 +948,7 @@ TEST(C11Probe, FullSetAtEffortFive) {
 }
 
 TEST(C11Probe, OrderedByKindThenParam) {
-    const Bytes bytes = splitmix_bytes(2048, 0xA3ull);
+    const Bytes bytes = splitmix_bytes(2048u, 0xA3ull);
     const auto obs = probe_bytes(bytes);
     for (std::size_t i = 1; i < obs.size(); ++i) {
         const u32 a = probe_kind_ordinal(obs[i - 1u].kind);
@@ -987,7 +987,7 @@ TEST(C11Probe, UnusedFieldsAreZero) {
 }
 
 TEST(C11Probe, EveryObservationDistributesOverWhere) {
-    const Bytes bytes = splitmix_bytes(5000, 0xB3ull);
+    const Bytes bytes = splitmix_bytes(5000u, 0xB3ull);
     SpanSource source(std::span<const u8>(bytes.data(), bytes.size()));
     const Segment seg{BigInt(static_cast<u64>(1000)), BigInt(static_cast<u64>(3000)), 2u, 3u};
     const auto got = probe(source, seg, Policy{5});
@@ -1085,7 +1085,7 @@ TEST(C11Effort, StrideSetMatchesTable) {
 }
 
 TEST(C11Effort, OutOfDomainIsInvalid) {
-    const Bytes bytes = splitmix_bytes(128, 0xC3ull);
+    const Bytes bytes = splitmix_bytes(128u, 0xC3ull);
     SpanSource source(std::span<const u8>(bytes.data(), bytes.size()));
     EXPECT_EQ(probe(source, whole(bytes), Policy{10}).code(), MeasureCode::Invalid);
     EXPECT_EQ(probe_plane_count(10u).code(), MeasureCode::Invalid);
@@ -1226,7 +1226,7 @@ Segmented make_segmented(Bytes bytes, const Policy& policy = Policy{5}) {
 
 TEST(C11Merge, WorkerCountAndOrderAreInvisible) {
     Bytes bytes = tile(512u, 20000u, 0xE1ull);
-    const Bytes tail = splitmix_bytes(3000, 0xE2ull);
+    const Bytes tail = splitmix_bytes(3000u, 0xE2ull);
     bytes.insert(bytes.end(), tail.begin(), tail.end());
     Segmented corpus = make_segmented(std::move(bytes));
     SpanSource source(std::span<const u8>(corpus.bytes.data(), corpus.bytes.size()));
@@ -1282,7 +1282,7 @@ TEST(C11Merge, PerSegmentProbeEqualsMergedProbe) {
 }
 
 TEST(C11Merge, RejectsANonPartition) {
-    Segmented corpus = make_segmented(splitmix_bytes(4096, 0xE5ull));
+    Segmented corpus = make_segmented(splitmix_bytes(4096u, 0xE5ull));
     SpanSource source(std::span<const u8>(corpus.bytes.data(), corpus.bytes.size()));
     std::vector<Segment> broken = corpus.leaves;
     broken.pop_back();  // no longer covers the input
@@ -1296,7 +1296,7 @@ TEST(C11Merge, RejectsANonPartition) {
 // ---------------------------------------------------------------------------
 
 TEST(C11Locality, MutationOutsideWhereChangesNothing) {
-    Bytes bytes = splitmix_bytes(20000, 0xF1ull);
+    Bytes bytes = splitmix_bytes(20000u, 0xF1ull);
     SpanSource source(std::span<const u8>(bytes.data(), bytes.size()));
     const Segment seg{BigInt(static_cast<u64>(5000)), BigInt(static_cast<u64>(9000)), 1u, 2u};
     const auto before = probe(source, seg, Policy{5});
@@ -1317,7 +1317,7 @@ TEST(C11Locality, MutationOutsideWhereChangesNothing) {
 }
 
 TEST(C11Locality, MutationInsideWhereChangesSomething) {
-    Bytes bytes = splitmix_bytes(4096, 0xF3ull);
+    Bytes bytes = splitmix_bytes(4096u, 0xF3ull);
     SpanSource source(std::span<const u8>(bytes.data(), bytes.size()));
     const Segment seg = whole(bytes);
     const auto before = probe(source, seg, Policy{5});
@@ -1405,7 +1405,7 @@ TEST(C11Locality, ChangePointUsesTheEvidenceRange) {
 }
 
 TEST(C11Locality, NoChangePointObservationWithoutEvidence) {
-    const Bytes bytes = splitmix_bytes(2000, 0xF7ull);
+    const Bytes bytes = splitmix_bytes(2000u, 0xF7ull);
     SpanSource source(std::span<const u8>(bytes.data(), bytes.size()));
     const Segment seg{BigInt(static_cast<u64>(0)), BigInt(static_cast<u64>(2000)), 0u, 0u};
     // A begin that is not an inserted change point has no tuple, so the record
@@ -1421,7 +1421,7 @@ TEST(C11Locality, NoChangePointObservationWithoutEvidence) {
 // ---------------------------------------------------------------------------
 
 TEST(C11Errors, SegmentOutsideInputIsInvalid) {
-    const Bytes bytes = splitmix_bytes(1000, 0x101ull);
+    const Bytes bytes = splitmix_bytes(1000u, 0x101ull);
     SpanSource source(std::span<const u8>(bytes.data(), bytes.size()));
     const Segment past_end{BigInt(static_cast<u64>(900)), BigInt(static_cast<u64>(1001)), 0u, 0u};
     EXPECT_EQ(probe(source, past_end, Policy{5}).code(), MeasureCode::Invalid);
@@ -1474,14 +1474,14 @@ TEST(C11Errors, IoIsReportedForAnUnreadableSource) {
 }
 
 TEST(C11Errors, ShortSourceIsIoNotZeroFill) {
-    const Bytes bytes = splitmix_bytes(300, 0x103ull);
+    const Bytes bytes = splitmix_bytes(300u, 0x103ull);
     ShortSource source(std::span<const u8>(bytes.data(), bytes.size()));
     const Segment seg{BigInt(static_cast<u64>(0)), BigInt(static_cast<u64>(1024)), 0u, 0u};
     EXPECT_EQ(probe(source, seg, Policy{5}).code(), MeasureCode::Io);
 }
 
 TEST(C11Errors, VerifyPeriodRejectsContractViolations) {
-    const Bytes bytes = splitmix_bytes(4096, 0x105ull);
+    const Bytes bytes = splitmix_bytes(4096u, 0x105ull);
     SpanSource source(std::span<const u8>(bytes.data(), bytes.size()));
     Observation not_period;
     not_period.kind = ProbeKind::H0;
@@ -1565,7 +1565,7 @@ TEST(C11Reproducibility, HashOrderCannotReachAValue) {
     // though the map's iteration order is unspecified, because the only thing
     // taken from the map is a sum of one term per key (§4.2: "iteration order
     // cannot change the result").
-    const Bytes bytes = splitmix_bytes(12000, 0x123ull);
+    const Bytes bytes = splitmix_bytes(12000u, 0x123ull);
     SpanSource source(std::span<const u8>(bytes.data(), bytes.size()));
     const Segment seg = whole(bytes);
     std::optional<Observation> first;
@@ -1585,7 +1585,7 @@ TEST(C11Reproducibility, HashOrderCannotReachAValue) {
 TEST(C11Reproducibility, SegmentDataIsNotSharedBetweenProbes) {
     // Probing segment A then segment B gives B the same observation as probing B
     // alone (the scratch arena is reused but reset per probe; E4-I12).
-    const Bytes bytes = splitmix_bytes(16000, 0x125ull);
+    const Bytes bytes = splitmix_bytes(16000u, 0x125ull);
     SpanSource source(std::span<const u8>(bytes.data(), bytes.size()));
     const Segment a{BigInt(static_cast<u64>(0)), BigInt(static_cast<u64>(8000)), 0u, 0u};
     const Segment b{BigInt(static_cast<u64>(8000)), BigInt(static_cast<u64>(16000)), 0u, 0u};
