@@ -1,0 +1,598 @@
+MARP v2 E4-G MEASURE gate; format=1; deterministic; no clock/host/random state
+precondition E0-G=PASS
+precondition E1-G=PASS
+precondition E2-G=PASS
+precondition C09=PASS
+precondition C10=PASS
+precondition C11=PASS
+precondition H3=PASS
+corpus M-CORE-empty bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+corpus M-CORE-one bytes=1 sha256=559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd
+corpus M-CORE-two bytes=2 sha256=38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153
+corpus M-CORE-zero bytes=1 sha256=6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d
+corpus M-CORE-ff bytes=1 sha256=a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89
+corpus M-EDGE-63 bytes=63 sha256=a0e5e5b7789f5d2e20b34013fcaa22f448fe1d10557a526641c9de6e3bf6ffd0
+corpus M-EDGE-64 bytes=64 sha256=77a73af47d40c11e469e9d85aec7201029824771a97c74c10d38af7892f070ea
+corpus M-EDGE-65 bytes=65 sha256=329908f2cb6fba2723d61ffba62d9ae4a0c9b7292c823e6ac26402fdde1adc44
+corpus M-EDGE-255 bytes=255 sha256=4c51c2cfb6831f774fec92f8efc1382be40776df52b3c9414dd38c70c1c9392d
+corpus M-EDGE-256 bytes=256 sha256=059a6bc482257bda371f0d3d5f3d316e8b340d9bd429417ce44b1b3933331d80
+corpus M-EDGE-257 bytes=257 sha256=45de318cb33c2711d1da126c403827a98003431da954bc65259e5195bfed0cc2
+corpus M-EDGE-4095 bytes=4095 sha256=c32c7dd2354770f811d7cb5ec2f12d25054cc20b10ab4b11a10b3815985f9115
+corpus M-EDGE-4096 bytes=4096 sha256=109fb011cfcf867b9e8cb3ff7ed9e8f31f1e42be28ce0588f4b326aa46163d28
+corpus M-EDGE-4097 bytes=4097 sha256=37ab15666af6114514e1f2ac279616d610ae242fb6432784dcec9443981d2039
+corpus M-ZERO bytes=1048576 sha256=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+corpus M-TEXT bytes=1048576 sha256=ee9979890f52ef26a7eb0c27d490215f5dabdd2fdc1b81485c1188ad3d46b984
+corpus M-TILE bytes=1048576 sha256=054df6130a629d0dc2288bd3c4f4d38ec5a1fa9827aa5e4c453627e671e391e8
+corpus M-TILE+1 bytes=1048576 sha256=954cc893a528dfc82077fb2c075fcde56afedcc06cf7b9afd172c5833adbb2d6
+corpus M-GRAD bytes=1048576 sha256=fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83
+corpus M-COUNT bytes=1048576 sha256=16f19232baf6c10402e25112806aea12d31c4137f9466bb3f095b890ca6afb72
+corpus M-LFSR bytes=1048576 sha256=0eb8c67face15f1f6ebeb1c4f0e806c742399987fc5662854e04f316a7b66fc3
+corpus M-RAND bytes=1048576 sha256=0a165ba9f6f19ce2faf09f05462289f1e6a642de1281c1e9196e713f8ce1b051
+corpus M-NEAR bytes=1024000 sha256=72fe904df93973e77ef3fc354c94d4455a5ac6afe892fdbab27825cebd9c4aa8
+corpus M-MIX bytes=5242880 sha256=fbbe9a355ef540c24f06f28f74211946c652c13c0503904567170bc1dc681d92
+corpus M-CHANGE bytes=1048576 sha256=e3f725065bd418d35b701df3c58dc8c2fc3b5f83c89395c4ab139cc3ea539f07
+corpus M-TRANSPOSE bytes=1048576 sha256=196d6e7a494bbfa6947c3f12069158e19e3dc2d3d5d5db3d0ed980620788140f
+corpus M-BITPLANE bytes=1048576 sha256=f57b72790e809804533811049fa17934709a6f9b417e987d4567abd863cd2d59
+corpus M-KAT bytes=112 sha256=83f36a522734a7506d31238a06a755633837d32d878a4786546e1b491b0d2095
+corpus M-NAME bytes=262144 sha256=8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90
+E4-G segmentation: 1t/4t repeatability, partition, S1-S5, references
+segment M-CORE-empty leaves=1 tree_nodes=1 deterministic=PASS
+segment M-CORE-one leaves=1 tree_nodes=1 deterministic=PASS
+segment M-CORE-two leaves=1 tree_nodes=1 deterministic=PASS
+segment M-CORE-zero leaves=1 tree_nodes=1 deterministic=PASS
+segment M-CORE-ff leaves=1 tree_nodes=1 deterministic=PASS
+segment M-EDGE-63 leaves=1 tree_nodes=1 deterministic=PASS
+segment M-EDGE-64 leaves=1 tree_nodes=1 deterministic=PASS
+segment M-EDGE-65 leaves=2 tree_nodes=12 deterministic=PASS
+segment M-EDGE-255 leaves=9 tree_nodes=21 deterministic=PASS
+segment M-EDGE-256 leaves=5 tree_nodes=16 deterministic=PASS
+segment M-EDGE-257 leaves=9 tree_nodes=21 deterministic=PASS
+segment M-EDGE-4095 leaves=83 tree_nodes=113 deterministic=PASS
+segment M-EDGE-4096 leaves=95 tree_nodes=132 deterministic=PASS
+segment M-EDGE-4097 leaves=91 tree_nodes=128 deterministic=PASS
+segment M-ZERO leaves=65536 tree_nodes=87383 deterministic=PASS
+segment M-TEXT leaves=24180 tree_nodes=31932 deterministic=PASS
+segment M-TILE leaves=27151 tree_nodes=37975 deterministic=PASS
+segment M-TILE+1 leaves=27401 tree_nodes=36940 deterministic=PASS
+segment M-GRAD leaves=4096 tree_nodes=5465 deterministic=PASS
+segment M-COUNT leaves=4096 tree_nodes=5465 deterministic=PASS
+segment M-LFSR leaves=70539 tree_nodes=98963 deterministic=PASS
+segment M-RAND leaves=24631 tree_nodes=32533 deterministic=PASS
+segment M-NEAR leaves=23401 tree_nodes=30929 deterministic=PASS
+segment M-MIX leaves=123365 tree_nodes=164585 deterministic=PASS
+segment M-CHANGE leaves=45639 tree_nodes=60744 deterministic=PASS
+segment M-TRANSPOSE leaves=24304 tree_nodes=32145 deterministic=PASS
+segment M-BITPLANE leaves=65536 tree_nodes=87380 deterministic=PASS
+segment M-KAT leaves=8 tree_nodes=19 deterministic=PASS
+segment M-NAME leaves=16384 tree_nodes=21848 deterministic=PASS
+E4-G provenance: H3 SHA-256 + independent Gear + seed checks
+provenance M-CORE-empty sha=PASS gear=PASS
+provenance M-CORE-one sha=PASS gear=PASS
+provenance M-CORE-two sha=PASS gear=PASS
+provenance M-CORE-zero sha=PASS gear=PASS
+provenance M-CORE-ff sha=PASS gear=PASS
+provenance M-EDGE-63 sha=PASS gear=PASS
+provenance M-EDGE-64 sha=PASS gear=PASS
+provenance M-EDGE-65 sha=PASS gear=PASS
+provenance M-EDGE-255 sha=PASS gear=PASS
+provenance M-EDGE-256 sha=PASS gear=PASS
+provenance M-EDGE-257 sha=PASS gear=PASS
+provenance M-EDGE-4095 sha=PASS gear=PASS
+provenance M-EDGE-4096 sha=PASS gear=PASS
+provenance M-EDGE-4097 sha=PASS gear=PASS
+provenance M-ZERO sha=PASS gear=PASS
+provenance M-TEXT sha=PASS gear=PASS
+provenance M-TILE sha=PASS gear=PASS
+provenance M-TILE+1 sha=PASS gear=PASS
+provenance M-GRAD sha=PASS gear=PASS
+provenance M-COUNT sha=PASS gear=PASS
+provenance M-LFSR sha=PASS gear=PASS
+provenance M-RAND sha=PASS gear=PASS
+provenance M-NEAR sha=PASS gear=PASS
+provenance M-MIX sha=PASS gear=PASS
+provenance M-CHANGE sha=PASS gear=PASS
+provenance M-TRANSPOSE sha=PASS gear=PASS
+provenance M-BITPLANE sha=PASS gear=PASS
+provenance M-KAT sha=PASS gear=PASS
+provenance M-NAME sha=PASS gear=PASS
+E4-G probe: every leaf re-run, period full scans, sample coverage, locality
+probe M-CORE-empty leaves=1 observations=25 verdict=PASS
+probe M-CORE-one leaves=1 observations=25 verdict=PASS
+probe M-CORE-two leaves=1 observations=25 verdict=PASS
+probe M-CORE-zero leaves=1 observations=25 verdict=PASS
+probe M-CORE-ff leaves=1 observations=25 verdict=PASS
+probe M-EDGE-63 leaves=1 observations=25 verdict=PASS
+probe M-EDGE-64 leaves=1 observations=25 verdict=PASS
+probe M-EDGE-65 leaves=2 observations=50 verdict=PASS
+probe M-EDGE-255 leaves=9 observations=225 verdict=PASS
+probe M-EDGE-256 leaves=5 observations=125 verdict=PASS
+probe M-EDGE-257 leaves=9 observations=225 verdict=PASS
+probe M-EDGE-4095 leaves=83 observations=2075 verdict=PASS
+probe M-EDGE-4096 leaves=95 observations=2375 verdict=PASS
+probe M-EDGE-4097 leaves=91 observations=2275 verdict=PASS
+probe M-ZERO leaves=65536 observations=1638400 verdict=PASS
+probe M-TEXT leaves=24180 observations=604500 verdict=PASS
+probe M-TILE leaves=27151 observations=678775 verdict=PASS
+probe M-TILE+1 leaves=27401 observations=685025 verdict=PASS
+probe M-GRAD leaves=4096 observations=102400 verdict=PASS
+probe M-COUNT leaves=4096 observations=102400 verdict=PASS
+probe M-LFSR leaves=70539 observations=1763475 verdict=PASS
+probe M-RAND leaves=24631 observations=615775 verdict=PASS
+probe M-NEAR leaves=23401 observations=585025 verdict=PASS
+probe M-MIX leaves=123365 observations=3084130 verdict=PASS
+probe M-CHANGE leaves=45639 observations=1140984 verdict=PASS
+probe M-TRANSPOSE leaves=24304 observations=607600 verdict=PASS
+probe M-BITPLANE leaves=65536 observations=1638400 verdict=PASS
+probe M-KAT leaves=8 observations=200 verdict=PASS
+probe M-NAME leaves=16384 observations=409600 verdict=PASS
+name independence=PASS
+probe totals observations=13664214 periods_full=546570 locality_observations=725
+check corpus.count E4/M-CORE-through-M-NAME verdict=PASS
+check corpus.fixture E4/M-BITPLANE verdict=PASS
+check corpus.fixture E4/M-CHANGE verdict=PASS
+check corpus.fixture E4/M-CORE-empty verdict=PASS
+check corpus.fixture E4/M-CORE-ff verdict=PASS
+check corpus.fixture E4/M-CORE-one verdict=PASS
+check corpus.fixture E4/M-CORE-two verdict=PASS
+check corpus.fixture E4/M-CORE-zero verdict=PASS
+check corpus.fixture E4/M-COUNT verdict=PASS
+check corpus.fixture E4/M-EDGE-255 verdict=PASS
+check corpus.fixture E4/M-EDGE-256 verdict=PASS
+check corpus.fixture E4/M-EDGE-257 verdict=PASS
+check corpus.fixture E4/M-EDGE-4095 verdict=PASS
+check corpus.fixture E4/M-EDGE-4096 verdict=PASS
+check corpus.fixture E4/M-EDGE-4097 verdict=PASS
+check corpus.fixture E4/M-EDGE-63 verdict=PASS
+check corpus.fixture E4/M-EDGE-64 verdict=PASS
+check corpus.fixture E4/M-EDGE-65 verdict=PASS
+check corpus.fixture E4/M-GRAD verdict=PASS
+check corpus.fixture E4/M-KAT verdict=PASS
+check corpus.fixture E4/M-LFSR verdict=PASS
+check corpus.fixture E4/M-MIX verdict=PASS
+check corpus.fixture E4/M-NAME verdict=PASS
+check corpus.fixture E4/M-NEAR verdict=PASS
+check corpus.fixture E4/M-RAND verdict=PASS
+check corpus.fixture E4/M-TEXT verdict=PASS
+check corpus.fixture E4/M-TILE verdict=PASS
+check corpus.fixture E4/M-TILE+1 verdict=PASS
+check corpus.fixture E4/M-TRANSPOSE verdict=PASS
+check corpus.fixture E4/M-ZERO verdict=PASS
+check corpus.observations-preserved E4/observations.tsv verdict=PASS
+check corpus.segments E4/segments.tsv verdict=PASS
+check corpus.size E4/materialised verdict=PASS
+check corpus.write E4/corpus.tsv verdict=PASS
+check name.independence E4/M-NAME verdict=PASS
+check precondition E4-G/C09 verdict=PASS
+check precondition E4-G/C10 verdict=PASS
+check precondition E4-G/C11 verdict=PASS
+check precondition E4-G/E0-G verdict=PASS
+check precondition E4-G/E1-G verdict=PASS
+check precondition E4-G/E2-G verdict=PASS
+check precondition E4-G/H3 verdict=PASS
+check probe.change-boundary E4/M-CHANGE verdict=PASS
+check probe.coverage.affine E4-G/AffineFit verdict=PASS
+check probe.coverage.change-point E4-G/M-CHANGE verdict=PASS
+check probe.coverage.kinds E4-G/all-kinds verdict=PASS
+check probe.coverage.period E4-G/Period verdict=PASS
+check probe.coverage.planes E4-G/bit-planes verdict=PASS
+check probe.coverage.quadratic E4-G/QuadraticFit verdict=PASS
+check probe.coverage.runs E4-G/Runs verdict=PASS
+check probe.coverage.sample-paths E4-G/H2-Repeat16 verdict=PASS
+check probe.coverage.short-change E4-G/ChangePoint verdict=PASS
+check probe.coverage.strides E4-G/fixed-set verdict=PASS
+check probe.entropy-kat E4/M-KAT verdict=PASS
+check probe.entropy-random E4/1000-count-vectors verdict=PASS
+check probe.fixedpoint-kat E4/M-KAT verdict=PASS
+check probe.leaf-count E4/M-BITPLANE verdict=PASS
+check probe.leaf-count E4/M-CHANGE verdict=PASS
+check probe.leaf-count E4/M-CORE-empty verdict=PASS
+check probe.leaf-count E4/M-CORE-ff verdict=PASS
+check probe.leaf-count E4/M-CORE-one verdict=PASS
+check probe.leaf-count E4/M-CORE-two verdict=PASS
+check probe.leaf-count E4/M-CORE-zero verdict=PASS
+check probe.leaf-count E4/M-COUNT verdict=PASS
+check probe.leaf-count E4/M-EDGE-255 verdict=PASS
+check probe.leaf-count E4/M-EDGE-256 verdict=PASS
+check probe.leaf-count E4/M-EDGE-257 verdict=PASS
+check probe.leaf-count E4/M-EDGE-4095 verdict=PASS
+check probe.leaf-count E4/M-EDGE-4096 verdict=PASS
+check probe.leaf-count E4/M-EDGE-4097 verdict=PASS
+check probe.leaf-count E4/M-EDGE-63 verdict=PASS
+check probe.leaf-count E4/M-EDGE-64 verdict=PASS
+check probe.leaf-count E4/M-EDGE-65 verdict=PASS
+check probe.leaf-count E4/M-GRAD verdict=PASS
+check probe.leaf-count E4/M-KAT verdict=PASS
+check probe.leaf-count E4/M-LFSR verdict=PASS
+check probe.leaf-count E4/M-MIX verdict=PASS
+check probe.leaf-count E4/M-NAME verdict=PASS
+check probe.leaf-count E4/M-NEAR verdict=PASS
+check probe.leaf-count E4/M-RAND verdict=PASS
+check probe.leaf-count E4/M-TEXT verdict=PASS
+check probe.leaf-count E4/M-TILE verdict=PASS
+check probe.leaf-count E4/M-TILE+1 verdict=PASS
+check probe.leaf-count E4/M-TRANSPOSE verdict=PASS
+check probe.leaf-count E4/M-ZERO verdict=PASS
+check probe.leaf-reproduction E4/M-BITPLANE verdict=PASS
+check probe.leaf-reproduction E4/M-CHANGE verdict=PASS
+check probe.leaf-reproduction E4/M-CORE-empty verdict=PASS
+check probe.leaf-reproduction E4/M-CORE-ff verdict=PASS
+check probe.leaf-reproduction E4/M-CORE-one verdict=PASS
+check probe.leaf-reproduction E4/M-CORE-two verdict=PASS
+check probe.leaf-reproduction E4/M-CORE-zero verdict=PASS
+check probe.leaf-reproduction E4/M-COUNT verdict=PASS
+check probe.leaf-reproduction E4/M-EDGE-255 verdict=PASS
+check probe.leaf-reproduction E4/M-EDGE-256 verdict=PASS
+check probe.leaf-reproduction E4/M-EDGE-257 verdict=PASS
+check probe.leaf-reproduction E4/M-EDGE-4095 verdict=PASS
+check probe.leaf-reproduction E4/M-EDGE-4096 verdict=PASS
+check probe.leaf-reproduction E4/M-EDGE-4097 verdict=PASS
+check probe.leaf-reproduction E4/M-EDGE-63 verdict=PASS
+check probe.leaf-reproduction E4/M-EDGE-64 verdict=PASS
+check probe.leaf-reproduction E4/M-EDGE-65 verdict=PASS
+check probe.leaf-reproduction E4/M-GRAD verdict=PASS
+check probe.leaf-reproduction E4/M-KAT verdict=PASS
+check probe.leaf-reproduction E4/M-LFSR verdict=PASS
+check probe.leaf-reproduction E4/M-MIX verdict=PASS
+check probe.leaf-reproduction E4/M-NAME verdict=PASS
+check probe.leaf-reproduction E4/M-NEAR verdict=PASS
+check probe.leaf-reproduction E4/M-RAND verdict=PASS
+check probe.leaf-reproduction E4/M-TEXT verdict=PASS
+check probe.leaf-reproduction E4/M-TILE verdict=PASS
+check probe.leaf-reproduction E4/M-TILE+1 verdict=PASS
+check probe.leaf-reproduction E4/M-TRANSPOSE verdict=PASS
+check probe.leaf-reproduction E4/M-ZERO verdict=PASS
+check probe.locality E4/M-BITPLANE verdict=PASS
+check probe.locality E4/M-CHANGE verdict=PASS
+check probe.locality E4/M-CORE-empty verdict=PASS
+check probe.locality E4/M-CORE-ff verdict=PASS
+check probe.locality E4/M-CORE-one verdict=PASS
+check probe.locality E4/M-CORE-two verdict=PASS
+check probe.locality E4/M-CORE-zero verdict=PASS
+check probe.locality E4/M-COUNT verdict=PASS
+check probe.locality E4/M-EDGE-255 verdict=PASS
+check probe.locality E4/M-EDGE-256 verdict=PASS
+check probe.locality E4/M-EDGE-257 verdict=PASS
+check probe.locality E4/M-EDGE-4095 verdict=PASS
+check probe.locality E4/M-EDGE-4096 verdict=PASS
+check probe.locality E4/M-EDGE-4097 verdict=PASS
+check probe.locality E4/M-EDGE-63 verdict=PASS
+check probe.locality E4/M-EDGE-64 verdict=PASS
+check probe.locality E4/M-EDGE-65 verdict=PASS
+check probe.locality E4/M-GRAD verdict=PASS
+check probe.locality E4/M-KAT verdict=PASS
+check probe.locality E4/M-LFSR verdict=PASS
+check probe.locality E4/M-MIX verdict=PASS
+check probe.locality E4/M-NAME verdict=PASS
+check probe.locality E4/M-NEAR verdict=PASS
+check probe.locality E4/M-RAND verdict=PASS
+check probe.locality E4/M-TEXT verdict=PASS
+check probe.locality E4/M-TILE verdict=PASS
+check probe.locality E4/M-TILE+1 verdict=PASS
+check probe.locality E4/M-TRANSPOSE verdict=PASS
+check probe.locality E4/M-ZERO verdict=PASS
+check probe.locality-changepoint E4/M-CHANGE verdict=PASS
+check probe.locality-coverage E4-G/100-observations verdict=PASS
+check probe.merge-order E4/M-CHANGE-8KiB verdict=PASS
+check probe.sample-path E4/M-NAME verdict=PASS
+check probe.sample-path E4/M-SAMPLE-2MiB+1 verdict=PASS
+check probe.strides E4/M-RAND verdict=PASS
+check provenance.gear E4/M-BITPLANE verdict=PASS
+check provenance.gear E4/M-CHANGE verdict=PASS
+check provenance.gear E4/M-CORE-empty verdict=PASS
+check provenance.gear E4/M-CORE-ff verdict=PASS
+check provenance.gear E4/M-CORE-one verdict=PASS
+check provenance.gear E4/M-CORE-two verdict=PASS
+check provenance.gear E4/M-CORE-zero verdict=PASS
+check provenance.gear E4/M-COUNT verdict=PASS
+check provenance.gear E4/M-EDGE-255 verdict=PASS
+check provenance.gear E4/M-EDGE-256 verdict=PASS
+check provenance.gear E4/M-EDGE-257 verdict=PASS
+check provenance.gear E4/M-EDGE-4095 verdict=PASS
+check provenance.gear E4/M-EDGE-4096 verdict=PASS
+check provenance.gear E4/M-EDGE-4097 verdict=PASS
+check provenance.gear E4/M-EDGE-63 verdict=PASS
+check provenance.gear E4/M-EDGE-64 verdict=PASS
+check provenance.gear E4/M-EDGE-65 verdict=PASS
+check provenance.gear E4/M-GRAD verdict=PASS
+check provenance.gear E4/M-KAT verdict=PASS
+check provenance.gear E4/M-LFSR verdict=PASS
+check provenance.gear E4/M-MIX verdict=PASS
+check provenance.gear E4/M-NAME verdict=PASS
+check provenance.gear E4/M-NEAR verdict=PASS
+check provenance.gear E4/M-RAND verdict=PASS
+check provenance.gear E4/M-TEXT verdict=PASS
+check provenance.gear E4/M-TILE verdict=PASS
+check provenance.gear E4/M-TILE+1 verdict=PASS
+check provenance.gear E4/M-TRANSPOSE verdict=PASS
+check provenance.gear E4/M-ZERO verdict=PASS
+check provenance.length E4/M-BITPLANE verdict=PASS
+check provenance.length E4/M-CHANGE verdict=PASS
+check provenance.length E4/M-CORE-empty verdict=PASS
+check provenance.length E4/M-CORE-ff verdict=PASS
+check provenance.length E4/M-CORE-one verdict=PASS
+check provenance.length E4/M-CORE-two verdict=PASS
+check provenance.length E4/M-CORE-zero verdict=PASS
+check provenance.length E4/M-COUNT verdict=PASS
+check provenance.length E4/M-EDGE-255 verdict=PASS
+check provenance.length E4/M-EDGE-256 verdict=PASS
+check provenance.length E4/M-EDGE-257 verdict=PASS
+check provenance.length E4/M-EDGE-4095 verdict=PASS
+check provenance.length E4/M-EDGE-4096 verdict=PASS
+check provenance.length E4/M-EDGE-4097 verdict=PASS
+check provenance.length E4/M-EDGE-63 verdict=PASS
+check provenance.length E4/M-EDGE-64 verdict=PASS
+check provenance.length E4/M-EDGE-65 verdict=PASS
+check provenance.length E4/M-GRAD verdict=PASS
+check provenance.length E4/M-KAT verdict=PASS
+check provenance.length E4/M-LFSR verdict=PASS
+check provenance.length E4/M-MIX verdict=PASS
+check provenance.length E4/M-NAME verdict=PASS
+check provenance.length E4/M-NEAR verdict=PASS
+check provenance.length E4/M-RAND verdict=PASS
+check provenance.length E4/M-TEXT verdict=PASS
+check provenance.length E4/M-TILE verdict=PASS
+check provenance.length E4/M-TILE+1 verdict=PASS
+check provenance.length E4/M-TRANSPOSE verdict=PASS
+check provenance.length E4/M-ZERO verdict=PASS
+check provenance.seed E4/M-BITPLANE verdict=PASS
+check provenance.seed E4/M-CHANGE verdict=PASS
+check provenance.seed E4/M-CORE-empty verdict=PASS
+check provenance.seed E4/M-CORE-ff verdict=PASS
+check provenance.seed E4/M-CORE-one verdict=PASS
+check provenance.seed E4/M-CORE-two verdict=PASS
+check provenance.seed E4/M-CORE-zero verdict=PASS
+check provenance.seed E4/M-COUNT verdict=PASS
+check provenance.seed E4/M-EDGE-255 verdict=PASS
+check provenance.seed E4/M-EDGE-256 verdict=PASS
+check provenance.seed E4/M-EDGE-257 verdict=PASS
+check provenance.seed E4/M-EDGE-4095 verdict=PASS
+check provenance.seed E4/M-EDGE-4096 verdict=PASS
+check provenance.seed E4/M-EDGE-4097 verdict=PASS
+check provenance.seed E4/M-EDGE-63 verdict=PASS
+check provenance.seed E4/M-EDGE-64 verdict=PASS
+check provenance.seed E4/M-EDGE-65 verdict=PASS
+check provenance.seed E4/M-GRAD verdict=PASS
+check provenance.seed E4/M-KAT verdict=PASS
+check provenance.seed E4/M-LFSR verdict=PASS
+check provenance.seed E4/M-MIX verdict=PASS
+check provenance.seed E4/M-NAME verdict=PASS
+check provenance.seed E4/M-NEAR verdict=PASS
+check provenance.seed E4/M-RAND verdict=PASS
+check provenance.seed E4/M-TEXT verdict=PASS
+check provenance.seed E4/M-TILE verdict=PASS
+check provenance.seed E4/M-TILE+1 verdict=PASS
+check provenance.seed E4/M-TRANSPOSE verdict=PASS
+check provenance.seed E4/M-ZERO verdict=PASS
+check provenance.sha256 E4/M-BITPLANE verdict=PASS
+check provenance.sha256 E4/M-CHANGE verdict=PASS
+check provenance.sha256 E4/M-CORE-empty verdict=PASS
+check provenance.sha256 E4/M-CORE-ff verdict=PASS
+check provenance.sha256 E4/M-CORE-one verdict=PASS
+check provenance.sha256 E4/M-CORE-two verdict=PASS
+check provenance.sha256 E4/M-CORE-zero verdict=PASS
+check provenance.sha256 E4/M-COUNT verdict=PASS
+check provenance.sha256 E4/M-EDGE-255 verdict=PASS
+check provenance.sha256 E4/M-EDGE-256 verdict=PASS
+check provenance.sha256 E4/M-EDGE-257 verdict=PASS
+check provenance.sha256 E4/M-EDGE-4095 verdict=PASS
+check provenance.sha256 E4/M-EDGE-4096 verdict=PASS
+check provenance.sha256 E4/M-EDGE-4097 verdict=PASS
+check provenance.sha256 E4/M-EDGE-63 verdict=PASS
+check provenance.sha256 E4/M-EDGE-64 verdict=PASS
+check provenance.sha256 E4/M-EDGE-65 verdict=PASS
+check provenance.sha256 E4/M-GRAD verdict=PASS
+check provenance.sha256 E4/M-KAT verdict=PASS
+check provenance.sha256 E4/M-LFSR verdict=PASS
+check provenance.sha256 E4/M-MIX verdict=PASS
+check provenance.sha256 E4/M-NAME verdict=PASS
+check provenance.sha256 E4/M-NEAR verdict=PASS
+check provenance.sha256 E4/M-RAND verdict=PASS
+check provenance.sha256 E4/M-TEXT verdict=PASS
+check provenance.sha256 E4/M-TILE verdict=PASS
+check provenance.sha256 E4/M-TILE+1 verdict=PASS
+check provenance.sha256 E4/M-TRANSPOSE verdict=PASS
+check provenance.sha256 E4/M-ZERO verdict=PASS
+check segment.S4 E4/M-BITPLANE verdict=PASS
+check segment.S4 E4/M-CHANGE verdict=PASS
+check segment.S4 E4/M-CORE-empty verdict=PASS
+check segment.S4 E4/M-CORE-ff verdict=PASS
+check segment.S4 E4/M-CORE-one verdict=PASS
+check segment.S4 E4/M-CORE-two verdict=PASS
+check segment.S4 E4/M-CORE-zero verdict=PASS
+check segment.S4 E4/M-COUNT verdict=PASS
+check segment.S4 E4/M-EDGE-255 verdict=PASS
+check segment.S4 E4/M-EDGE-256 verdict=PASS
+check segment.S4 E4/M-EDGE-257 verdict=PASS
+check segment.S4 E4/M-EDGE-4095 verdict=PASS
+check segment.S4 E4/M-EDGE-4096 verdict=PASS
+check segment.S4 E4/M-EDGE-4097 verdict=PASS
+check segment.S4 E4/M-EDGE-63 verdict=PASS
+check segment.S4 E4/M-EDGE-64 verdict=PASS
+check segment.S4 E4/M-EDGE-65 verdict=PASS
+check segment.S4 E4/M-GRAD verdict=PASS
+check segment.S4 E4/M-KAT verdict=PASS
+check segment.S4 E4/M-LFSR verdict=PASS
+check segment.S4 E4/M-MIX verdict=PASS
+check segment.S4 E4/M-NAME verdict=PASS
+check segment.S4 E4/M-NEAR verdict=PASS
+check segment.S4 E4/M-RAND verdict=PASS
+check segment.S4 E4/M-TEXT verdict=PASS
+check segment.S4 E4/M-TILE verdict=PASS
+check segment.S4 E4/M-TILE+1 verdict=PASS
+check segment.S4 E4/M-TRANSPOSE verdict=PASS
+check segment.S4 E4/M-ZERO verdict=PASS
+check segment.boundaries E4/M-BITPLANE verdict=PASS
+check segment.boundaries E4/M-CHANGE verdict=PASS
+check segment.boundaries E4/M-CORE-empty verdict=PASS
+check segment.boundaries E4/M-CORE-ff verdict=PASS
+check segment.boundaries E4/M-CORE-one verdict=PASS
+check segment.boundaries E4/M-CORE-two verdict=PASS
+check segment.boundaries E4/M-CORE-zero verdict=PASS
+check segment.boundaries E4/M-COUNT verdict=PASS
+check segment.boundaries E4/M-EDGE-255 verdict=PASS
+check segment.boundaries E4/M-EDGE-256 verdict=PASS
+check segment.boundaries E4/M-EDGE-257 verdict=PASS
+check segment.boundaries E4/M-EDGE-4095 verdict=PASS
+check segment.boundaries E4/M-EDGE-4096 verdict=PASS
+check segment.boundaries E4/M-EDGE-4097 verdict=PASS
+check segment.boundaries E4/M-EDGE-63 verdict=PASS
+check segment.boundaries E4/M-EDGE-64 verdict=PASS
+check segment.boundaries E4/M-EDGE-65 verdict=PASS
+check segment.boundaries E4/M-GRAD verdict=PASS
+check segment.boundaries E4/M-KAT verdict=PASS
+check segment.boundaries E4/M-LFSR verdict=PASS
+check segment.boundaries E4/M-MIX verdict=PASS
+check segment.boundaries E4/M-NAME verdict=PASS
+check segment.boundaries E4/M-NEAR verdict=PASS
+check segment.boundaries E4/M-RAND verdict=PASS
+check segment.boundaries E4/M-TEXT verdict=PASS
+check segment.boundaries E4/M-TILE verdict=PASS
+check segment.boundaries E4/M-TILE+1 verdict=PASS
+check segment.boundaries E4/M-TRANSPOSE verdict=PASS
+check segment.boundaries E4/M-ZERO verdict=PASS
+check segment.changepoints E4/M-BITPLANE verdict=PASS
+check segment.changepoints E4/M-CHANGE verdict=PASS
+check segment.changepoints E4/M-CORE-empty verdict=PASS
+check segment.changepoints E4/M-CORE-ff verdict=PASS
+check segment.changepoints E4/M-CORE-one verdict=PASS
+check segment.changepoints E4/M-CORE-two verdict=PASS
+check segment.changepoints E4/M-CORE-zero verdict=PASS
+check segment.changepoints E4/M-COUNT verdict=PASS
+check segment.changepoints E4/M-EDGE-255 verdict=PASS
+check segment.changepoints E4/M-EDGE-256 verdict=PASS
+check segment.changepoints E4/M-EDGE-257 verdict=PASS
+check segment.changepoints E4/M-EDGE-4095 verdict=PASS
+check segment.changepoints E4/M-EDGE-4096 verdict=PASS
+check segment.changepoints E4/M-EDGE-4097 verdict=PASS
+check segment.changepoints E4/M-EDGE-63 verdict=PASS
+check segment.changepoints E4/M-EDGE-64 verdict=PASS
+check segment.changepoints E4/M-EDGE-65 verdict=PASS
+check segment.changepoints E4/M-GRAD verdict=PASS
+check segment.changepoints E4/M-KAT verdict=PASS
+check segment.changepoints E4/M-LFSR verdict=PASS
+check segment.changepoints E4/M-MIX verdict=PASS
+check segment.changepoints E4/M-NAME verdict=PASS
+check segment.changepoints E4/M-NEAR verdict=PASS
+check segment.changepoints E4/M-RAND verdict=PASS
+check segment.changepoints E4/M-TEXT verdict=PASS
+check segment.changepoints E4/M-TILE verdict=PASS
+check segment.changepoints E4/M-TILE+1 verdict=PASS
+check segment.changepoints E4/M-TRANSPOSE verdict=PASS
+check segment.changepoints E4/M-ZERO verdict=PASS
+check segment.determinism E4/M-BITPLANE verdict=PASS
+check segment.determinism E4/M-CHANGE verdict=PASS
+check segment.determinism E4/M-CORE-empty verdict=PASS
+check segment.determinism E4/M-CORE-ff verdict=PASS
+check segment.determinism E4/M-CORE-one verdict=PASS
+check segment.determinism E4/M-CORE-two verdict=PASS
+check segment.determinism E4/M-CORE-zero verdict=PASS
+check segment.determinism E4/M-COUNT verdict=PASS
+check segment.determinism E4/M-EDGE-255 verdict=PASS
+check segment.determinism E4/M-EDGE-256 verdict=PASS
+check segment.determinism E4/M-EDGE-257 verdict=PASS
+check segment.determinism E4/M-EDGE-4095 verdict=PASS
+check segment.determinism E4/M-EDGE-4096 verdict=PASS
+check segment.determinism E4/M-EDGE-4097 verdict=PASS
+check segment.determinism E4/M-EDGE-63 verdict=PASS
+check segment.determinism E4/M-EDGE-64 verdict=PASS
+check segment.determinism E4/M-EDGE-65 verdict=PASS
+check segment.determinism E4/M-GRAD verdict=PASS
+check segment.determinism E4/M-KAT verdict=PASS
+check segment.determinism E4/M-LFSR verdict=PASS
+check segment.determinism E4/M-MIX verdict=PASS
+check segment.determinism E4/M-NAME verdict=PASS
+check segment.determinism E4/M-NEAR verdict=PASS
+check segment.determinism E4/M-RAND verdict=PASS
+check segment.determinism E4/M-TEXT verdict=PASS
+check segment.determinism E4/M-TILE verdict=PASS
+check segment.determinism E4/M-TILE+1 verdict=PASS
+check segment.determinism E4/M-TRANSPOSE verdict=PASS
+check segment.determinism E4/M-ZERO verdict=PASS
+check segment.partition E4/M-BITPLANE verdict=PASS
+check segment.partition E4/M-CHANGE verdict=PASS
+check segment.partition E4/M-CORE-empty verdict=PASS
+check segment.partition E4/M-CORE-ff verdict=PASS
+check segment.partition E4/M-CORE-one verdict=PASS
+check segment.partition E4/M-CORE-two verdict=PASS
+check segment.partition E4/M-CORE-zero verdict=PASS
+check segment.partition E4/M-COUNT verdict=PASS
+check segment.partition E4/M-EDGE-255 verdict=PASS
+check segment.partition E4/M-EDGE-256 verdict=PASS
+check segment.partition E4/M-EDGE-257 verdict=PASS
+check segment.partition E4/M-EDGE-4095 verdict=PASS
+check segment.partition E4/M-EDGE-4096 verdict=PASS
+check segment.partition E4/M-EDGE-4097 verdict=PASS
+check segment.partition E4/M-EDGE-63 verdict=PASS
+check segment.partition E4/M-EDGE-64 verdict=PASS
+check segment.partition E4/M-EDGE-65 verdict=PASS
+check segment.partition E4/M-GRAD verdict=PASS
+check segment.partition E4/M-KAT verdict=PASS
+check segment.partition E4/M-LFSR verdict=PASS
+check segment.partition E4/M-MIX verdict=PASS
+check segment.partition E4/M-NAME verdict=PASS
+check segment.partition E4/M-NEAR verdict=PASS
+check segment.partition E4/M-RAND verdict=PASS
+check segment.partition E4/M-TEXT verdict=PASS
+check segment.partition E4/M-TILE verdict=PASS
+check segment.partition E4/M-TILE+1 verdict=PASS
+check segment.partition E4/M-TRANSPOSE verdict=PASS
+check segment.partition E4/M-ZERO verdict=PASS
+check segment.soundness E4/M-BITPLANE verdict=PASS
+check segment.soundness E4/M-CHANGE verdict=PASS
+check segment.soundness E4/M-CORE-empty verdict=PASS
+check segment.soundness E4/M-CORE-ff verdict=PASS
+check segment.soundness E4/M-CORE-one verdict=PASS
+check segment.soundness E4/M-CORE-two verdict=PASS
+check segment.soundness E4/M-CORE-zero verdict=PASS
+check segment.soundness E4/M-COUNT verdict=PASS
+check segment.soundness E4/M-EDGE-255 verdict=PASS
+check segment.soundness E4/M-EDGE-256 verdict=PASS
+check segment.soundness E4/M-EDGE-257 verdict=PASS
+check segment.soundness E4/M-EDGE-4095 verdict=PASS
+check segment.soundness E4/M-EDGE-4096 verdict=PASS
+check segment.soundness E4/M-EDGE-4097 verdict=PASS
+check segment.soundness E4/M-EDGE-63 verdict=PASS
+check segment.soundness E4/M-EDGE-64 verdict=PASS
+check segment.soundness E4/M-EDGE-65 verdict=PASS
+check segment.soundness E4/M-GRAD verdict=PASS
+check segment.soundness E4/M-KAT verdict=PASS
+check segment.soundness E4/M-LFSR verdict=PASS
+check segment.soundness E4/M-MIX verdict=PASS
+check segment.soundness E4/M-NAME verdict=PASS
+check segment.soundness E4/M-NEAR verdict=PASS
+check segment.soundness E4/M-RAND verdict=PASS
+check segment.soundness E4/M-TEXT verdict=PASS
+check segment.soundness E4/M-TILE verdict=PASS
+check segment.soundness E4/M-TILE+1 verdict=PASS
+check segment.soundness E4/M-TRANSPOSE verdict=PASS
+check segment.soundness E4/M-ZERO verdict=PASS
+check segment.tree-reference E4/M-BITPLANE verdict=PASS
+check segment.tree-reference E4/M-CHANGE verdict=PASS
+check segment.tree-reference E4/M-CORE-empty verdict=PASS
+check segment.tree-reference E4/M-CORE-ff verdict=PASS
+check segment.tree-reference E4/M-CORE-one verdict=PASS
+check segment.tree-reference E4/M-CORE-two verdict=PASS
+check segment.tree-reference E4/M-CORE-zero verdict=PASS
+check segment.tree-reference E4/M-COUNT verdict=PASS
+check segment.tree-reference E4/M-EDGE-255 verdict=PASS
+check segment.tree-reference E4/M-EDGE-256 verdict=PASS
+check segment.tree-reference E4/M-EDGE-257 verdict=PASS
+check segment.tree-reference E4/M-EDGE-4095 verdict=PASS
+check segment.tree-reference E4/M-EDGE-4096 verdict=PASS
+check segment.tree-reference E4/M-EDGE-4097 verdict=PASS
+check segment.tree-reference E4/M-EDGE-63 verdict=PASS
+check segment.tree-reference E4/M-EDGE-64 verdict=PASS
+check segment.tree-reference E4/M-EDGE-65 verdict=PASS
+check segment.tree-reference E4/M-GRAD verdict=PASS
+check segment.tree-reference E4/M-KAT verdict=PASS
+check segment.tree-reference E4/M-LFSR verdict=PASS
+check segment.tree-reference E4/M-MIX verdict=PASS
+check segment.tree-reference E4/M-NAME verdict=PASS
+check segment.tree-reference E4/M-NEAR verdict=PASS
+check segment.tree-reference E4/M-RAND verdict=PASS
+check segment.tree-reference E4/M-TEXT verdict=PASS
+check segment.tree-reference E4/M-TILE verdict=PASS
+check segment.tree-reference E4/M-TILE+1 verdict=PASS
+check segment.tree-reference E4/M-TRANSPOSE verdict=PASS
+check segment.tree-reference E4/M-ZERO verdict=PASS
+E4-G result=PASS evidence_rows=468
