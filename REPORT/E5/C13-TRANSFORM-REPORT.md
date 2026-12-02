@@ -7,8 +7,8 @@
 | **Base** | `05f86eb13e156a9d43a8141185f4653aa90815e4` (`h2-gates`) |
 | **Scope** | Exact byte-level transform search (transpose/stride, endianness, bit reversal, inversion, rotation, reversal, XOR reference, delta/predictor residual, long exact match), exact witnesses, verification, budget ledger, candidate ordering |
 | **Status** | C13 complete: `.github/workflows/e5-c13.yml` is green on the implementation/evidence commit. E5-G is **not** claimed: C14, C15 and the integrated gate remain. |
-| **CI run** | `MARP E5 C13 TRANSFORM CI` — implementation/evidence run and final run URLs are recorded in the pull request body (§9) and in the branch's Actions history. The final run is the authoritative green run: the committed evidence/log/manifest/report at its commit match it byte for byte. |
-| **PR** | Pending — opened against `h2-gates` after the first green run; the URL is recorded here in the final report commit. |
+| **CI run** | `MARP E5 C13 TRANSFORM CI` — implementation/evidence run (both jobs green): https://github.com/nexuss0781/MARP/actions/runs/46964264822 . The report-metadata commit that records this PR link is validated by the follow-up run shown in this PR's checks, which is the authoritative final run: the committed evidence/log/manifest/report at its commit match it byte for byte (`C13-TRANSFORM.tsv` and `C13-TRANSFORM.log` are byte-identical across the two runs — the CI regen+diff step proves it; only `SHA256SUMS` tracks the report's hash line). |
+| **PR** | https://github.com/nexuss0781/MARP/pull/25 — opened against `h2-gates`. The PR body links the authoritative green CI run and states that the committed evidence/log/manifest/report match it. |
 
 ## 1. Environment
 
