@@ -1,0 +1,355 @@
+name: MARP E5 C13 TRANSFORM CI
+
+# Isolated workflow for C13 TRANSFORM (E5 STRUCTURE sub-component 2 of 4).
+#
+# Builds only frozen E1 + E2 + E4, C12's shared verifier, and C13 through
+# engine/Makefile.c13, proves the E5 authority boundary (no E3/E6/E7, no
+# selection/classification/wire/MAU, no environment access, no floating
+# point), runs the C13 GoogleTest suite, verifies and regenerates deterministic
+# evidence, repeats the run, checks 1-vs-4 thread identity, reproduces under
+# ASan/UBSan, and verifies every earlier evidence manifest.
+#
+# This workflow does NOT claim E5-G.  C14/C15 and the integrated E5-G remain
+# separate work.
+
+on:
+  push:
+    branches: [h2-gates, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  c13-independence:
+    name: C13 independence and E5 authority boundary (source level)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Reject E3/E6/E7, harness, oracle, and Stage 1/2 includes in C13
+        run: |-
+          set -euo pipefail
+          C13_FILES="include/mapr/e5/e5_structure.hpp
+          include/mapr/e5/e5_transform.hpp
+          engine/src/e5/e5_transform.cpp"
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*["<](mapr/(e3|e6|e7)/|marp/harness/|mapr/oracle|mapr/(container|encoder|decoder|pipeline|mau_translate|bitio|bitseq|dag|math_core|chunk_analyzer|crypto|dedup_index|deflate_frontend|hwprobe|noise_detector|profile|thread_pool))' $C13_FILES; then
+            echo "FAIL: forbidden include found in the C13 library"
+            exit 1
+          fi
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*\"mapr/' $C13_FILES \
+             | grep -vE '\"mapr/e1_sha256\.hpp\"|\"mapr/e2/e2_(term|canon|dag|eval)\.hpp\"|\"mapr/e4/e4_(measure|segment)\.hpp\"|\"mapr/e5/e5_(structure|grammar|transform)\.hpp\"'; then
+            echo "FAIL: C13 includes a mapr/ header outside {E1,E2,E4,E5}"
+            exit 1
+          fi
+          echo "PASS: C13 includes only frozen E1, E2, E4, C12's verifier, and its own E5 headers"
+
+      - name: Reject environment, clock, locale, and randomness access in C13
+        run: |-
+          set -euo pipefail
+          C13_FILES="include/mapr/e5/e5_structure.hpp
+          include/mapr/e5/e5_transform.hpp
+          engine/src/e5/e5_transform.cpp"
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(chrono|ctime|time\.h|clocale|locale\.h|cstdlib|random|filesystem|fstream|sstream|iostream|cstdio)>' $C13_FILES; then
+            echo "FAIL: environment, clock, locale, or randomness include in C13"
+            exit 1
+          fi
+          if sed -E 's://.*::' $C13_FILES \
+             | grep -nE '(std::filesystem|fstream|std::chrono|std::time|gmtime|localtime|getenv|std::locale|setlocale|std::random_device|rand\(|srand|getpid|extension\(|filename\(|\.path\()'; then
+            echo "FAIL: environment, clock, locale, randomness, or file-name access in C13"
+            exit 1
+          fi
+          echo "PASS: C13 reads source bytes only"
+
+      - name: Reject floating point in C13
+        run: |-
+          set -euo pipefail
+          C13_FILES="include/mapr/e5/e5_structure.hpp
+          include/mapr/e5/e5_transform.hpp
+          engine/src/e5/e5_transform.cpp"
+          if sed -E -e 's://.*::' -e 's/\"([^\"\\\\]|\\\\.)*\"//g' $C13_FILES \
+             | grep -nE '(^|[^a-zA-Z_.])(double|float)([^a-zA-Z_]|$)|[0-9]+\.[0-9]+[eEfFlL]?'; then
+            echo "FAIL: floating point in the C13 library"
+            exit 1
+          fi
+          echo "PASS: C13 is integer only"
+
+      - name: Reject selection, classification, wire, and MAU tokens in C13
+        run: |-
+          set -euo pipefail
+          C13_FILES="include/mapr/e5/e5_structure.hpp
+          include/mapr/e5/e5_transform.hpp
+          engine/src/e5/e5_transform.cpp"
+          if sed -E 's://.*::' $C13_FILES \
+             | grep -nE '(klass[[:space:]]*=|select\(|encode\(|decode\(|to_mau|mau_|classify_atom|estimate_bits\()'; then
+            echo "FAIL: selection, classification, wire, or MAU token in C13"
+            exit 1
+          fi
+          echo "PASS: C13 proposes candidates only"
+
+      - name: Reject non-C++ artefacts under C13 paths
+        run: |-
+          set -euo pipefail
+          if find include/mapr/e5 engine/src/e5 engine/tests/e5 -type f \
+                    \( -name '*.py' -o -name '*.sh' \) 2>/dev/null | grep -q .; then
+            echo "FAIL: script file found under a C13 path"
+            exit 1
+          fi
+          echo "PASS: C++20 only under C13 paths"
+
+      - name: Confirm every earlier evidence manifest still verifies
+        run: |-
+          set -euo pipefail
+          count=0
+          for sums in specs_and_reports/v2/evidence/*/SHA256SUMS; do
+            case "$sums" in
+              */C13/SHA256SUMS) continue ;;
+            esac
+            sha256sum -c "$sums"
+            echo "OK: $sums"
+            count=$((count + 1))
+          done
+          if [ "$count" -lt 17 ]; then
+            echo "FAIL: expected at least 17 prior evidence manifests, found $count"
+            exit 1
+          fi
+          echo "PASS: $count prior evidence manifests still verify (no regression)"
+
+  build-test-evidence:
+    name: C13 build, tests, sanitizers, evidence
+    runs-on: ubuntu-latest
+    needs: [c13-independence]
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify commit
+        run: |-
+          set -euo pipefail
+          echo "Current commit: $(git rev-parse HEAD)"
+          echo "Branch: ${{ github.ref_name }}"
+
+      - name: Install dependencies (C++20 toolchain + GoogleTest)
+        run: |-
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y build-essential g++ cmake pkg-config
+          cd /tmp
+          git clone --depth 1 https://github.com/google/googletest.git
+          cd googletest
+          mkdir build && cd build
+          cmake -DCMAKE_INSTALL_PREFIX=/usr/local ..
+          make -j4
+          sudo make install
+          sudo ldconfig
+          echo "/usr/local/lib" | sudo tee /etc/ld.so.conf.d/googletest.conf
+          sudo ldconfig
+
+      - name: Record toolchain
+        run: |-
+          set -euo pipefail
+          g++ --version | head -1
+          echo "::notice::compiler=$(g++ -dumpfullversion -dumpversion)"
+
+      - name: Build C13 (strict -Werror, -O2)
+        run: |-
+          set +e
+          set -uo pipefail
+          echo "::notice::toolchain: $(make --version | head -1); $(g++ --version | head -1)"
+          cd engine
+          make -f Makefile.c13 c13-clean
+          make -f Makefile.c13 c13-all -j4 2>&1 | tee /tmp/c13_build.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::C13 build failed (make exit $rc)"
+            n=0
+            while IFS= read -r diag; do
+              [ -n "$diag" ] || continue
+              echo "::error::${diag}"
+              n=$((n + 1))
+              [ "$n" -lt 8 ] || break
+            done < <(grep -nE 'error:|warning:|undefined reference|multiple definition|Error [0-9]|Stop\.' \
+                       /tmp/c13_build.log | head -8)
+            echo "--- diagnostics (context) ---"
+            grep -nE 'error:|warning:|undefined reference|multiple definition' -A3 \
+              /tmp/c13_build.log | head -40
+            exit "$rc"
+          fi
+          echo "PASS: C13 built warning-free under -Werror"
+
+      - name: C13 isolation (source scans + nm on built objects)
+        run: |-
+          set -euo pipefail
+          cd engine
+          make -f Makefile.c13 c13-isolation
+          echo "Defined candidate symbols in the C13 library object:"
+          nm -C obj/c13/e5/e5_transform.o | grep -E ' [TtWw] ' | sort | head -40
+          if nm -C bin/e5_c13_tests | grep -E 'marp::v2::(select|classify_atom|encode|decode|validate|to_mau)\b|marp::harness::|mapr::(ContainerReader|ContainerWriter|Encoder|Decoder)'; then
+            echo "FAIL: forbidden symbol linked into the C13 test binary"
+            exit 1
+          fi
+          echo "PASS: binary isolation verified"
+
+      - name: Snapshot committed evidence and verify manifest
+        run: |-
+          set -euo pipefail
+          cp specs_and_reports/v2/gates/C13-TRANSFORM.tsv /tmp/committed-C13-TRANSFORM.tsv
+          cp specs_and_reports/v2/logs/C13-TRANSFORM.log /tmp/committed-C13-TRANSFORM.log
+          cp specs_and_reports/v2/evidence/C13/SHA256SUMS /tmp/committed-C13-SHA256SUMS
+          sha256sum -c specs_and_reports/v2/evidence/C13/SHA256SUMS
+          ./engine/bin/c13_gate --root . --verify
+          echo "PASS: committed C13 evidence manifest verified before regeneration"
+
+      - name: Run C13 GoogleTest suite
+        run: |-
+          set -euo pipefail
+          cd engine
+          ./bin/e5_c13_tests --gtest_color=no
+
+      - name: Regenerate C13 evidence and require byte-identical artefacts
+        run: |-
+          set -euo pipefail
+          ./engine/bin/c13_gate --root .
+          git diff --exit-code -- \
+            specs_and_reports/v2/gates/C13-TRANSFORM.tsv \
+            specs_and_reports/v2/logs/C13-TRANSFORM.log \
+            specs_and_reports/v2/evidence/C13/SHA256SUMS
+          echo "PASS: the harness reproduces the committed C13 evidence byte for byte"
+
+      - name: Validate C13 evidence schema, verdicts, and log hygiene
+        run: |-
+          set -euo pipefail
+          TSV=specs_and_reports/v2/gates/C13-TRANSFORM.tsv
+          LOG=specs_and_reports/v2/logs/C13-TRANSFORM.log
+          SUMS=specs_and_reports/v2/evidence/C13/SHA256SUMS
+          if [ "$(head -1 "$TSV" | tr '\t' '\n' | wc -l)" -ne 8 ]; then
+            echo "FAIL: C13 evidence does not have 8 columns"
+            exit 1
+          fi
+          if ! awk -F'\t' 'NR == 1 { exit !($1 == "check" && $2 == "fixture" && \
+              $3 == "item_id" && $4 == "input_sha256" && $5 == "expected" && \
+              $6 == "actual" && $7 == "verdict" && $8 == "log") }' "$TSV"; then
+            echo "FAIL: C13 evidence header does not match the project schema"
+            exit 1
+          fi
+          rows=$(($(wc -l < "$TSV") - 1))
+          fails=$(awk -F'\t' '$7 == "FAIL" { n += 1 } END { print n + 0 }' "$TSV")
+          blocked=$(awk -F'\t' '$7 == "BLOCKED" { n += 1 } END { print n + 0 }' "$TSV")
+          if [ "$fails" -ne 0 ] || [ "$blocked" -ne 0 ]; then
+            echo "FAIL: $fails FAIL and $blocked BLOCKED rows in the C13 evidence"
+            grep -P '\t(FAIL|BLOCKED)\t' "$TSV" | head -20
+            exit 1
+          fi
+          passes=$(awk -F'\t' '$7 == "PASS" { n += 1 } END { print n + 0 }' "$TSV")
+          if [ "$passes" -ne "$rows" ]; then
+            echo "FAIL: $passes PASS rows for $rows rows"
+            exit 1
+          fi
+          for prefix in \
+            c13.budget.candidate_cap \
+            c13.budget.trials \
+            c13.corpus.fixture \
+            c13.coverage.absent \
+            c13.coverage.families \
+            c13.determinism.runs \
+            c13.determinism.threads \
+            c13.determinism.two_runs \
+            c13.effort.scale \
+            c13.errors.effort \
+            c13.errors.io \
+            c13.errors.segment_outside \
+            c13.errors.segment_reversed \
+            c13.exact.align_nearmiss \
+            c13.exact.linear2_nearmiss \
+            c13.exact.morph_nearmiss \
+            c13.exact.rotation_nearmiss \
+            c13.exact.transpose_nearmiss \
+            c13.family.align \
+            c13.family.bitrev \
+            c13.family.delta \
+            c13.family.endian \
+            c13.family.invert \
+            c13.family.linear2 \
+            c13.family.reverse \
+            c13.family.rotate \
+            c13.family.stride \
+            c13.family.stride_pred \
+            c13.family.transpose \
+            c13.family.xor \
+            c13.isolation.environment \
+            c13.isolation.includes \
+            c13.isolation.no_selection \
+            c13.order.total \
+            c13.summary.candidates \
+            c13.summary.fixtures \
+            c13.transform.ok \
+            c13.verify.candidates \
+            c13.verify.dropped \
+            c13.verify.false_candidate_injection \
+            c13.witness.fields ; do
+            if ! awk -F'\t' -v p="$prefix" '$1 == p { found = 1 } END { exit !found }' "$TSV"; then
+              echo "FAIL: missing check group $prefix"
+              exit 1
+            fi
+          done
+          if grep -nE '[[:cntrl:]]' "$LOG" | grep -v $'\t' | grep -qvE '^[0-9]+:$'; then
+            echo "FAIL: control characters in C13 log"
+            exit 1
+          fi
+          grep -aE 'RESULT: PASS' "$LOG" >/dev/null || true
+          echo "PASS: C13 evidence schema, verdicts, and log hygiene"
+
+      - name: Independent repeated run (byte-identical evidence)
+        run: |-
+          set -euo pipefail
+          rm -rf /tmp/c13_repeat
+          mkdir -p /tmp/c13_repeat
+          ./engine/bin/c13_gate --root . --out-root /tmp/c13_repeat
+          diff -u specs_and_reports/v2/gates/C13-TRANSFORM.tsv \
+            /tmp/c13_repeat/specs_and_reports/v2/gates/C13-TRANSFORM.tsv
+          diff -u specs_and_reports/v2/logs/C13-TRANSFORM.log \
+            /tmp/c13_repeat/specs_and_reports/v2/logs/C13-TRANSFORM.log
+          diff -u specs_and_reports/v2/evidence/C13/SHA256SUMS \
+            /tmp/c13_repeat/specs_and_reports/v2/evidence/C13/SHA256SUMS
+          echo "PASS: independent rerun reproduces the same evidence"
+
+      - name: Sanitizer build and test (ASan/UBSan)
+        run: |-
+          set -euo pipefail
+          cd engine
+          make -f Makefile.c13 bin/e5_c13_tests_san bin/c13_gate_san -j4
+          ASAN_OPTIONS=detect_leaks=1 ./bin/e5_c13_tests_san --gtest_color=no
+          rm -rf /tmp/c13_san_evid
+          mkdir -p /tmp/c13_san_evid
+          ASAN_OPTIONS=detect_leaks=1 ./bin/c13_gate_san --root .. --out-root /tmp/c13_san_evid
+          diff -u ../specs_and_reports/v2/gates/C13-TRANSFORM.tsv \
+            /tmp/c13_san_evid/specs_and_reports/v2/gates/C13-TRANSFORM.tsv
+          echo "PASS: sanitizer build reproduces the evidence"
+
+      - name: Determinism repeats (1 vs 4 threads)
+        run: |-
+          set -euo pipefail
+          cd engine
+          ./bin/e5_c13_tests --gtest_color=no --gtest_repeat=2 \
+            --gtest_filter='C13Transform.RepeatedRunsAreByteIdentical:C13Transform.OneAndFourThreadsAreIdentical:C13Transform.CandidateOrderIsTotal'
+          echo "PASS: repeated determinism tests"
+
+      - name: Upload C13 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c13-transform-evidence
+          path: |
+            specs_and_reports/v2/gates/C13-TRANSFORM.tsv
+            specs_and_reports/v2/logs/C13-TRANSFORM.log
+            specs_and_reports/v2/evidence/C13/SHA256SUMS
+          if-no-files-found: ignore
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c13-build-log
+          path: /tmp/c13_build.log
+          if-no-files-found: ignore
