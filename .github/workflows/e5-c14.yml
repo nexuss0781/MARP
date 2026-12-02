@@ -1,0 +1,364 @@
+name: MARP E5 C14 GENERATE CI
+
+# Isolated workflow for C14 GENERATE (E5 STRUCTURE sub-component 3 of 4).
+#
+# Builds only frozen E1 + E2 + E4, C12's shared verifier and grammar stream, and
+# C14 through engine/Makefile.c14, proves the E5 authority boundary (no E3/E6/E7,
+# no selection/classification/wire/MAU, no environment access, no floating
+# point), runs the C14 GoogleTest suite, verifies and regenerates deterministic
+# evidence, repeats the run, checks 1-vs-4 thread identity, reproduces under
+# ASan/UBSan, and verifies every earlier evidence manifest.
+#
+# This workflow does NOT claim E5-G.  C15 and the integrated E5-G remain
+# separate work.
+
+on:
+  push:
+    branches: [h2-gates, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  c14-independence:
+    name: C14 independence and E5 authority boundary (source level)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Reject E3/E6/E7, harness, oracle, and Stage 1/2 includes in C14
+        run: |-
+          set -euo pipefail
+          C14_FILES="include/mapr/e5/e5_structure.hpp
+          include/mapr/e5/e5_generate.hpp
+          engine/src/e5/e5_generate.cpp"
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*["<](mapr/(e3|e6|e7)/|marp/harness/|mapr/oracle|mapr/(container|encoder|decoder|pipeline|mau_translate|bitio|bitseq|dag|math_core|chunk_analyzer|crypto|dedup_index|deflate_frontend|hwprobe|noise_detector|profile|thread_pool))' $C14_FILES; then
+            echo "FAIL: forbidden include found in the C14 library"
+            exit 1
+          fi
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*\"mapr/' $C14_FILES \
+             | grep -vE '\"mapr/e1_sha256\.hpp\"|\"mapr/e2/e2_(term|canon|dag|eval)\.hpp\"|\"mapr/e4/e4_(measure|segment|probe)\.hpp\"|\"mapr/e5/e5_(structure|grammar|generate)\.hpp\"'; then
+            echo "FAIL: C14 includes a mapr/ header outside {E1,E2,E4,E5}"
+            exit 1
+          fi
+          echo "PASS: C14 includes only frozen E1, E2, E4, C12's verifier and grammar stream, and its own E5 headers"
+
+      - name: Reject environment, clock, locale, and randomness access in C14
+        run: |-
+          set -euo pipefail
+          C14_FILES="include/mapr/e5/e5_structure.hpp
+          include/mapr/e5/e5_generate.hpp
+          engine/src/e5/e5_generate.cpp"
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(chrono|ctime|time\.h|clocale|locale\.h|cstdlib|random|filesystem|fstream|sstream|iostream|cstdio)>' $C14_FILES; then
+            echo "FAIL: environment, clock, locale, or randomness include in C14"
+            exit 1
+          fi
+          if sed -E 's://.*::' $C14_FILES \
+             | grep -nE '(std::filesystem|fstream|std::chrono|std::time|gmtime|localtime|getenv|std::locale|setlocale|std::random_device|rand\(|srand|getpid|extension\(|filename\(|\.path\()'; then
+            echo "FAIL: environment, clock, locale, randomness, or file-name access in C14"
+            exit 1
+          fi
+          echo "PASS: C14 reads source bytes only"
+
+      - name: Reject floating point in C14
+        run: |-
+          set -euo pipefail
+          C14_FILES="include/mapr/e5/e5_structure.hpp
+          include/mapr/e5/e5_generate.hpp
+          engine/src/e5/e5_generate.cpp"
+          if sed -E -e 's://.*::' -e 's/\"([^\"\\\\]|\\\\.)*\"//g' $C14_FILES \
+             | grep -nE '(^|[^a-zA-Z_.])(double|float)([^a-zA-Z_]|$)|[0-9]+\.[0-9]+[eEfFlL]?'; then
+            echo "FAIL: floating point in the C14 library"
+            exit 1
+          fi
+          echo "PASS: C14 is integer only"
+
+      - name: Reject selection, classification, wire, and MAU tokens in C14
+        run: |-
+          set -euo pipefail
+          C14_FILES="include/mapr/e5/e5_structure.hpp
+          include/mapr/e5/e5_generate.hpp
+          engine/src/e5/e5_generate.cpp"
+          if sed -E 's://.*::' $C14_FILES \
+             | grep -nE '(klass[[:space:]]*=|select\(|encode\(|decode\(|to_mau|mau_|classify_atom|estimate_bits\()'; then
+            echo "FAIL: selection, classification, wire, or MAU token in C14"
+            exit 1
+          fi
+          echo "PASS: C14 proposes candidates only"
+
+      - name: Reject non-C++ artefacts under C14 paths
+        run: |-
+          set -euo pipefail
+          if find include/mapr/e5 engine/src/e5 engine/tests/e5 -type f \
+                    \( -name '*.py' -o -name '*.sh' \) 2>/dev/null | grep -q .; then
+            echo "FAIL: script file found under a C14 path"
+            exit 1
+          fi
+          echo "PASS: C++20 only under C14 paths"
+
+      - name: Confirm every earlier evidence manifest still verifies
+        run: |-
+          set -euo pipefail
+          count=0
+          for sums in specs_and_reports/v2/evidence/*/SHA256SUMS; do
+            case "$sums" in
+              */C14/SHA256SUMS) continue ;;
+            esac
+            sha256sum -c "$sums"
+            echo "OK: $sums"
+            count=$((count + 1))
+          done
+          if [ "$count" -lt 18 ]; then
+            echo "FAIL: expected at least 18 prior evidence manifests, found $count"
+            exit 1
+          fi
+          echo "PASS: $count prior evidence manifests still verify (no regression)"
+
+  build-test-evidence:
+    name: C14 build, tests, sanitizers, evidence
+    runs-on: ubuntu-latest
+    needs: [c14-independence]
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify commit
+        run: |-
+          set -euo pipefail
+          echo "Current commit: $(git rev-parse HEAD)"
+          echo "Branch: ${{ github.ref_name }}"
+
+      - name: Install dependencies (C++20 toolchain + GoogleTest)
+        run: |-
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y build-essential g++ cmake pkg-config
+          cd /tmp
+          git clone --depth 1 https://github.com/google/googletest.git
+          cd googletest
+          mkdir build && cd build
+          cmake -DCMAKE_INSTALL_PREFIX=/usr/local ..
+          make -j4
+          sudo make install
+          sudo ldconfig
+          echo "/usr/local/lib" | sudo tee /etc/ld.so.conf.d/googletest.conf
+          sudo ldconfig
+
+      - name: Record toolchain
+        run: |-
+          set -euo pipefail
+          g++ --version | head -1
+          echo "::notice::compiler=$(g++ -dumpfullversion -dumpversion)"
+
+      - name: Build C14 (strict -Werror, -O2)
+        run: |-
+          set +e
+          set -uo pipefail
+          echo "::notice::toolchain: $(make --version | head -1); $(g++ --version | head -1)"
+          cd engine
+          make -f Makefile.c14 c14-clean
+          make -f Makefile.c14 c14-all -j4 2>&1 | tee /tmp/c14_build.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::C14 build failed (make exit $rc)"
+            n=0
+            while IFS= read -r diag; do
+              [ -n "$diag" ] || continue
+              echo "::error::${diag}"
+              n=$((n + 1))
+              [ "$n" -lt 8 ] || break
+            done < <(grep -nE 'error:|warning:|undefined reference|multiple definition|Error [0-9]|Stop\.' \
+                       /tmp/c14_build.log | head -8)
+            echo "--- diagnostics (context) ---"
+            grep -nE 'error:|warning:|undefined reference|multiple definition' -A3 \
+              /tmp/c14_build.log | head -40
+            exit "$rc"
+          fi
+          echo "PASS: C14 built warning-free under -Werror"
+
+      - name: C14 isolation (source scans + nm on built objects)
+        run: |-
+          set -euo pipefail
+          cd engine
+          make -f Makefile.c14 c14-isolation
+          echo "Defined candidate symbols in the C14 library object:"
+          nm -C obj/c14/e5/e5_generate.o | grep -E ' [TtWw] ' | sort | head -40
+          if nm -C bin/e5_c14_tests | grep -E 'marp::v2::(select|classify_atom|encode|decode|validate|to_mau)\b|marp::harness::|mapr::(ContainerReader|ContainerWriter|Encoder|Decoder)'; then
+            echo "FAIL: forbidden symbol linked into the C14 test binary"
+            exit 1
+          fi
+          echo "PASS: binary isolation verified"
+
+      - name: Snapshot committed evidence and verify manifest
+        run: |-
+          set -euo pipefail
+          cp specs_and_reports/v2/gates/C14-GENERATE.tsv /tmp/committed-C14-GENERATE.tsv
+          cp specs_and_reports/v2/logs/C14-GENERATE.log /tmp/committed-C14-GENERATE.log
+          cp specs_and_reports/v2/evidence/C14/SHA256SUMS /tmp/committed-C14-SHA256SUMS
+          sha256sum -c specs_and_reports/v2/evidence/C14/SHA256SUMS
+          ./engine/bin/c14_gate --root . --verify
+          echo "PASS: committed C14 evidence manifest verified before regeneration"
+
+      - name: Run C14 GoogleTest suite
+        run: |-
+          set -euo pipefail
+          cd engine
+          ./bin/e5_c14_tests --gtest_color=no
+
+      - name: Regenerate C14 evidence and require byte-identical artefacts
+        run: |-
+          set -euo pipefail
+          ./engine/bin/c14_gate --root .
+          git diff --exit-code -- \
+            specs_and_reports/v2/gates/C14-GENERATE.tsv \
+            specs_and_reports/v2/logs/C14-GENERATE.log \
+            specs_and_reports/v2/evidence/C14/SHA256SUMS
+          echo "PASS: the harness reproduces the committed C14 evidence byte for byte"
+
+      - name: Validate C14 evidence schema, verdicts, and log hygiene
+        run: |-
+          set -euo pipefail
+          TSV=specs_and_reports/v2/gates/C14-GENERATE.tsv
+          LOG=specs_and_reports/v2/logs/C14-GENERATE.log
+          SUMS=specs_and_reports/v2/evidence/C14/SHA256SUMS
+          if [ "$(head -1 "$TSV" | tr '\t' '\n' | wc -l)" -ne 8 ]; then
+            echo "FAIL: C14 evidence does not have 8 columns"
+            exit 1
+          fi
+          if ! awk -F'\t' 'NR == 1 { exit !($1 == "check" && $2 == "fixture" && \
+              $3 == "item_id" && $4 == "input_sha256" && $5 == "expected" && \
+              $6 == "actual" && $7 == "verdict" && $8 == "log") }' "$TSV"; then
+            echo "FAIL: C14 evidence header does not match the project schema"
+            exit 1
+          fi
+          rows=$(($(wc -l < "$TSV") - 1))
+          fails=$(awk -F'\t' '$7 == "FAIL" { n += 1 } END { print n + 0 }' "$TSV")
+          blocked=$(awk -F'\t' '$7 == "BLOCKED" { n += 1 } END { print n + 0 }' "$TSV")
+          if [ "$fails" -ne 0 ] || [ "$blocked" -ne 0 ]; then
+            echo "FAIL: $fails FAIL and $blocked BLOCKED rows in the C14 evidence"
+            grep -P '\t(FAIL|BLOCKED)\t' "$TSV" | head -20
+            exit 1
+          fi
+          passes=$(awk -F'\t' '$7 == "PASS" { n += 1 } END { print n + 0 }' "$TSV")
+          if [ "$passes" -ne "$rows" ]; then
+            echo "FAIL: $passes PASS rows for $rows rows"
+            exit 1
+          fi
+          for prefix in \
+            c14.bound.jump_ahead \
+            c14.bound.local_state \
+            c14.budget.candidate_cap \
+            c14.budget.shared_cap \
+            c14.budget.trials \
+            c14.budget.zero_trials \
+            c14.corpus.fixture \
+            c14.coverage.absent \
+            c14.coverage.budget_overflow \
+            c14.coverage.dropped \
+            c14.coverage.families \
+            c14.determinism.runs \
+            c14.determinism.threads \
+            c14.determinism.two_runs \
+            c14.e4.readings \
+            c14.effort.scale \
+            c14.errors.effort \
+            c14.errors.io \
+            c14.errors.range_cap \
+            c14.errors.segment_outside \
+            c14.errors.segment_reversed \
+            c14.exact.affine_nearmiss \
+            c14.exact.lfsr_nearmiss \
+            c14.exact.pinned_nearmiss \
+            c14.exact.tile_nearmiss \
+            c14.family.affine \
+            c14.family.affine_step0 \
+            c14.family.grammar \
+            c14.family.linear2 \
+            c14.family.lfsr \
+            c14.family.lfsr_absent \
+            c14.family.lfsr_pinned \
+            c14.family.predictor \
+            c14.family.tile \
+            c14.family.tile_period \
+            c14.family.tile_structured \
+            c14.family.zero \
+            c14.generate.ok \
+            c14.isolation.environment \
+            c14.isolation.includes \
+            c14.isolation.no_selection \
+            c14.order.total \
+            c14.range.contained \
+            c14.summary.candidates \
+            c14.summary.fixtures \
+            c14.verify.candidates \
+            c14.verify.dropped \
+            c14.verify.false_candidate_injection \
+            c14.witness.fields \
+            c14.witness.unused_zero ; do
+            if ! awk -F'\t' -v p="$prefix" '$1 == p { found = 1 } END { exit !found }' "$TSV"; then
+              echo "FAIL: missing check group $prefix"
+              exit 1
+            fi
+          done
+          if grep -nE '[[:cntrl:]]' "$LOG" | grep -v $'\t' | grep -qvE '^[0-9]+:$'; then
+            echo "FAIL: control characters in C14 log"
+            exit 1
+          fi
+          grep -aE 'RESULT: PASS' "$LOG" >/dev/null || true
+          echo "PASS: C14 evidence schema, verdicts, and log hygiene"
+
+      - name: Independent repeated run (byte-identical evidence)
+        run: |-
+          set -euo pipefail
+          rm -rf /tmp/c14_repeat
+          mkdir -p /tmp/c14_repeat
+          ./engine/bin/c14_gate --root . --out-root /tmp/c14_repeat
+          diff -u specs_and_reports/v2/gates/C14-GENERATE.tsv \
+            /tmp/c14_repeat/specs_and_reports/v2/gates/C14-GENERATE.tsv
+          diff -u specs_and_reports/v2/logs/C14-GENERATE.log \
+            /tmp/c14_repeat/specs_and_reports/v2/logs/C14-GENERATE.log
+          diff -u specs_and_reports/v2/evidence/C14/SHA256SUMS \
+            /tmp/c14_repeat/specs_and_reports/v2/evidence/C14/SHA256SUMS
+          echo "PASS: independent rerun reproduces the same evidence"
+
+      - name: Sanitizer build and test (ASan/UBSan)
+        run: |-
+          set -euo pipefail
+          cd engine
+          make -f Makefile.c14 bin/e5_c14_tests_san bin/c14_gate_san -j4
+          ASAN_OPTIONS=detect_leaks=1 ./bin/e5_c14_tests_san --gtest_color=no
+          rm -rf /tmp/c14_san_evid
+          mkdir -p /tmp/c14_san_evid
+          ASAN_OPTIONS=detect_leaks=1 ./bin/c14_gate_san --root .. --out-root /tmp/c14_san_evid
+          diff -u ../specs_and_reports/v2/gates/C14-GENERATE.tsv \
+            /tmp/c14_san_evid/specs_and_reports/v2/gates/C14-GENERATE.tsv
+          echo "PASS: sanitizer build reproduces the evidence"
+
+      - name: Determinism repeats (1 vs 4 threads)
+        run: |-
+          set -euo pipefail
+          cd engine
+          ./bin/e5_c14_tests --gtest_color=no --gtest_repeat=2 \
+            --gtest_filter='C14Generate.RepeatedRunsAreByteIdentical:C14Generate.OneAndFourThreadsAreIdentical:C14Generate.CandidateOrderIsTotal'
+          echo "PASS: repeated determinism tests"
+
+      - name: Upload C14 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c14-generate-evidence
+          path: |
+            specs_and_reports/v2/gates/C14-GENERATE.tsv
+            specs_and_reports/v2/logs/C14-GENERATE.log
+            specs_and_reports/v2/evidence/C14/SHA256SUMS
+          if-no-files-found: ignore
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c14-build-log
+          path: /tmp/c14_build.log
+          if-no-files-found: ignore

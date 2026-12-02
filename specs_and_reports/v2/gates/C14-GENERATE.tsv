@@ -1,0 +1,233 @@
+check	fixture	item_id	input_sha256	expected	actual	verdict	log
+c14.corpus.fixture	C14	C14-ZERO	-	4096	4096	PASS	deterministic fixture sha256=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+c14.generate.ok	C14	C14-ZERO	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-ZERO	-	zero false	zero false	PASS	candidates=150 trials=152 dropped=0
+c14.order.total	C14	C14-ZERO	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-ZERO	-	counted, never returned	dropped=0	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-ZERO	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-ZERO	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-TILE	-	1257	1257	PASS	deterministic fixture sha256=3d1f1162bcc15bdf707373073ca9417a2cb7d2e6f0791ac6c0db4326d9396067
+c14.generate.ok	C14	C14-TILE	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-TILE	-	zero false	zero false	PASS	candidates=144 trials=149 dropped=1
+c14.order.total	C14	C14-TILE	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-TILE	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-TILE	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-TILE	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-TILE-RAMP	-	1636	1636	PASS	deterministic fixture sha256=c669a261bba00712de8f0cc7aac1396c162fb75396d7661c4c5854809646f69c
+c14.generate.ok	C14	C14-TILE-RAMP	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-TILE-RAMP	-	zero false	zero false	PASS	candidates=147 trials=150 dropped=0
+c14.order.total	C14	C14-TILE-RAMP	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-TILE-RAMP	-	counted, never returned	dropped=0	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-TILE-RAMP	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-TILE-RAMP	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-TILE-LFSR	-	1257	1257	PASS	deterministic fixture sha256=2457c66a0abde44ce7550517859ba15b882209afa323e9700d35969e1647d635
+c14.generate.ok	C14	C14-TILE-LFSR	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-TILE-LFSR	-	zero false	zero false	PASS	candidates=146 trials=149 dropped=1
+c14.order.total	C14	C14-TILE-LFSR	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-TILE-LFSR	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-TILE-LFSR	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-TILE-LFSR	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-LFSR	-	4096	4096	PASS	deterministic fixture sha256=923735a522c233c2038842befd11f179b7f24a7b0405a2853e8de9ed7dc79411
+c14.generate.ok	C14	C14-LFSR	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-LFSR	-	zero false	zero false	PASS	candidates=148 trials=151 dropped=1
+c14.order.total	C14	C14-LFSR	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-LFSR	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-LFSR	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-LFSR	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-LFSR-KAT64	-	2048	2048	PASS	deterministic fixture sha256=a191f261dcc111e1dc9dbc15721a0dddb9dd07a4677cd3928473e444256a6b81
+c14.generate.ok	C14	C14-LFSR-KAT64	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-LFSR-KAT64	-	zero false	zero false	PASS	candidates=148 trials=151 dropped=1
+c14.order.total	C14	C14-LFSR-KAT64	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-LFSR-KAT64	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-LFSR-KAT64	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-LFSR-KAT64	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-LFSR-KAT62	-	2048	2048	PASS	deterministic fixture sha256=4d8ce67837a4d6ffe1f4d427d962149dda37c64a38cf23951562d18ea618ff01
+c14.generate.ok	C14	C14-LFSR-KAT62	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-LFSR-KAT62	-	zero false	zero false	PASS	candidates=141 trials=145 dropped=1
+c14.order.total	C14	C14-LFSR-KAT62	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-LFSR-KAT62	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-LFSR-KAT62	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-LFSR-KAT62	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-LFSR-WIDE	-	2048	2048	PASS	deterministic fixture sha256=59db6267608a51d675719951683a4e7521278019b0632d6c316bddd5031c0e49
+c14.generate.ok	C14	C14-LFSR-WIDE	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-LFSR-WIDE	-	zero false	zero false	PASS	candidates=140 trials=145 dropped=1
+c14.order.total	C14	C14-LFSR-WIDE	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-LFSR-WIDE	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-LFSR-WIDE	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-LFSR-WIDE	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-LFSR-PINNED	-	102400	102400	PASS	deterministic fixture sha256=0ae755042c50e5655116978f7a38187b758f0b7ce08bedce6d2ad14007fd4c90
+c14.generate.ok	C14	C14-LFSR-PINNED	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-LFSR-PINNED	-	zero false	zero false	PASS	candidates=159 trials=169 dropped=8
+c14.order.total	C14	C14-LFSR-PINNED	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-LFSR-PINNED	-	counted, never returned	dropped=8	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-LFSR-PINNED	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-LFSR-PINNED	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-AFFINE	-	1000	1000	PASS	deterministic fixture sha256=69a51c5b537bca6be61d4bc30adf883d799ae0926feffccd486b8d9e04c0f9ed
+c14.generate.ok	C14	C14-AFFINE	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-AFFINE	-	zero false	zero false	PASS	candidates=142 trials=145 dropped=0
+c14.order.total	C14	C14-AFFINE	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-AFFINE	-	counted, never returned	dropped=0	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-AFFINE	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-AFFINE	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-AFFINE-STEP1	-	1000	1000	PASS	deterministic fixture sha256=9d2431dbf43625796beba0e0f9b3c8a0b4efb78b325467ffd80d943884741bcd
+c14.generate.ok	C14	C14-AFFINE-STEP1	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-AFFINE-STEP1	-	zero false	zero false	PASS	candidates=142 trials=145 dropped=0
+c14.order.total	C14	C14-AFFINE-STEP1	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-AFFINE-STEP1	-	counted, never returned	dropped=0	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-AFFINE-STEP1	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-AFFINE-STEP1	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-AFFINE-STEP255	-	1000	1000	PASS	deterministic fixture sha256=9ea68cdb0cf072906d15ed779968499184a10ecb9d7b36c97910163847c37101
+c14.generate.ok	C14	C14-AFFINE-STEP255	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-AFFINE-STEP255	-	zero false	zero false	PASS	candidates=142 trials=145 dropped=0
+c14.order.total	C14	C14-AFFINE-STEP255	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-AFFINE-STEP255	-	counted, never returned	dropped=0	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-AFFINE-STEP255	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-AFFINE-STEP255	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-CONST	-	1000	1000	PASS	deterministic fixture sha256=c2e686823489ced2017f6059b8b239318b6364f6dcd835d0a519105a1eadd6e4
+c14.generate.ok	C14	C14-CONST	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-CONST	-	zero false	zero false	PASS	candidates=155 trials=157 dropped=0
+c14.order.total	C14	C14-CONST	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-CONST	-	counted, never returned	dropped=0	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-CONST	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-CONST	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-PRED	-	512	512	PASS	deterministic fixture sha256=4954dcdf52daae552f198651bd11634d72da6b3c0a08636ccb712f1f0086f202
+c14.generate.ok	C14	C14-PRED	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-PRED	-	zero false	zero false	PASS	candidates=136 trials=141 dropped=1
+c14.order.total	C14	C14-PRED	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-PRED	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-PRED	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-PRED	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-TEXT	-	4096	4096	PASS	deterministic fixture sha256=67cede3322e347d3efc817afc9fbad1ce520ee0556221ab5e2754579fb4f418c
+c14.generate.ok	C14	C14-TEXT	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-TEXT	-	zero false	zero false	PASS	candidates=147 trials=152 dropped=1
+c14.order.total	C14	C14-TEXT	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-TEXT	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-TEXT	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-TEXT	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-TRAP-TILE	-	1257	1257	PASS	deterministic fixture sha256=84c6d814938eaf989d5b7792233c5ba882dea9d7457356774343c16401677992
+c14.generate.ok	C14	C14-TRAP-TILE	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-TRAP-TILE	-	zero false	zero false	PASS	candidates=146 trials=151 dropped=1
+c14.order.total	C14	C14-TRAP-TILE	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-TRAP-TILE	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-TRAP-TILE	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-TRAP-TILE	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-TRAP-AFFINE	-	1000	1000	PASS	deterministic fixture sha256=fa0942fd51908171e36ca21291e98c59fab9f30c9116b87abecd43a97a4fe36b
+c14.generate.ok	C14	C14-TRAP-AFFINE	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-TRAP-AFFINE	-	zero false	zero false	PASS	candidates=138 trials=143 dropped=1
+c14.order.total	C14	C14-TRAP-AFFINE	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-TRAP-AFFINE	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-TRAP-AFFINE	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-TRAP-AFFINE	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-TRAP-LFSR	-	4096	4096	PASS	deterministic fixture sha256=3e288d04948f2c0d1c93c8a8ee1a30b97c7c6822c96f9163026d8f17a1c952c8
+c14.generate.ok	C14	C14-TRAP-LFSR	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-TRAP-LFSR	-	zero false	zero false	PASS	candidates=147 trials=152 dropped=1
+c14.order.total	C14	C14-TRAP-LFSR	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-TRAP-LFSR	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-TRAP-LFSR	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-TRAP-LFSR	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-TRAP-PINNED	-	102400	102400	PASS	deterministic fixture sha256=be9301401444564e8623ea23410cb5d315f01a724279c43148a860369a06bc76
+c14.generate.ok	C14	C14-TRAP-PINNED	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-TRAP-PINNED	-	zero false	zero false	PASS	candidates=158 trials=170 dropped=9
+c14.order.total	C14	C14-TRAP-PINNED	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-TRAP-PINNED	-	counted, never returned	dropped=9	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-TRAP-PINNED	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-TRAP-PINNED	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-RANDOM	-	2048	2048	PASS	deterministic fixture sha256=a67efd494599fc89e05ad4aa6a9d7c67bc653762f16fbaedb2777c10c6e1fafc
+c14.generate.ok	C14	C14-RANDOM	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-RANDOM	-	zero false	zero false	PASS	candidates=140 trials=145 dropped=1
+c14.order.total	C14	C14-RANDOM	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-RANDOM	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-RANDOM	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-RANDOM	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-ONE-BYTE	-	1	1	PASS	deterministic fixture sha256=bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83
+c14.generate.ok	C14	C14-ONE-BYTE	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-ONE-BYTE	-	zero false	zero false	PASS	candidates=6 trials=9 dropped=0
+c14.order.total	C14	C14-ONE-BYTE	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-ONE-BYTE	-	counted, never returned	dropped=0	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-ONE-BYTE	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-ONE-BYTE	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.corpus.fixture	C14	C14-OFFSET	-	4096	4096	PASS	deterministic fixture sha256=cfc916b5f8603f062026892b4bbacaee825d8915e765dce1a28098385b069c67
+c14.generate.ok	C14	C14-OFFSET	-	Ok	Ok	PASS	effort 5
+c14.verify.candidates	C14	C14-OFFSET	-	zero false	zero false	PASS	candidates=146 trials=149 dropped=1
+c14.order.total	C14	C14-OFFSET	-	sorted	sorted	PASS	
+c14.verify.dropped	C14	C14-OFFSET	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c14.range.contained	C14	C14-OFFSET	-	inside the segment	inside the segment	PASS	families 0-4 denote the whole range; family 5 a sub-range
+c14.e4.readings	C14	C14-OFFSET	-	E4 probe agrees	E4 probe agrees	PASS	period and affine readings re-read through E4 probe
+c14.family.zero	C14-FAMILY	C14-ZERO	ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7	Zero(4096)	Zero(4096)	PASS	
+c14.family.tile	C14-FAMILY	C14-TILE	3d1f1162bcc15bdf707373073ca9417a2cb7d2e6f0791ac6c0db4326d9396067	Repeat(Atom(tile31), 40, 17)	Repeat(Atom(tile31), 40, 17)	PASS	
+c14.family.tile_period	C14-FAMILY	C14-TILE	3d1f1162bcc15bdf707373073ca9417a2cb7d2e6f0791ac6c0db4326d9396067	p=31 verified by E4	p=31 verified	PASS	
+c14.family.tile_structured	C14-FAMILY	C14-TILE-RAMP	c669a261bba00712de8f0cc7aac1396c162fb75396d7661c4c5854809646f69c	Repeat(Affine(9,5,256), 6, 100)	Repeat(Affine(9,5,256), 6, 100)	PASS	
+c14.family.tile_structured	C14-FAMILY	C14-TILE-LFSR	2457c66a0abde44ce7550517859ba15b882209afa323e9700d35969e1647d635	Repeat(Lfsr(F07 conn, local state, 31), 40, 17)	Repeat(Lfsr(d800000000000000,4800000000000000,31), 40, 17)	PASS	
+c14.family.lfsr	C14-FAMILY	C14-LFSR	923735a522c233c2038842befd11f179b7f24a7b0405a2853e8de9ed7dc79411	Lfsr(conn, local state, n) from the recurrence	L=5 conn=d800000000000000 init=4800000000000000	PASS	
+c14.family.lfsr	C14-FAMILY	C14-LFSR-KAT64	a191f261dcc111e1dc9dbc15721a0dddb9dd07a4677cd3928473e444256a6b81	Lfsr(conn, local state, n) from the recurrence	L=64 conn=ffffffffffffffff init=fedcba9876543210	PASS	
+c14.family.lfsr	C14-FAMILY	C14-LFSR-KAT62	4d8ce67837a4d6ffe1f4d427d962149dda37c64a38cf23951562d18ea618ff01	Lfsr(conn, local state, n) from the recurrence	L=62 conn=00000000d0080004 init=deadbeefcafef00c	PASS	
+c14.family.lfsr_pinned	C14-FAMILY	C14-LFSR-PINNED	0ae755042c50e5655116978f7a38187b758f0b7ce08bedce6d2ad14007fd4c90	pinned pair with the state at byte offset 4096	Lfsr(d800000000000000,2561cdf44ac39be8,98304) at offset 4096	PASS	
+c14.family.lfsr_absent	C14-FAMILY	C14-LFSR-WIDE	59db6267608a51d675719951683a4e7521278019b0632d6c316bddd5031c0e49	no Lfsr candidate; complexity 80 > 64	absent L=80	PASS	independent Berlekamp-Massey over all 16384 bits
+c14.family.affine	C14-FAMILY	C14-AFFINE	69a51c5b537bca6be61d4bc30adf883d799ae0926feffccd486b8d9e04c0f9ed	Affine(7,3,1000)	Affine(7,3,1000)	PASS	
+c14.family.affine	C14-FAMILY	C14-AFFINE-STEP1	9d2431dbf43625796beba0e0f9b3c8a0b4efb78b325467ffd80d943884741bcd	Affine(65,1,1000)	Affine(65,1,1000)	PASS	
+c14.family.affine	C14-FAMILY	C14-AFFINE-STEP255	9ea68cdb0cf072906d15ed779968499184a10ecb9d7b36c97910163847c37101	Affine(16,255,1000)	Affine(16,255,1000)	PASS	
+c14.family.affine_step0	C14-FAMILY	C14-CONST	c2e686823489ced2017f6059b8b239318b6364f6dcd835d0a519105a1eadd6e4	no Affine node; reading start=65 step=0 recorded	no Affine node; family 1 covers the run	PASS	E2 C10 forbids Affine with step 0
+c14.family.predictor	C14-FAMILY	C14-PRED	4954dcdf52daae552f198651bd11634d72da6b3c0a08636ccb712f1f0086f202	Predictor(pid=0, param=0, Atom(residual))	Predictor(pid=0, param=0, Atom(residual))	PASS	
+c14.family.predictor	C14-FAMILY	C14-PRED	4954dcdf52daae552f198651bd11634d72da6b3c0a08636ccb712f1f0086f202	Predictor(pid=1, param=0, Atom(residual))	Predictor(pid=1, param=0, Atom(residual))	PASS	
+c14.family.predictor	C14-FAMILY	C14-PRED	4954dcdf52daae552f198651bd11634d72da6b3c0a08636ccb712f1f0086f202	Predictor(pid=3, param=8, Atom(residual))	Predictor(pid=3, param=8, Atom(residual))	PASS	
+c14.family.predictor	C14-FAMILY	C14-PRED	4954dcdf52daae552f198651bd11634d72da6b3c0a08636ccb712f1f0086f202	Predictor(pid=4, param=8, Atom(residual))	Predictor(pid=4, param=8, Atom(residual))	PASS	
+c14.family.linear2	C14-FAMILY	C14-PRED/C14-AFFINE	-	absent on the stride fixture; exact on the ramp	absent/exact	PASS	E2 LINEAR2 uses the residual only for the two-byte prefix
+c14.family.grammar	C14-FAMILY	C14-TEXT	67cede3322e347d3efc817afc9fbad1ce520ee0556221ab5e2754579fb4f418c	desugared C12 candidates re-tagged to Generator/5	re-tagged C12 candidates=4	PASS	only origin and family change; the witness is C12's
+c14.witness.fields	C14-WITNESS	C14-ZERO/f0	ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7	exact	a=0 b=0 len=4096 morph=0 param=0	PASS	
+c14.witness.fields	C14-WITNESS	C14-TILE/f1	3d1f1162bcc15bdf707373073ca9417a2cb7d2e6f0791ac6c0db4326d9396067	exact	a=0 b=0 len=1257 morph=0 param=0	PASS	
+c14.witness.fields	C14-WITNESS	C14-LFSR/f2	923735a522c233c2038842befd11f179b7f24a7b0405a2853e8de9ed7dc79411	exact	a=0 b=0 len=4096 morph=0 param=0	PASS	
+c14.witness.fields	C14-WITNESS	C14-AFFINE/f3	69a51c5b537bca6be61d4bc30adf883d799ae0926feffccd486b8d9e04c0f9ed	exact	a=0 b=0 len=1000 morph=0 param=0	PASS	
+c14.witness.fields	C14-WITNESS	C14-PRED/f4	-	exact	a=0 b=0 len=512 morph=0 param=8	PASS	
+c14.witness.fields	C14-WITNESS	C14-TEXT/f5	67cede3322e347d3efc817afc9fbad1ce520ee0556221ab5e2754579fb4f418c	C12 witness inherited (a_begin == b_begin)	family-5 witnesses checked=4	PASS	
+c14.witness.unused_zero	C14-WITNESS	all	-	est_bits=0, morph=0, a_begin=0 (except family 1), param=0 (except family 4)	all zero	PASS	candidates checked=3068
+c14.exact.tile_nearmiss	C14-TRAP	C14-TRAP-TILE	84c6d814938eaf989d5b7792233c5ba882dea9d7457356774343c16401677992	no family-1 candidate	absent	PASS	
+c14.exact.affine_nearmiss	C14-TRAP	C14-TRAP-AFFINE	fa0942fd51908171e36ca21291e98c59fab9f30c9116b87abecd43a97a4fe36b	no family-3 candidate	absent	PASS	
+c14.exact.lfsr_nearmiss	C14-TRAP	C14-TRAP-LFSR	3e288d04948f2c0d1c93c8a8ee1a30b97c7c6822c96f9163026d8f17a1c952c8	no family-2 candidate	absent	PASS	
+c14.exact.pinned_nearmiss	C14-TRAP	C14-TRAP-PINNED	be9301401444564e8623ea23410cb5d315f01a724279c43148a860369a06bc76	no family-2 candidate	absent	PASS	
+c14.exact.pinned_nearmiss	C14-TRAP	C14-TRAP-PINNED	be9301401444564e8623ea23410cb5d315f01a724279c43148a860369a06bc76	8 pinned trials, all dropped	pinned=8 dropped=9	PASS	
+c14.bound.local_state	C14-BOUND	C14-OFFSET	cfc916b5f8603f062026892b4bbacaee825d8915e765dce1a28098385b069c67	local state at stream offset 1024	init=f000000000000000 stream_state=f44ac39be8958737 L=5	PASS	synthesis is local; no state is carried from the stream origin
+c14.bound.jump_ahead	C14-BOUND	C14-LFSR-PINNED	0ae755042c50e5655116978f7a38187b758f0b7ce08bedce6d2ad14007fd4c90	no synthesis above 64 KiB; 8 pinned pairs through jump-ahead	bm_runs=0 pinned=8 jump_ahead=8 state=2561cdf44ac39be8	PASS	the jump-ahead state equals independent stepping
+c14.verify.false_candidate_injection	C14-TRAP	denotation-corruption	-	clean accepted; corrupt rejected	clean accepted; corrupt rejected	PASS	range shift, length corruption, and state-bit flip all rejected
+c14.determinism.runs	C14-DETERMINISM	C14-ZERO	ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-TILE	3d1f1162bcc15bdf707373073ca9417a2cb7d2e6f0791ac6c0db4326d9396067	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-TILE-RAMP	c669a261bba00712de8f0cc7aac1396c162fb75396d7661c4c5854809646f69c	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-TILE-LFSR	2457c66a0abde44ce7550517859ba15b882209afa323e9700d35969e1647d635	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-LFSR	923735a522c233c2038842befd11f179b7f24a7b0405a2853e8de9ed7dc79411	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-LFSR-KAT64	a191f261dcc111e1dc9dbc15721a0dddb9dd07a4677cd3928473e444256a6b81	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-LFSR-KAT62	4d8ce67837a4d6ffe1f4d427d962149dda37c64a38cf23951562d18ea618ff01	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-LFSR-WIDE	59db6267608a51d675719951683a4e7521278019b0632d6c316bddd5031c0e49	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-LFSR-PINNED	0ae755042c50e5655116978f7a38187b758f0b7ce08bedce6d2ad14007fd4c90	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-AFFINE	69a51c5b537bca6be61d4bc30adf883d799ae0926feffccd486b8d9e04c0f9ed	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-AFFINE-STEP1	9d2431dbf43625796beba0e0f9b3c8a0b4efb78b325467ffd80d943884741bcd	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-AFFINE-STEP255	9ea68cdb0cf072906d15ed779968499184a10ecb9d7b36c97910163847c37101	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-CONST	c2e686823489ced2017f6059b8b239318b6364f6dcd835d0a519105a1eadd6e4	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-PRED	4954dcdf52daae552f198651bd11634d72da6b3c0a08636ccb712f1f0086f202	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-TEXT	67cede3322e347d3efc817afc9fbad1ce520ee0556221ab5e2754579fb4f418c	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-TRAP-TILE	84c6d814938eaf989d5b7792233c5ba882dea9d7457356774343c16401677992	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-TRAP-AFFINE	fa0942fd51908171e36ca21291e98c59fab9f30c9116b87abecd43a97a4fe36b	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-TRAP-LFSR	3e288d04948f2c0d1c93c8a8ee1a30b97c7c6822c96f9163026d8f17a1c952c8	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-TRAP-PINNED	be9301401444564e8623ea23410cb5d315f01a724279c43148a860369a06bc76	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-RANDOM	a67efd494599fc89e05ad4aa6a9d7c67bc653762f16fbaedb2777c10c6e1fafc	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-ONE-BYTE	bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83	identical	identical	PASS	
+c14.determinism.runs	C14-DETERMINISM	C14-OFFSET	cfc916b5f8603f062026892b4bbacaee825d8915e765dce1a28098385b069c67	identical	identical	PASS	
+c14.determinism.two_runs	C14-DETERMINISM	all	-	byte-identical	byte-identical	PASS	
+c14.determinism.threads	C14-DETERMINISM	1vs4	-	byte-identical	byte-identical	PASS	
+c14.budget.trials	C14-BUDGET	generator_trials=5	-	stop in family order, verified only	ok	PASS	trials=5 exhausted=1 f0=1 f1=2 f2=1
+c14.budget.zero_trials	C14-BUDGET	generator_trials=0	-	no trial, no candidate	empty	PASS	trials=0
+c14.budget.candidate_cap	C14-BUDGET	candidates=2	-	Limit after verification	Limit	PASS	verified_before_cap=146
+c14.budget.shared_cap	C14-BUDGET	candidates=2	-	family 5 yields to the shared cap with a note	noted	PASS	grammar_candidates=0
+c14.errors.segment_outside	C14-ERRORS	end>L	-	Invalid	Invalid	PASS	
+c14.errors.segment_reversed	C14-ERRORS	begin>end	-	Invalid	Invalid	PASS	
+c14.errors.effort	C14-ERRORS	effort=10	-	Invalid	Invalid	PASS	
+c14.errors.io	C14-ERRORS	unreadable	-	Io	Io	PASS	
+c14.errors.range_cap	C14-ERRORS	length>16MiB	-	Limit	Limit	PASS	the range cap is checked before any read
+c14.effort.scale	C14-EFFORT	0,5,9	-	5 defaults, monotone	monotone	PASS	low_trials=8192 high_candidates=16777216
+c14.isolation.includes	C14-ISOLATION	E1,E2,E4,E5	-	no E3/E6/E7	no E3/E6/E7	PASS	checked by c14-isolation
+c14.isolation.environment	C14-ISOLATION	bytes-only	-	no clock/locale/random	no clock/locale/random	PASS	checked by c14-isolation
+c14.isolation.no_selection	C14-ISOLATION	candidate-only	-	no select/klass/wire/MAU	no select/klass/wire/MAU	PASS	checked by c14-isolation
+c14.coverage.families	C14-COVERAGE	0..5	-	generator families 0-5	6 families	PASS	all six generator families exercised
+c14.coverage.absent	C14-COVERAGE	C14-RANDOM	-	families named with reason	families named with reason	PASS	absent families [0 1 2 3 5 ] on seeded random bytes: family 0: range is not all zero | family 1: minimal period p = n; no periodic candidate | family 2: windowed linear complexity above 64; the range is not an LFSR stream of complexity at most 64 | family 3: range is not affine | 
+c14.coverage.dropped	C14-COVERAGE	all	-	at least one dropped candidate	30	PASS	failed trials are dropped and counted, never returned
+c14.coverage.budget_overflow	C14-COVERAGE	all	-	at least one budget overflow	recorded	PASS	
+c14.summary.candidates	C14-SUMMARY	>0	-	candidates produced	3068	PASS	
+c14.summary.fixtures	C14-SUMMARY	all	-	all fixtures ok, all candidates verified	all verified	PASS	candidates=3068
