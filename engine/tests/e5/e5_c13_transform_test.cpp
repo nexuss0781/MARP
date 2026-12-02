@@ -28,6 +28,15 @@
 #include <utility>
 #include <vector>
 
+// GCC 15's -Wnull-dereference misfires inside libstdc++ <vector>
+// (bits/stl_vector.h:1119, vector::size()) for the recursive, reference-based
+// independent expander in this test TU (see the identical note in
+// engine/src/e5/c13_gate.cpp).  Suppression is confined to this test TU; the
+// C13 library keeps the complete strict warning set.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic ignored "-Wnull-dereference"
+#endif
+
 #include "mapr/e1_sha256.hpp"
 #include "mapr/e2/e2_canon.hpp"
 #include "mapr/e2/e2_eval.hpp"

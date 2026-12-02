@@ -35,6 +35,21 @@
 #include <utility>
 #include <vector>
 
+// GCC 15's -Wnull-dereference analysis misfires inside libstdc++ <vector>
+// (bits/stl_vector.h:1119, vector::size()) when the recursive, reference-based
+// witness expander below is inlined at -O2: it reports "potential null pointer
+// dereference" for pointers provenance-carried from checked iterators and
+// references, all of which are non-null in this code.  The dereferences named
+// by the diagnostic are inside the system header.  The suppression is confined
+// to this evidence-harness translation unit; the C13 library (e5_transform.cpp)
+// keeps the complete strict warning set.  Recorded in
+// REPORT/E5/C13-TRANSFORM-REPORT.md section 5 (R10).
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic ignored "-Wnull-dereference"
+#endif
+
+// ---------------------------------------------------------------------------
+
 #include "mapr/e1_sha256.hpp"
 #include "mapr/e2/e2_canon.hpp"
 #include "mapr/e2/e2_term.hpp"
