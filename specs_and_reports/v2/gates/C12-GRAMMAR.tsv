@@ -1,0 +1,78 @@
+check	fixture	item_id	input_sha256	expected	actual	verdict	log
+c12.corpus.fixture	C12	C12-TEXT	-	16492	16492	PASS	deterministic fixture sha256=9542c7fcbe95ef5e25f876d4de986bd5c474ba4233e2c6fc53b9c1be3fadaa85
+c12.induce.ok	C12	C12-TEXT	-	Ok	Ok	PASS	effort 5
+c12.verify.candidates	C12	C12-TEXT	-	zero false	zero false	PASS	candidates=6 structural=6
+c12.order.total	C12	C12-TEXT	-	sorted	sorted	PASS	
+c12.verify.dropped	C12	C12-TEXT	-	0	0	PASS	dropped candidates are counted and never returned
+c12.induce.reference	C12	C12-TEXT	-	all reference rules	0 missing	PASS	reference_rules=114
+c12.corpus.fixture	C12	C12-NESTED	-	16384	16384	PASS	deterministic fixture sha256=9f925623de28eef1c2e6d6b18be63b85b799255a7d508b3e6d0a3fda35616ee9
+c12.induce.ok	C12	C12-NESTED	-	Ok	Ok	PASS	effort 5
+c12.verify.candidates	C12	C12-NESTED	-	zero false	zero false	PASS	candidates=2 structural=2
+c12.order.total	C12	C12-NESTED	-	sorted	sorted	PASS	
+c12.verify.dropped	C12	C12-NESTED	-	0	0	PASS	dropped candidates are counted and never returned
+c12.induce.reference	C12	C12-NESTED	-	all reference rules	0 missing	PASS	reference_rules=69
+c12.corpus.fixture	C12	C12-ALT	-	8192	8192	PASS	deterministic fixture sha256=e6816f9abfd87bfbd8266688334a176445a3f4647869649843a55679b0f318aa
+c12.induce.ok	C12	C12-ALT	-	Ok	Ok	PASS	effort 5
+c12.verify.candidates	C12	C12-ALT	-	zero false	zero false	PASS	candidates=4 structural=4
+c12.order.total	C12	C12-ALT	-	sorted	sorted	PASS	
+c12.verify.dropped	C12	C12-ALT	-	0	0	PASS	dropped candidates are counted and never returned
+c12.induce.reference	C12	C12-ALT	-	all reference rules	0 missing	PASS	reference_rules=12
+c12.corpus.fixture	C12	C12-PLANES	-	8192	8192	PASS	deterministic fixture sha256=dc3e72bb01508ded4cf0e28e2aaf6da4091c082e9c207955565db6648272095c
+c12.induce.ok	C12	C12-PLANES	-	Ok	Ok	PASS	effort 5
+c12.verify.candidates	C12	C12-PLANES	-	zero false	zero false	PASS	candidates=4 structural=4
+c12.order.total	C12	C12-PLANES	-	sorted	sorted	PASS	
+c12.verify.dropped	C12	C12-PLANES	-	0	0	PASS	dropped candidates are counted and never returned
+c12.induce.reference	C12	C12-PLANES	-	all reference rules	0 missing	PASS	reference_rules=16
+c12.corpus.fixture	C12	C12-RAMP	-	8192	8192	PASS	deterministic fixture sha256=79a68194a5a1dc354264d70a556ff0a6acf1478d589a98cbb22bbb81fe55b5e5
+c12.induce.ok	C12	C12-RAMP	-	Ok	Ok	PASS	effort 5
+c12.verify.candidates	C12	C12-RAMP	-	zero false	zero false	PASS	candidates=2 structural=2
+c12.order.total	C12	C12-RAMP	-	sorted	sorted	PASS	
+c12.verify.dropped	C12	C12-RAMP	-	0	0	PASS	dropped candidates are counted and never returned
+c12.induce.reference	C12	C12-RAMP	-	all reference rules	0 missing	PASS	reference_rules=259
+c12.corpus.fixture	C12	C12-RANDOM	-	8192	8192	PASS	deterministic fixture sha256=56eef51400a29deda0d1d6c723bfc2891c97484915f8eb81ad1c37ab32111dd1
+c12.induce.ok	C12	C12-RANDOM	-	Ok	Ok	PASS	effort 5
+c12.verify.candidates	C12	C12-RANDOM	-	zero false	zero false	PASS	candidates=66 structural=0
+c12.order.total	C12	C12-RANDOM	-	sorted	sorted	PASS	
+c12.verify.dropped	C12	C12-RANDOM	-	0	0	PASS	dropped candidates are counted and never returned
+c12.induce.reference	C12	C12-RANDOM	-	all reference rules	0 missing	PASS	reference_rules=22
+c12.corpus.fixture	C12	C12-ZERO	-	8192	8192	PASS	deterministic fixture sha256=9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47
+c12.induce.ok	C12	C12-ZERO	-	Ok	Ok	PASS	effort 5
+c12.verify.candidates	C12	C12-ZERO	-	zero false	zero false	PASS	candidates=4 structural=4
+c12.order.total	C12	C12-ZERO	-	sorted	sorted	PASS	
+c12.verify.dropped	C12	C12-ZERO	-	0	0	PASS	dropped candidates are counted and never returned
+c12.induce.reference	C12	C12-ZERO	-	all reference rules	0 missing	PASS	reference_rules=12
+c12.corpus.fixture	C12	C12-TRAP	-	8192	8192	PASS	deterministic fixture sha256=58308f2a9248d3dcf75285eb0a5ba908c46fb38701b5283a87cb5f0e273ced34
+c12.induce.ok	C12	C12-TRAP	-	Ok	Ok	PASS	effort 5
+c12.verify.candidates	C12	C12-TRAP	-	zero false	zero false	PASS	candidates=9 structural=7
+c12.order.total	C12	C12-TRAP	-	sorted	sorted	PASS	
+c12.verify.dropped	C12	C12-TRAP	-	0	0	PASS	dropped candidates are counted and never returned
+c12.induce.reference	C12	C12-TRAP	-	all reference rules	0 missing	PASS	reference_rules=68
+c12.verify.false_candidate_injection	C12-TRAP	denotation-corruption	-	clean accepted; corrupt rejected	clean accepted; corrupt rejected	PASS	range shift and length corruption both rejected
+c12.desugar.algebra	C12-DESUGAR	all	-	Concat/Repeat/Atom/Zero only	compliant	PASS	candidates_checked=97
+c12.bitplane.success	C12-BITPLANE	C12-ALT	-	8 planes, lifted	2 candidates	PASS	aligned planes lift position-wise to bytes
+c12.bitplane.discard	C12-BITPLANE	C12-RAMP	-	discarded with structural reason	137 discarded	PASS	bit-plane rule structures differ across planes; the v2 algebra has no bit-plane transpose/selection node
+c12.determinism.runs	C12-DETERMINISM	C12-TEXT	-	identical	identical	PASS	
+c12.determinism.runs	C12-DETERMINISM	C12-NESTED	-	identical	identical	PASS	
+c12.determinism.runs	C12-DETERMINISM	C12-ALT	-	identical	identical	PASS	
+c12.determinism.runs	C12-DETERMINISM	C12-PLANES	-	identical	identical	PASS	
+c12.determinism.runs	C12-DETERMINISM	C12-RAMP	-	identical	identical	PASS	
+c12.determinism.runs	C12-DETERMINISM	C12-RANDOM	-	identical	identical	PASS	
+c12.determinism.runs	C12-DETERMINISM	C12-ZERO	-	identical	identical	PASS	
+c12.determinism.runs	C12-DETERMINISM	C12-TRAP	-	identical	identical	PASS	
+c12.determinism.two_runs	C12-DETERMINISM	all	-	byte-identical	byte-identical	PASS	
+c12.determinism.threads	C12-DETERMINISM	1vs4	-	byte-identical	byte-identical	PASS	
+c12.budget.rules	C12-BUDGET	rules=2	-	stop, verified only	ok	PASS	used=2 exhausted=1
+c12.budget.tokens	C12-BUDGET	tokens=1	-	no partial rule	ok	PASS	used=0
+c12.budget.candidate_cap	C12-BUDGET	candidates=4	-	Limit after verification	Limit	PASS	verified_before_cap=6
+c12.errors.segment_outside	C12-ERRORS	end>L	-	Invalid	Invalid	PASS	
+c12.errors.segment_reversed	C12-ERRORS	begin>end	-	Invalid	Invalid	PASS	
+c12.errors.effort	C12-ERRORS	effort=10	-	Invalid	Invalid	PASS	
+c12.errors.io	C12-ERRORS	unreadable	-	Io	Io	PASS	
+c12.effort.scale	C12-EFFORT	0,5,9	-	5 defaults, monotone	monotone	PASS	low_rules=2048 high_tokens=268435456
+c12.isolation.includes	C12-ISOLATION	E1,E2,E4,E5	-	no E3/E6/E7	no E3/E6/E7	PASS	checked by c12-isolation
+c12.isolation.environment	C12-ISOLATION	bytes-only	-	no clock/locale/random	no clock/locale/random	PASS	checked by c12-isolation
+c12.isolation.no_selection	C12-ISOLATION	candidate-only	-	no select/klass/wire/MAU	no select/klass/wire/MAU	PASS	checked by c12-isolation
+c12.coverage.families	C12-COVERAGE	0,1,2	-	grammar families 0,1,2	3 families	PASS	family 2 is shared-phrase occurrences of byte rules
+c12.coverage.grammar_candidates	C12-COVERAGE	>0	-	grammar candidates	97	PASS	
+c12.summary.fixtures	C12-SUMMARY	all	-	all verified	all verified	PASS	candidates=97 dropped=0
+c12.summary.candidates	C12-SUMMARY	>0	-	candidates produced	97	PASS	
