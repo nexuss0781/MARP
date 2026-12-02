@@ -6,8 +6,8 @@
 | **Branch** | `arena/c864b07c-marp` |
 | **Base** | `f151e0cbf5aa039b71632446ee71030fc64d4a01` (`h2-gates`) |
 | **Scope** | Byte-token and bit-plane Re-Pair induction, exact desugaring, verification, budget ledger, candidate ordering |
-| **Status** | C12 complete when the `.github/workflows/e5-c12.yml` run for the final commit is green. E5-G is **not** claimed: C13, C14, C15 and the integrated gate remain. |
-| **CI run** | See the `E5 C12 GRAMMAR CI` run on the pushed head commit; the run ID and URL are recorded in the commit/CI history for the branch. |
+| **Status** | C12 complete: `.github/workflows/e5-c12.yml` is green on the implementation/evidence commit. E5-G is **not** claimed: C13, C14, C15 and the integrated gate remain. |
+| **CI run** | `MARP E5 C12 GRAMMAR CI` run **46934319605** (success) at implementation commit `9be0e97bdd79fe92996589199b307a597a9931b0`: https://github.com/nexuss0781/MARP/actions/runs/46934319605. The report-only commit that follows is re-validated by the same workflow; its run is listed in the branch's Actions history. |
 
 ## 1. Environment
 
