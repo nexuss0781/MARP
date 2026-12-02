@@ -7,8 +7,8 @@
 | **Base** | `44d1da9ac370ead78d0943674d690d8f5b1ff8a5` (`h2-gates`) |
 | **Scope** | Closed-catalogue generator synthesis (`Zero`, periodic tile, `Lfsr`, `Affine`, `Predictor`, grammar stream), exact expansion before acceptance, exact witnesses, shared verification, budget ledger, candidate ordering |
 | **Status** | C14 complete: `.github/workflows/e5-c14.yml` is green on the implementation/evidence commit. E5-G is **not** claimed: C15 and the integrated gate remain. |
-| **CI run** | `MARP E5 C14 GENERATE CI` — implementation/evidence run (both jobs green): _pending — recorded by the report-metadata commit that follows this one_. The report-metadata commit that records this PR link is validated by the follow-up run shown in this PR's checks, which is the authoritative final run: the committed evidence/log/manifest/report at its commit match it byte for byte (`C14-GENERATE.tsv` and `C14-GENERATE.log` are byte-identical across the two runs — the CI regen+diff step proves it; only `SHA256SUMS` tracks the report's hash line). |
-| **PR** | _pending — recorded by the report-metadata commit that follows this one_; opened against `h2-gates`. The PR body links the authoritative green CI run and states that the committed evidence/log/manifest/report match it. |
+| **CI run** | `MARP E5 C14 GENERATE CI` — implementation/evidence run (both jobs green): https://github.com/nexuss0781/MARP/actions/runs/46980942709 . The report-metadata commit that records this PR link is validated by the follow-up run shown in this PR's checks, which is the authoritative final run: the committed evidence/log/manifest/report at its commit match it byte for byte (`C14-GENERATE.tsv` and `C14-GENERATE.log` are byte-identical across the two runs — the CI regen+diff step proves it; only `SHA256SUMS` tracks the report's hash line). |
+| **PR** | https://github.com/nexuss0781/MARP/pull/26 — opened against `h2-gates`. The PR body links the authoritative green CI run and states that the committed evidence/log/manifest/report match it. |
 
 ## 1. Environment
 
