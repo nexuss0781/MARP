@@ -1,0 +1,188 @@
+# MARP v2 — E5 STRUCTURE — C12 GRAMMAR isolated build.
+#
+# Authority boundary (SPECS/COMPONENTS/e5-structure/SPECS.md §2.2, §10):
+#   * C12 depends on frozen E1 (BigInt, SHA-256), E2 (IR, canon, DAG, eval) and
+#     E4 (Source/SpanSource, Segment, Policy).  It uses the E4 `MeasureResult`
+#     result type for the E5 `Result<T>` contract because the frozen E2 result
+#     has no `Io` code.
+#   * C12 MUST NOT link E3, E6, E7, the harness, or the oracle.  It returns
+#     candidate terms; it never selects, classifies, writes wire, or translates.
+#   * The only files in this component's target set are the two E5 headers, the
+#     E5 implementation, the gate, and the GoogleTest suite.  Nothing here is
+#     reachable from engine/Makefile or any earlier component's makefile.
+
+CXX ?= g++
+C12_WARN := -std=c++20 -pedantic -Wall -Wextra -Werror \
+            -Wconversion -Wshadow -Wnull-dereference \
+            -Wdouble-promotion -Wformat=2
+C12_INC  := -I. -I../include
+
+C12_CXXFLAGS ?= $(C12_WARN) -O2 $(C12_INC)
+C12_SANFLAGS := $(C12_WARN) -O1 -g -fno-omit-frame-pointer \
+                -fsanitize=address,undefined -fno-sanitize-recover=all $(C12_INC)
+
+ifeq ($(C12_GTEST_ROOT),)
+  C12_GTEST_ROOT := /tmp/gtest-install
+endif
+ifneq ($(wildcard $(C12_GTEST_ROOT)/lib/libgtest.a),)
+  C12_GTEST_CFLAGS := -isystem $(C12_GTEST_ROOT)/include
+  C12_GTEST_LIBS := -L$(C12_GTEST_ROOT)/lib -lgtest -lgtest_main
+else ifneq ($(wildcard /tmp/googletest/googletest/include),)
+  C12_GTEST_CFLAGS := -isystem /tmp/googletest/googletest/include
+  C12_GTEST_LIBS := -L/tmp/googletest/build/lib -lgtest -lgtest_main
+else
+  C12_GTEST_CFLAGS := -isystem /usr/local/include
+  C12_GTEST_LIBS := -L/usr/local/lib -lgtest -lgtest_main
+endif
+
+# --- E1 (frozen) -----------------------------------------------------------
+C12_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp src/e1_gear.cpp
+C12_E1_OBJS := $(patsubst src/%.cpp,obj/c12/%.o,$(C12_E1_SRCS))
+
+# --- E2 (frozen) -----------------------------------------------------------
+C12_E2_SRCS := src/e2/e2_term.cpp src/e2/e2_canon.cpp src/e2/e2_dag.cpp src/e2/e2_eval.cpp
+C12_E2_OBJS := $(patsubst src/%.cpp,obj/c12/%.o,$(C12_E2_SRCS))
+
+# --- E4 (frozen) -----------------------------------------------------------
+C12_E4_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp
+C12_E4_OBJS := $(patsubst src/%.cpp,obj/c12/%.o,$(C12_E4_SRCS))
+
+# --- C12 -------------------------------------------------------------------
+C12_LIB_SRC := src/e5/e5_grammar.cpp
+C12_LIB_OBJ := obj/c12/e5/e5_grammar.o
+C12_HDRS := ../include/mapr/e5/e5_structure.hpp ../include/mapr/e5/e5_grammar.hpp
+C12_DEP_HDRS := ../include/mapr/e4/e4_measure.hpp ../include/mapr/e4/e4_segment.hpp \
+                ../include/mapr/e2/e2_term.hpp ../include/mapr/e2/e2_canon.hpp \
+                ../include/mapr/e2/e2_dag.hpp ../include/mapr/e2/e2_eval.hpp
+
+C12_GATE_SRC := src/e5/c12_gate.cpp
+C12_GATE_OBJ := obj/c12_gate/c12_gate.o
+C12_TEST_SRC := tests/e5/e5_c12_grammar_test.cpp
+C12_TEST_OBJ := obj/c12_tests/e5_c12_grammar_test.o
+
+C12_DEP_SRCS := $(C12_E1_SRCS) $(C12_E2_SRCS) $(C12_E4_SRCS) $(C12_LIB_SRC)
+C12_DEP_OBJS := $(C12_E1_OBJS) $(C12_E2_OBJS) $(C12_E4_OBJS) $(C12_LIB_OBJ)
+
+.PHONY: c12-all c12-gate c12-test c12-test-san c12-evidence c12-verify-evidence \
+        c12-isolation c12-isolation-source c12-determinism c12-check c12-clean
+
+c12-all: bin/c12_gate bin/e5_c12_tests
+
+obj/c12/e5/%.o: src/e5/%.cpp $(C12_HDRS) $(C12_DEP_HDRS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C12_CXXFLAGS) -c $< -o $@
+
+obj/c12/e4/%.o: src/e4/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C12_CXXFLAGS) -c $< -o $@
+
+obj/c12/e2/%.o: src/e2/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C12_CXXFLAGS) -c $< -o $@
+
+obj/c12/e1_%.o: src/e1_%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C12_CXXFLAGS) -c $< -o $@
+
+$(C12_GATE_OBJ): $(C12_GATE_SRC) $(C12_HDRS) $(C12_DEP_HDRS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C12_CXXFLAGS) -c $< -o $@
+
+$(C12_TEST_OBJ): $(C12_TEST_SRC) $(C12_HDRS) $(C12_DEP_HDRS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C12_CXXFLAGS) $(C12_GTEST_CFLAGS) -c $< -o $@
+
+bin/c12_gate: $(C12_DEP_OBJS) $(C12_GATE_OBJ)
+	@mkdir -p bin
+	$(CXX) $(C12_CXXFLAGS) -o $@ $^ -pthread
+
+bin/e5_c12_tests: $(C12_DEP_OBJS) $(C12_TEST_OBJ)
+	@mkdir -p bin
+	$(CXX) $(C12_CXXFLAGS) -o $@ $^ $(C12_GTEST_LIBS) -pthread
+
+bin/e5_c12_tests_san: $(C12_DEP_SRCS) $(C12_TEST_SRC) $(C12_HDRS) $(C12_DEP_HDRS)
+	@mkdir -p bin
+	$(CXX) $(C12_SANFLAGS) $(C12_GTEST_CFLAGS) -o $@ \
+	  $(C12_DEP_SRCS) $(C12_TEST_SRC) $(C12_GTEST_LIBS) -pthread
+
+bin/c12_gate_san: $(C12_DEP_SRCS) $(C12_GATE_SRC) $(C12_HDRS) $(C12_DEP_HDRS)
+	@mkdir -p bin
+	$(CXX) $(C12_SANFLAGS) -o $@ $(C12_DEP_SRCS) $(C12_GATE_SRC) -pthread
+
+c12-gate: bin/c12_gate
+
+c12-test: bin/e5_c12_tests
+	./bin/e5_c12_tests --gtest_color=no
+
+c12-test-san: bin/e5_c12_tests_san bin/c12_gate_san
+	./bin/e5_c12_tests_san --gtest_color=no
+	@mkdir -p /tmp/c12_san_evid
+	./bin/c12_gate_san --root .. --out-root /tmp/c12_san_evid
+	@diff -u ../specs_and_reports/v2/gates/C12-GRAMMAR.tsv \
+	  /tmp/c12_san_evid/specs_and_reports/v2/gates/C12-GRAMMAR.tsv
+	@rm -rf /tmp/c12_san_evid
+
+c12-evidence: bin/c12_gate
+	./bin/c12_gate --root ..
+
+c12-verify-evidence: bin/c12_gate
+	./bin/c12_gate --root .. --verify
+
+c12-determinism: bin/e5_c12_tests
+	./bin/e5_c12_tests --gtest_color=no --gtest_repeat=2 \
+	  --gtest_filter='C12Grammar.RepeatedRunsAreByteIdentical:C12Grammar.OneAndFourThreadsAreIdentical:C12Grammar.CandidateOrderIsTotal'
+
+# Static isolation.  C12's only `mapr/` includes are the frozen E1/E2/E4
+# surfaces and its own E5 headers; it must not name E3/E6/E7, the harness, the
+# oracle, a wire encoder, a selector, a classifier, or an environment facility.
+c12-isolation-source:
+	@echo "Checking C12 library includes against the E5 authority boundary..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"](mapr/(e3|e6|e7)/|marp/harness/|mapr/oracle|mapr/(container|encoder|decoder|pipeline|mau_translate|bitio|bitseq|dag|math_core|chunk_analyzer|crypto|dedup_index|deflate_frontend|hwprobe|noise_detector|profile|thread_pool))' \
+	    src/e5/e5_grammar.cpp ../include/mapr/e5/e5_grammar.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  || { echo "FAIL: forbidden include in the C12 library"; exit 1; }
+	@echo "Checking C12's only mapr/ includes are E1, E2, E4, itself..."
+	@! grep -hE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"mapr/' \
+	    src/e5/e5_grammar.cpp ../include/mapr/e5/e5_grammar.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -vE '"mapr/e1_sha256\.hpp"|"mapr/e2/e2_(term|canon|dag|eval)\.hpp"|"mapr/e4/e4_(measure|segment)\.hpp"|"mapr/e5/e5_(structure|grammar)\.hpp"' \
+	  || { echo "FAIL: C12 includes a mapr/ header outside {E1,E2,E4,E5}"; exit 1; }
+	@echo "Checking C12 library for environment/clock/locale/random access..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(chrono|ctime|time\.h|clocale|locale\.h|cstdlib|random|filesystem|fstream|sstream|iostream|cstdio)>' \
+	    src/e5/e5_grammar.cpp ../include/mapr/e5/e5_grammar.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  || { echo "FAIL: environment, clock, locale, or randomness include in C12"; exit 1; }
+	@! sed -E 's://.*::' src/e5/e5_grammar.cpp ../include/mapr/e5/e5_grammar.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -nE '(std::filesystem|fstream|std::chrono|std::time|gmtime|localtime|getenv|std::locale|setlocale|std::random_device|rand\(|srand|getpid|extension\(|filename\(|\.path\()' \
+	  || { echo "FAIL: environment, clock, locale, randomness, or file-name access in C12"; exit 1; }
+	@echo "Checking C12 library for floating point..."
+	@! sed -E -e 's://.*::' -e 's/"([^"\\]|\\.)*"//g' \
+	    src/e5/e5_grammar.cpp ../include/mapr/e5/e5_grammar.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -nE '(^|[^a-zA-Z_.])(double|float)([^a-zA-Z_]|$$)|[0-9]+\.[0-9]+[eEfFlL]?' \
+	  || { echo "FAIL: floating point in the C12 library"; exit 1; }
+	@echo "Checking C12 does not select, classify, or encode..."
+	@! sed -E 's://.*::' src/e5/e5_grammar.cpp ../include/mapr/e5/e5_grammar.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -nE '(klass[[:space:]]*=|select\(|encode\(|decode\(|to_mau|mau_|classify_atom|estimate_bits\()' \
+	  || { echo "FAIL: selection, classification, wire, or MAU token in C12"; exit 1; }
+	@echo "C12 isolation checks PASS."
+
+c12-isolation: c12-isolation-source $(C12_LIB_OBJ)
+	@echo "Checking C12 object symbols against the authority boundary..."
+	@nm -C $(C12_LIB_OBJ) > /tmp/c12_nm.txt
+	@! grep -E 'marp::v2::(select|classify_atom|encode|decode|validate|to_mau|run)\b|marp::harness::' \
+	    /tmp/c12_nm.txt \
+	  || { rm -f /tmp/c12_nm.txt; echo "FAIL: forbidden symbol in e5_grammar.o"; exit 1; }
+	@grep -Eq 'marp::v2::induce\(marp::v2::Source&.*marp::v2::Segment' \
+	    /tmp/c12_nm.txt \
+	  || { rm -f /tmp/c12_nm.txt; echo "FAIL: C12 induce entry point missing"; exit 1; }
+	@rm -f /tmp/c12_nm.txt
+	@echo "C12 object symbol check PASS."
+
+c12-check: c12-all c12-isolation c12-test c12-verify-evidence
+
+c12-clean:
+	rm -rf obj/c12 obj/c12_gate obj/c12_tests
+	rm -f bin/c12_gate bin/e5_c12_tests bin/e5_c12_tests_san bin/c12_gate_san
