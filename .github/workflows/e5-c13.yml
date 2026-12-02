@@ -166,10 +166,10 @@ jobs:
             n=0
             while IFS= read -r diag; do
               [ -n "$diag" ] || continue
-              echo "::$diag"
+              echo "::error::${diag}"
               n=$((n + 1))
               [ "$n" -lt 8 ] || break
-            done < <(grep -nE 'error:|warning:|undefined reference|multiple definition' \
+            done < <(grep -nE 'error:|warning:|undefined reference|multiple definition|Error [0-9]|Stop\.' \
                        /tmp/c13_build.log | head -8)
             echo "--- diagnostics (context) ---"
             grep -nE 'error:|warning:|undefined reference|multiple definition' -A3 \
@@ -344,4 +344,12 @@ jobs:
             specs_and_reports/v2/gates/C13-TRANSFORM.tsv
             specs_and_reports/v2/logs/C13-TRANSFORM.log
             specs_and_reports/v2/evidence/C13/SHA256SUMS
+          if-no-files-found: ignore
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c13-build-log
+          path: /tmp/c13_build.log
           if-no-files-found: ignore
