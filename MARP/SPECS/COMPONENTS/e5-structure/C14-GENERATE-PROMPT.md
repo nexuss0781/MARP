@@ -5,7 +5,7 @@
 **Base:** Start from the latest **`h2-gates`** head (E1/E2/E4-G frozen; C12/C13 landed/green or available per integration state; E3-G closed; H3 oracle and H4 fuzz green). Do **not** reimplement H1–H4 or E1–E4/C12/C13 semantics except minimal, justified integration fixes kept green in CI.  
 **Depends on (frozen/required):** **E1, E2, E4** surfaces (E4 period/affine/entropy observations; E2 term algebra and jump-ahead), C12's shared verifier/budget ledger. **E5 MUST NOT link E3, E6, E7.** Gate ordering requires **E4-G** PASS.  
 **Language:** C++20 only. No Python. No third-party libraries beyond GoogleTest (tests) and what the project already uses.  
-**Required outcome:** C14 is complete only when its **acceptance checklist is satisfied by a green GitHub Actions CI run** with implementation, tests, harness-written evidence/log/manifest, and report committed and pushed. **E5-G is not claimed complete** by this prompt alone.
+**Required outcome:** C14 is complete only when its **acceptance checklist is satisfied by a green GitHub Actions CI run** with implementation, tests, harness-written evidence/log/manifest, and report committed and pushed, **and a pull request is opened against `h2-gates` (§9)**. **E5-G is not claimed complete** by this prompt alone.
 
 You are an autonomous agent with shell, file, git, and GitHub CLI access. Work independently. If the spec is ambiguous, choose the narrowest interpretation consistent with the normative text, implement it, and record the decision in the report.
 
@@ -99,5 +99,36 @@ Include: (1) Environment/base/branch/CI run ID+URL, (2) Files changed/added (no 
 - [ ] No E3/E6/E7 linkage; no term selection, no `klass`, no wire emission.
 - [ ] Evidence/log/manifest/report committed and matching final green CI run.
 - [ ] `REPORT/E5/C14-GENERATE-REPORT.md` committed.
+- [ ] Pull request opened against `h2-gates`; URL recorded in the report.
 
-**Work until the checklist is satisfied by a green CI run with committed evidence/report, or a genuine blocker is proven and documented.**
+---
+
+## 9. Open the pull request (mandatory — the work is not done without it)
+
+Finishing the code and evidence is **not** completion. After the final green CI run, with every evidence/log/manifest/report file committed and pushed to your working branch, you **MUST** open a pull request against **`h2-gates`**.
+
+```bash
+# Authenticate as the project account if needed.
+gh auth switch --user nexuss0781
+
+# Push the branch that contains the green run.
+git push -u origin HEAD
+
+# Open the PR. Base MUST be h2-gates, never master.
+gh pr create \
+  --repo nexuss0781/MARP \
+  --base h2-gates \
+  --head "$(git branch --show-current)" \
+  --title "E5 C14 GENERATE: closed-catalogue generator synthesis" \
+  --body-file REPORT/E5/C14-GENERATE-REPORT.md
+```
+
+Rules:
+
+- The **base branch is `h2-gates`**. Do not target `master`.
+- The PR body must link the **authoritative green CI run ID and URL** and state that the committed evidence/log/manifest/report match that run.
+- If a PR for this branch already exists, update it (push + edit the body) instead of opening a duplicate.
+- **Do not self-merge.** Leave the PR open for review; merging is a separate decision.
+- Record the PR URL in `REPORT/E5/C14-GENERATE-REPORT.md` and in your final message. If no PR exists, the task is incomplete.
+
+**Work until the checklist is satisfied by a green CI run with committed evidence/report, and the pull request against `h2-gates` is open — or a genuine blocker is proven and documented.**

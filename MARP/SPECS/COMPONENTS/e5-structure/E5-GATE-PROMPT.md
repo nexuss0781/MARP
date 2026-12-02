@@ -5,7 +5,7 @@
 **Base:** Start from the latest **`h2-gates`** head that includes **C12 GRAMMAR, C13 TRANSFORM, C14 GENERATE, C15 INDEX** merged/green (or integrate them as part of this work only if necessary, with each meeting its obligations). E1/E2/E4-G frozen; E3-G closed; H3 oracle available.  
 **Depends on (required):** **E0-G, E1-G, E2-G, E4-G** PASS with evidence (surfaces frozen). **H3 independent oracle** available for evaluation checks. **No E3/E6/E7 code linked into E5.**  
 **Language:** C++20 only. No Python. No third-party libraries beyond GoogleTest (tests) and what the project already uses.  
-**Required outcome:** E5-G is complete only when the **E5-G gate condition is satisfied by a green GitHub Actions CI run** with implementation/harness, gate-written evidence/logs/corpora/manifests, and report committed and pushed. **E5-G freezes E5.**
+**Required outcome:** E5-G is complete only when the **E5-G gate condition is satisfied by a green GitHub Actions CI run** with implementation/harness, gate-written evidence/logs/corpora/manifests, and report committed and pushed, **and a pull request is opened against `h2-gates` (§8)**. **E5-G freezes E5.**
 
 You are an autonomous agent with shell, file, git, and GitHub CLI access. Work independently. If the spec is ambiguous, choose the narrowest interpretation consistent with the normative text, implement it, and record the decision in the report.
 
@@ -89,5 +89,36 @@ Include: (1) Environment/base/branch/authoritative CI run ID(s)+URL(s), (2) Prec
 - [ ] No E3/E6/E7 linkage; no selection/MDL/klass/wire.
 - [ ] Evidence/logs/corpora/manifests/report committed and matching final green CI run(s).
 - [ ] `REPORT/E5/E5-GATE-REPORT.md` committed stating **E5-G PASS**.
+- [ ] Pull request opened against `h2-gates`; URL recorded in the report.
 
-**E5-G is complete only when the gate condition is satisfied by green CI with committed evidence. This freezes E5.**
+---
+
+## 8. Open the pull request (mandatory — the gate is not closed without it)
+
+Finishing the gate and evidence is **not** completion. After the final green CI run, with every evidence/log/corpus/manifest/report file committed and pushed to your working branch, you **MUST** open a pull request against **`h2-gates`**.
+
+```bash
+# Authenticate as the project account if needed.
+gh auth switch --user nexuss0781
+
+# Push the branch that contains the green run.
+git push -u origin HEAD
+
+# Open the PR. Base MUST be h2-gates, never master.
+gh pr create \
+  --repo nexuss0781/MARP \
+  --base h2-gates \
+  --head "$(git branch --show-current)" \
+  --title "E5-G: integrated STRUCTURE gate PASS" \
+  --body-file REPORT/E5/E5-GATE-REPORT.md
+```
+
+Rules:
+
+- The **base branch is `h2-gates`**. Do not target `master`.
+- The PR body must link the **authoritative green CI run ID(s) and URL(s)** and state that the committed gate TSV/logs/corpus/manifests/report match that run.
+- If a PR for this branch already exists, update it (push + edit the body) instead of opening a duplicate.
+- **Do not self-merge.** Leave the PR open for review; merging is a separate decision.
+- Record the PR URL in `REPORT/E5/E5-GATE-REPORT.md` and in your final message. If no PR exists, E5-G is not complete.
+
+**E5-G is complete only when the gate condition is satisfied by green CI with committed evidence, and the pull request against `h2-gates` is open. This freezes E5.**
