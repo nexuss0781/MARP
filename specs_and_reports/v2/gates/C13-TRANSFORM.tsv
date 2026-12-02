@@ -1,0 +1,173 @@
+check	fixture	item_id	input_sha256	expected	actual	verdict	log
+c13.corpus.fixture	C13	C13-TRANSPOSE	-	2048	2048	PASS	deterministic fixture sha256=bbb62dfead740ecbec48dec34751265032432ec59628962c7fc84240f9670ba6
+c13.transform.ok	C13	C13-TRANSPOSE	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-TRANSPOSE	-	zero false	zero false	PASS	candidates=140 trials=272 dropped=132
+c13.order.total	C13	C13-TRANSPOSE	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-TRANSPOSE	-	counted, never returned	dropped=132	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-STRIDE	-	2048	2048	PASS	deterministic fixture sha256=43e43cf1384f26044a13d74bdd78a9ac1c809b21027ceeb726a412e88148697f
+c13.transform.ok	C13	C13-STRIDE	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-STRIDE	-	zero false	zero false	PASS	candidates=140 trials=272 dropped=132
+c13.order.total	C13	C13-STRIDE	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-STRIDE	-	counted, never returned	dropped=132	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-BITREV8	-	1024	1024	PASS	deterministic fixture sha256=011ab5ad4034bcf2757e745e6eb27d6039c98e1fcc1bcd07f955be5328eabbd3
+c13.transform.ok	C13	C13-BITREV8	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-BITREV8	-	zero false	zero false	PASS	candidates=138 trials=252 dropped=114
+c13.order.total	C13	C13-BITREV8	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-BITREV8	-	counted, never returned	dropped=114	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-SWAP16	-	1024	1024	PASS	deterministic fixture sha256=fb94af08aa4cc87588a7fa837c9b11d714cd12b85ccf1fe2903878d3665af555
+c13.transform.ok	C13	C13-SWAP16	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-SWAP16	-	zero false	zero false	PASS	candidates=138 trials=252 dropped=114
+c13.order.total	C13	C13-SWAP16	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-SWAP16	-	counted, never returned	dropped=114	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-SWAP32	-	1024	1024	PASS	deterministic fixture sha256=cc4e167668351a9c2429e00c7ff01c3d1feaf60fecd3ae13ff643a57fc3bd0b8
+c13.transform.ok	C13	C13-SWAP32	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-SWAP32	-	zero false	zero false	PASS	candidates=138 trials=252 dropped=114
+c13.order.total	C13	C13-SWAP32	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-SWAP32	-	counted, never returned	dropped=114	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-SWAP64	-	1024	1024	PASS	deterministic fixture sha256=a4cd2b47833ff2ec482e71e507f30074c1f33ee0816e990eebcb48f802bdeab8
+c13.transform.ok	C13	C13-SWAP64	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-SWAP64	-	zero false	zero false	PASS	candidates=138 trials=252 dropped=114
+c13.order.total	C13	C13-SWAP64	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-SWAP64	-	counted, never returned	dropped=114	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-REVBITS	-	1024	1024	PASS	deterministic fixture sha256=3311643230b2613df256848f4c74e5ee3ab498fdc529314dba8b6243f53a86f4
+c13.transform.ok	C13	C13-REVBITS	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-REVBITS	-	zero false	zero false	PASS	candidates=138 trials=252 dropped=114
+c13.order.total	C13	C13-REVBITS	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-REVBITS	-	counted, never returned	dropped=114	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-INVERT	-	1024	1024	PASS	deterministic fixture sha256=eb25bcd38eb060476096f3018fabd715360fbf71768e06a60baa4f6c6e89a98c
+c13.transform.ok	C13	C13-INVERT	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-INVERT	-	zero false	zero false	PASS	candidates=138 trials=252 dropped=114
+c13.order.total	C13	C13-INVERT	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-INVERT	-	counted, never returned	dropped=114	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-ROTATE	-	1024	1024	PASS	deterministic fixture sha256=97f44980ef2f8ece3ae5512594d97d9eef11c2d95d30e158fed21b0c299eb6fb
+c13.transform.ok	C13	C13-ROTATE	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-ROTATE	-	zero false	zero false	PASS	candidates=139 trials=252 dropped=113
+c13.order.total	C13	C13-ROTATE	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-ROTATE	-	counted, never returned	dropped=113	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-REVERSE	-	1024	1024	PASS	deterministic fixture sha256=55f8dcfb3679bb1d40b448a1de1c48956bcfd162874f1caa99f325b6664fb60c
+c13.transform.ok	C13	C13-REVERSE	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-REVERSE	-	zero false	zero false	PASS	candidates=138 trials=252 dropped=114
+c13.order.total	C13	C13-REVERSE	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-REVERSE	-	counted, never returned	dropped=114	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-XOR	-	1024	1024	PASS	deterministic fixture sha256=d8693c473f810e1caf6fe593a181d9612cdb17f51e0418cc2815a98ed35c9796
+c13.transform.ok	C13	C13-XOR	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-XOR	-	zero false	zero false	PASS	candidates=137 trials=252 dropped=115
+c13.order.total	C13	C13-XOR	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-XOR	-	counted, never returned	dropped=115	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-DELTA	-	512	512	PASS	deterministic fixture sha256=c9d8e3352f9f790d8b0be13cb1c18ed7963009888be04acc065ee5efbd934076
+c13.transform.ok	C13	C13-DELTA	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-DELTA	-	zero false	zero false	PASS	candidates=137 trials=194 dropped=57
+c13.order.total	C13	C13-DELTA	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-DELTA	-	counted, never returned	dropped=57	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-PRED	-	512	512	PASS	deterministic fixture sha256=4954dcdf52daae552f198651bd11634d72da6b3c0a08636ccb712f1f0086f202
+c13.transform.ok	C13	C13-PRED	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-PRED	-	zero false	zero false	PASS	candidates=136 trials=194 dropped=58
+c13.order.total	C13	C13-PRED	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-PRED	-	counted, never returned	dropped=58	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-ALIGN	-	640	640	PASS	deterministic fixture sha256=8d9ce34ba83628ee17fb1f5c3b67919b60c56db151640769118f15f2d402cdb2
+c13.transform.ok	C13	C13-ALIGN	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-ALIGN	-	zero false	zero false	PASS	candidates=137 trials=335 dropped=198
+c13.order.total	C13	C13-ALIGN	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-ALIGN	-	counted, never returned	dropped=198	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-TRAP-TRAN	-	2048	2048	PASS	deterministic fixture sha256=6f1704ed5006a92b8512fdd2a29f2419cdfb6b0f5b0ec382adbd524bb526c79f
+c13.transform.ok	C13	C13-TRAP-TRAN	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-TRAP-TRAN	-	zero false	zero false	PASS	candidates=139 trials=272 dropped=133
+c13.order.total	C13	C13-TRAP-TRAN	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-TRAP-TRAN	-	counted, never returned	dropped=133	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-TRAP-MORPH	-	1024	1024	PASS	deterministic fixture sha256=ce88c1cd4693247759029fe61e4a7e5469621b118e93fa4933c070c45be34772
+c13.transform.ok	C13	C13-TRAP-MORPH	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-TRAP-MORPH	-	zero false	zero false	PASS	candidates=137 trials=252 dropped=115
+c13.order.total	C13	C13-TRAP-MORPH	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-TRAP-MORPH	-	counted, never returned	dropped=115	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-TRAP-ROT	-	1024	1024	PASS	deterministic fixture sha256=d4bcea9e441c36401c83ad991dd2762de27341c3c16edbb1333e5736141ba1f9
+c13.transform.ok	C13	C13-TRAP-ROT	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-TRAP-ROT	-	zero false	zero false	PASS	candidates=137 trials=252 dropped=115
+c13.order.total	C13	C13-TRAP-ROT	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-TRAP-ROT	-	counted, never returned	dropped=115	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-TRAP-ALIGN	-	640	640	PASS	deterministic fixture sha256=767aa6f925bbe0d6408a0e24e75420eb38c453c47c1900430ad9ecef12b8b3dd
+c13.transform.ok	C13	C13-TRAP-ALIGN	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-TRAP-ALIGN	-	zero false	zero false	PASS	candidates=137 trials=334 dropped=197
+c13.order.total	C13	C13-TRAP-ALIGN	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-TRAP-ALIGN	-	counted, never returned	dropped=197	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-TRAP-RAMP	-	512	512	PASS	deterministic fixture sha256=149ac49e51c58b7217ccf4420ac84b264be4e81095890428b796eec0b2ce8c5b
+c13.transform.ok	C13	C13-TRAP-RAMP	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-TRAP-RAMP	-	zero false	zero false	PASS	candidates=136 trials=194 dropped=58
+c13.order.total	C13	C13-TRAP-RAMP	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-TRAP-RAMP	-	counted, never returned	dropped=58	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-ZERO	-	1024	1024	PASS	deterministic fixture sha256=5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef
+c13.transform.ok	C13	C13-ZERO	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-ZERO	-	zero false	zero false	PASS	candidates=204 trials=205 dropped=1
+c13.order.total	C13	C13-ZERO	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-ZERO	-	counted, never returned	dropped=1	PASS	failed trials are counted in dropped_candidates and never returned
+c13.corpus.fixture	C13	C13-RANDOM	-	2048	2048	PASS	deterministic fixture sha256=9a65143ddb3a6cb25da40b92f5fcc59957c95424da71b61b143d872c56e9dbfe
+c13.transform.ok	C13	C13-RANDOM	-	Ok	Ok	PASS	effort 5
+c13.verify.candidates	C13	C13-RANDOM	-	zero false	zero false	PASS	candidates=140 trials=217 dropped=77
+c13.order.total	C13	C13-RANDOM	-	sorted	sorted	PASS	
+c13.verify.dropped	C13	C13-RANDOM	-	counted, never returned	dropped=77	PASS	failed trials are counted in dropped_candidates and never returned
+c13.family.transpose	C13-FAMILY	C13-TRANSPOSE	-	family=0 a=0 morph=0 param=1	present	PASS	
+c13.family.stride	C13-FAMILY	C13-STRIDE	-	family=0 a=0 morph=0 param=4	present	PASS	
+c13.family.bitrev	C13-FAMILY	C13-BITREV8	-	family=1 a=0 morph=1 param=0	present	PASS	
+c13.family.bitrev	C13-FAMILY	C13-REVBITS	-	family=1 a=0 morph=9 param=0	present	PASS	
+c13.family.endian	C13-FAMILY	C13-SWAP16	-	family=1 a=0 morph=3 param=0	present	PASS	
+c13.family.endian	C13-FAMILY	C13-SWAP32	-	family=1 a=0 morph=4 param=0	present	PASS	
+c13.family.endian	C13-FAMILY	C13-SWAP64	-	family=1 a=0 morph=5 param=0	present	PASS	
+c13.family.invert	C13-FAMILY	C13-INVERT	-	family=2 a=0 morph=2 param=0	present	PASS	
+c13.family.rotate	C13-FAMILY	C13-ROTATE	-	family=2 a=0 morph=6 param=3	present	PASS	
+c13.family.reverse	C13-FAMILY	C13-REVERSE	-	family=3 a=0 morph=8 param=0	present	PASS	
+c13.family.xor	C13-FAMILY	C13-XOR	-	family=4 a=0 morph=0 param=0	present	PASS	
+c13.family.align	C13-FAMILY	C13-ALIGN	-	family=6 a=0 morph=0 param=0	present	PASS	
+c13.family.delta	C13-FAMILY	C13-DELTA	-	Predictor(DELTA8)	present	PASS	
+c13.family.linear2	C13-FAMILY	C13-DELTA	-	Predictor(LINEAR2) on affine ramp	present	PASS	
+c13.family.stride_pred	C13-FAMILY	C13-PRED	-	Predictor(STRIDE_DELTA, 8)	present	PASS	
+c13.witness.fields	C13-WITNESS	C13-TRANSPOSE/f0	-	exact	a=0 b=1024 len=1024 morph=0 param=1	PASS	
+c13.witness.fields	C13-WITNESS	C13-SWAP32/f1	-	exact	a=0 b=512 len=512 morph=4 param=0	PASS	
+c13.witness.fields	C13-WITNESS	C13-ROTATE/f2	-	exact	a=0 b=512 len=512 morph=6 param=3	PASS	
+c13.witness.fields	C13-WITNESS	C13-REVERSE/f3	-	exact	a=0 b=512 len=512 morph=8 param=0	PASS	
+c13.witness.fields	C13-WITNESS	C13-XOR/f4	-	exact	a=0 b=512 len=512 morph=0 param=0	PASS	
+c13.witness.fields	C13-WITNESS	C13-DELTA/f5	-	exact	a=0 (residual has no source range) b=0 len=512	PASS	
+c13.witness.fields	C13-WITNESS	C13-DELTA/f5-linear2	-	exact	linear2 residual prefix (r0,r1; rest zero on ramp)	PASS	
+c13.witness.fields	C13-WITNESS	C13-PRED/f5-stride	-	exact	stride-delta residual param=8	PASS	
+c13.witness.fields	C13-WITNESS	C13-ALIGN/f6	-	exact	a=0 b=384 len=256 (earlier exact occurrence)	PASS	
+c13.exact.transpose_nearmiss	C13-TRAP	C13-TRAP-TRAN	-	no family-0 candidate	absent	PASS	
+c13.exact.morph_nearmiss	C13-TRAP	C13-TRAP-MORPH	-	no family-1 candidate	absent	PASS	
+c13.exact.rotation_nearmiss	C13-TRAP	C13-TRAP-ROT	-	no family-2 candidate	absent	PASS	
+c13.exact.align_nearmiss	C13-TRAP	C13-TRAP-ALIGN	-	no family-6 candidate	absent	PASS	
+c13.exact.linear2_nearmiss	C13-TRAP	C13-TRAP-RAMP	-	no LINEAR2 candidate	absent	PASS	
+c13.verify.false_candidate_injection	C13-TRAP	denotation-corruption	-	clean accepted; corrupt rejected	clean accepted; corrupt rejected	PASS	range shift and length corruption both rejected
+c13.determinism.runs	C13-DETERMINISM	C13-TRANSPOSE	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-STRIDE	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-BITREV8	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-SWAP16	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-SWAP32	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-SWAP64	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-REVBITS	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-INVERT	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-ROTATE	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-REVERSE	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-XOR	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-DELTA	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-PRED	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-ALIGN	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-TRAP-TRAN	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-TRAP-MORPH	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-TRAP-ROT	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-TRAP-ALIGN	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-TRAP-RAMP	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-ZERO	-	identical	identical	PASS	
+c13.determinism.runs	C13-DETERMINISM	C13-RANDOM	-	identical	identical	PASS	
+c13.determinism.two_runs	C13-DETERMINISM	all	-	byte-identical	byte-identical	PASS	
+c13.determinism.threads	C13-DETERMINISM	1vs4	-	byte-identical	byte-identical	PASS	
+c13.budget.trials	C13-BUDGET	transform_trials=5	-	stop in family order, verified only	ok	PASS	trials=5 exhausted=1 family0=5
+c13.budget.candidate_cap	C13-BUDGET	candidates=2	-	Limit after verification	Limit	PASS	verified_before_cap=204
+c13.errors.segment_outside	C13-ERRORS	end>L	-	Invalid	Invalid	PASS	
+c13.errors.segment_reversed	C13-ERRORS	begin>end	-	Invalid	Invalid	PASS	
+c13.errors.effort	C13-ERRORS	effort=10	-	Invalid	Invalid	PASS	
+c13.errors.io	C13-ERRORS	unreadable	-	Io	Io	PASS	
+c13.effort.scale	C13-EFFORT	0,5,9	-	5 defaults, monotone	monotone	PASS	low_trials=32768 high_candidates=16777216
+c13.isolation.includes	C13-ISOLATION	E1,E2,E4,E5	-	no E3/E6/E7	no E3/E6/E7	PASS	checked by c13-isolation
+c13.isolation.environment	C13-ISOLATION	bytes-only	-	no clock/locale/random	no clock/locale/random	PASS	checked by c13-isolation
+c13.isolation.no_selection	C13-ISOLATION	candidate-only	-	no select/klass/wire/MAU	no select/klass/wire/MAU	PASS	checked by c13-isolation
+c13.coverage.families	C13-COVERAGE	0..6	-	transform families 0-6	7 families	PASS	all seven transform families exercised
+c13.coverage.absent	C13-COVERAGE	C13-RANDOM	-	families named with reason	families named with reason	PASS	absent families [0 1 2 3 4 6 ] on seeded random bytes: no reshape/morph/xor-reference/duplicate structure exists at whole-source granularity (only self reference); family 5 is intrinsic and present
+c13.summary.candidates	C13-SUMMARY	>0	-	candidates produced	2962	PASS	
+c13.summary.fixtures	C13-SUMMARY	all	-	all fixtures ok, all candidates verified	all verified	PASS	candidates=2962
