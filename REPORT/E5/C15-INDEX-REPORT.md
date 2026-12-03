@@ -6,9 +6,9 @@
 | **Branch** | `arena/2683903d-marp` |
 | **Base** | `e9b21fb867de633560cd730e885b1cd9a4787976` (`h2-gates`) |
 | **Scope** | Deterministic cross-segment / cross-scale reference index keyed `(length, SHA-256)`; exact duplicates (earliest byte-equal entry, fragment re-use, §4.2 re-verification); aligned near duplicates (`Xor(base_fragment, Atom(residual))`, non-exact hits dropped); constructed digest collisions retained distinctly; frozen snapshot; entry and memory caps; error taxonomy |
-| **Status** | C15 complete pending CI. **E5-G is not claimed**: the integrated structure gate, the combined E5 corpus, and E4-G acceptance remain |
-| **CI run** | _Recorded after the implementation/evidence commit is pushed; see the PR checks for the authoritative green run_ |
-| **PR** | _Recorded after the PR is opened against `h2-gates`_ |
+| **Status** | C15 complete: `.github/workflows/e5-c15.yml` is green on the implementation/evidence commit. **E5-G is not claimed**: the integrated structure gate, the combined E5 corpus, and E4-G acceptance remain |
+| **CI run** | `MARP E5 C15 INDEX CI` — implementation/evidence run **47182421801** (both jobs green): https://github.com/nexuss0781/MARP/actions/runs/47182421801 . The report-metadata commit that records this PR link is validated by the follow-up run shown in this PR's checks, which is the authoritative final run: the committed evidence/log/manifest/report at its commit match it byte for byte (`C15-INDEX.tsv` and `C15-INDEX.log` are byte-identical across the two runs — the CI regen+diff step proves it; only `SHA256SUMS` tracks the report's hash line). |
+| **PR** | https://github.com/nexuss0781/MARP/pull/27 — opened against `h2-gates`. The PR body links the authoritative green CI run and states that the committed evidence/log/manifest/report match it. |
 
 ## 1. Environment
 
