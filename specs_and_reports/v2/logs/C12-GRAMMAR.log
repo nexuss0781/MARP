@@ -7,9 +7,11 @@ depends=E1 (BigInt, SHA-256); E2 (IR, canon, DAG, eval); E4 (Source, Segment, Po
 induction=Re-Pair: count>=3, count desc/pair lex asc, non-overlapping left-to-right
 desugar=Concat/Repeat/shared DAG ids only; E2 canon before verification
 bitplane=proposal only; aligned planes lift to bytes; otherwise structural discard
-rows_total=77 pass=77 blocked=0 fail=0
+rows_total=91 pass=91 blocked=0 fail=0
 [C12-ALT] bytes=8192 rules=108 rule_tokens=73710 candidates=4 verified_before_cap=4 dropped=0 bitplane_rules=96 bitplane_discarded=0 bitplane_candidates=2 structural=4
 [C12-NESTED] bytes=16384 rules=328 rule_tokens=147381 candidates=2 verified_before_cap=2 dropped=0 bitplane_rules=259 bitplane_discarded=259 bitplane_candidates=0 structural=2
+[C12-OFFSET-ALT] bytes=9216 segment=[4096,8192) sha256=a9cddf795695efbc826a1adc7170d8b7162fb69c1170fceefd0175c443e470b9 candidates=4 bitplane_candidates=2
+[C12-OFFSET] bytes=13312 segment=[4096,12288) sha256=9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111 rules=417 rule_tokens=73655 candidates=7 dropped=0 bitplane_rules=303 bitplane_discarded=303
 [C12-PLANES] bytes=8192 rules=144 rule_tokens=73710 candidates=4 verified_before_cap=4 dropped=0 bitplane_rules=128 bitplane_discarded=0 bitplane_candidates=2 structural=4
 [C12-RAMP] bytes=8192 rules=396 rule_tokens=73702 candidates=2 verified_before_cap=2 dropped=0 bitplane_rules=137 bitplane_discarded=137 bitplane_candidates=0 structural=2
 [C12-RANDOM] bytes=8192 rules=1070 rule_tokens=55311 candidates=66 verified_before_cap=66 dropped=0 bitplane_rules=1048 bitplane_discarded=1048 bitplane_candidates=0 structural=0

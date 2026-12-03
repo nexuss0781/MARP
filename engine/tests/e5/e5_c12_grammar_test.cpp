@@ -627,5 +627,372 @@ TEST(C12Grammar, NoAtomClassOrSelectionSurface) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// C12-FIX regressions: non-zero segment offsets, adversarial prefixes,
+// bit-plane alignment/discard, budgets/limits, and C14 zero-based shift parity
+// ---------------------------------------------------------------------------
+
+void expect_candidate_exact_in_segment(const Candidate& candidate,
+                                       const Bytes& source,
+                                       const Segment& segment) {
+    expect_candidate_exact(candidate, source);
+    EXPECT_GE(candidate.where.begin.compare(segment.begin), 0);
+    EXPECT_LE(candidate.where.end.compare(segment.end), 0);
+    EXPECT_EQ(candidate.where.depth, segment.depth);
+    EXPECT_EQ(candidate.where.level, segment.level);
+
+    EXPECT_EQ(candidate.witness.a_begin, candidate.where.begin);
+    EXPECT_EQ(candidate.witness.b_begin, candidate.where.begin);
+    EXPECT_EQ(candidate.witness.len, candidate.fragment.total_length);
+    EXPECT_GE(candidate.witness.a_begin.compare(segment.begin), 0);
+    const auto witness_end = candidate.witness.a_begin.add(candidate.witness.len);
+    ASSERT_TRUE(witness_end.ok());
+    EXPECT_LE(witness_end.value().compare(segment.end), 0);
+
+    SpanSource verifier_src{std::span<const u8>(source)};
+    const auto public_ok = verify_candidate(verifier_src, candidate);
+    ASSERT_TRUE(public_ok.ok());
+    EXPECT_TRUE(public_ok.value());
+}
+
+std::string hex_digest(std::span<const u8> bytes) {
+    static constexpr char kHex[] = "0123456789abcdef";
+    std::string out;
+    out.reserve(bytes.size() * 2u);
+    for (const u8 b : bytes) {
+        out.push_back(kHex[(b >> 4) & 0x0Fu]);
+        out.push_back(kHex[b & 0x0Fu]);
+    }
+    return out;
+}
+
+std::string candidates_digest(const std::vector<Candidate>& candidates) {
+    mapr::Sha256 ctx;
+    for (const Candidate& c : candidates) {
+        const std::string key = canonical_key(c.fragment, c.fragment.root);
+        const std::string line =
+            c.where.begin.to_decimal() + "," + c.where.end.to_decimal() + "," +
+            std::to_string(c.where.depth) + "," + std::to_string(c.where.level) + "," +
+            std::to_string(static_cast<unsigned>(c.origin)) + "," +
+            std::to_string(static_cast<unsigned>(c.family)) + "," +
+            c.witness.a_begin.to_decimal() + "," + c.witness.b_begin.to_decimal() + "," +
+            c.witness.len.to_decimal() + "," +
+            std::to_string(static_cast<unsigned>(c.witness.morph)) + "," +
+            std::to_string(c.witness.param) + "," +
+            hex_digest(std::span<const u8>(c.witness.sha256)) + "," +
+            std::to_string(c.verified ? 1u : 0u) + "," +
+            std::to_string(c.est_bits) + "," +
+            hex_digest(std::span<const u8>(
+                reinterpret_cast<const u8*>(key.data()), key.size())) + "\n";
+        if (ctx.update(line) != mapr::ErrCode::Ok) return {};
+    }
+    const auto finished = ctx.finish();
+    if (!finished.ok()) return {};
+    return hex_digest(std::span<const u8>(finished.value().data(),
+                                          finished.value().size()));
+}
+
+TEST(C12Grammar, NonZeroSegmentDistinctPrefixProducesContainedExactCandidates) {
+    const Bytes prefix = ramp(4096u, 19u, 37u);
+    const Bytes payload = text_fixture();
+    const Bytes suffix = ramp(1024u, 211u, 53u);
+
+    Bytes source;
+    source.reserve(prefix.size() + payload.size() + suffix.size());
+    source.insert(source.end(), prefix.begin(), prefix.end());
+    source.insert(source.end(), payload.begin(), payload.end());
+    source.insert(source.end(), suffix.begin(), suffix.end());
+
+    const u64 seg_begin = static_cast<u64>(prefix.size());
+    const u64 seg_end = seg_begin + static_cast<u64>(payload.size());
+    const Segment segment{BigInt(seg_begin), BigInt(seg_end), 2u, 1u};
+
+    SpanSource span_src{std::span<const u8>(source)};
+    GrammarStats stats;
+    auto result = induce(span_src, segment, Policy{5}, stats);
+    ASSERT_TRUE(result.ok()) << static_cast<int>(result.code());
+    ASSERT_FALSE(result.value().empty());
+    EXPECT_EQ(stats.dropped_candidates, 0u);
+    EXPECT_EQ(stats.candidates, result.value().size());
+    EXPECT_TRUE(std::is_sorted(result.value().begin(), result.value().end(),
+                               candidate_key_less));
+
+    std::set<u8> families;
+    for (const Candidate& candidate : result.value()) {
+        families.insert(candidate.family);
+        expect_candidate_exact_in_segment(candidate, source, segment);
+    }
+    EXPECT_TRUE(families.count(0u) != 0u);
+    EXPECT_TRUE(families.count(2u) != 0u);
+}
+
+TEST(C12Grammar, NonZeroSegmentAdversarialEqualPrefixNeverEscapesSegment) {
+    const Bytes payload = text_fixture();
+
+    // Case A: prefix is an exact copy of the entire payload, so a relative
+    // 0-based read would match the prefix bytes and emit out-of-segment ranges.
+    {
+        Bytes source;
+        source.reserve(payload.size() * 2u);
+        source.insert(source.end(), payload.begin(), payload.end());
+        source.insert(source.end(), payload.begin(), payload.end());
+
+        const u64 seg_begin = static_cast<u64>(payload.size());
+        const u64 seg_end = seg_begin + static_cast<u64>(payload.size());
+        const Segment segment{BigInt(seg_begin), BigInt(seg_end), 1u, 0u};
+
+        SpanSource span_src{std::span<const u8>(source)};
+        GrammarStats stats;
+        auto result = induce(span_src, segment, Policy{5}, stats);
+        ASSERT_TRUE(result.ok());
+        ASSERT_FALSE(result.value().empty());
+        EXPECT_EQ(stats.dropped_candidates, 0u);
+        for (const Candidate& candidate : result.value()) {
+            expect_candidate_exact_in_segment(candidate, source, segment);
+        }
+    }
+
+    // Case B: prefix matches the first 512 bytes of payload followed by
+    // unrelated bytes, catching both silent wrong-range emission near local
+    // offset 0 and false drops later in the segment.
+    {
+        Bytes source(payload.begin(), payload.begin() + 512);
+        const Bytes noise = ramp(3584u, 73u, 29u);
+        source.insert(source.end(), noise.begin(), noise.end());
+        source.insert(source.end(), payload.begin(), payload.end());
+
+        const Segment segment{BigInt(4096), BigInt(4096u + payload.size()), 0u, 0u};
+        SpanSource span_src{std::span<const u8>(source)};
+        GrammarStats stats;
+        auto result = induce(span_src, segment, Policy{5}, stats);
+        ASSERT_TRUE(result.ok());
+
+        SpanSource zero_src{std::span<const u8>(payload)};
+        auto control = induce(zero_src, whole(payload), Policy{5});
+        ASSERT_TRUE(control.ok());
+        EXPECT_EQ(result.value().size(), control.value().size());
+        EXPECT_EQ(stats.dropped_candidates, 0u);
+        for (const Candidate& candidate : result.value()) {
+            expect_candidate_exact_in_segment(candidate, source, segment);
+        }
+    }
+}
+
+TEST(C12Grammar, NonZeroSegmentBitPlaneAlignedAndDiscardedPathsStayContained) {
+    // Expressible aligned bit-plane rules at non-zero begin with an equal
+    // alternating prefix to guard family 1 against wrong-offset verification.
+    {
+        const Bytes alt = alt_fixture();
+        const Bytes suffix = ramp(512u, 5u, 13u);
+        Bytes source;
+        source.reserve(alt.size() * 2u + suffix.size());
+        source.insert(source.end(), alt.begin(), alt.end());
+        source.insert(source.end(), alt.begin(), alt.end());
+        source.insert(source.end(), suffix.begin(), suffix.end());
+
+        const Segment segment{BigInt(static_cast<u64>(alt.size())),
+                              BigInt(static_cast<u64>(alt.size() * 2u)), 1u, 1u};
+        SpanSource span_src{std::span<const u8>(source)};
+        GrammarStats stats;
+        auto result = induce(span_src, segment, Policy{5}, stats);
+        ASSERT_TRUE(result.ok());
+        EXPECT_EQ(stats.bitplane_planes_attempted, 8u);
+        EXPECT_GT(stats.bitplane_rules, 0u);
+        EXPECT_EQ(stats.bitplane_rules_discarded, 0u);
+        EXPECT_GT(stats.bitplane_candidates, 0u);
+        EXPECT_TRUE(stats.bitplane_discard_reasons.empty());
+        EXPECT_EQ(stats.dropped_candidates, 0u);
+
+        std::set<u8> families;
+        for (const Candidate& candidate : result.value()) {
+            families.insert(candidate.family);
+            if (candidate.family == 1u) {
+                EXPECT_EQ(candidate.witness.param, 0xFFu);
+            }
+            expect_candidate_exact_in_segment(candidate, source, segment);
+        }
+        EXPECT_TRUE(families.count(0u) != 0u);
+        EXPECT_TRUE(families.count(1u) != 0u);
+        EXPECT_TRUE(families.count(2u) != 0u);
+    }
+
+    // Non-expressible bit-plane rules at non-zero begin: documented structural
+    // discard reason and no candidate escaping the segment.
+    {
+        const Bytes prefix = alt_fixture();
+        const Bytes payload = ramp(4096u, 3u, 7u);
+        const Bytes suffix = ramp(256u, 9u, 17u);
+        Bytes source;
+        source.reserve(prefix.size() + payload.size() + suffix.size());
+        source.insert(source.end(), prefix.begin(), prefix.end());
+        source.insert(source.end(), payload.begin(), payload.end());
+        source.insert(source.end(), suffix.begin(), suffix.end());
+
+        const u64 seg_begin = static_cast<u64>(prefix.size());
+        const Segment segment{BigInt(seg_begin),
+                              BigInt(seg_begin + static_cast<u64>(payload.size())),
+                              0u, 0u};
+        SpanSource span_src{std::span<const u8>(source)};
+        GrammarStats stats;
+        auto result = induce(span_src, segment, Policy{5}, stats);
+        ASSERT_TRUE(result.ok());
+        EXPECT_GT(stats.bitplane_rules, 0u);
+        EXPECT_EQ(stats.bitplane_rules_discarded, stats.bitplane_rules);
+        EXPECT_EQ(stats.bitplane_candidates, 0u);
+        ASSERT_FALSE(stats.bitplane_discard_reasons.empty());
+        EXPECT_NE(stats.bitplane_discard_reasons.front().find("no bit-plane"),
+                  std::string::npos);
+        for (const Candidate& candidate : result.value()) {
+            EXPECT_NE(candidate.family, 1u);
+            expect_candidate_exact_in_segment(candidate, source, segment);
+        }
+    }
+}
+
+class HugeVirtualSource final : public Source {
+public:
+    explicit HugeVirtualSource(BigInt declared_size)
+        : size_(std::move(declared_size)) {}
+
+    BigInt size() const noexcept override { return size_; }
+
+    MeasureCode read(const BigInt&, std::span<u8> dst) const noexcept override {
+        std::fill(dst.begin(), dst.end(), 0u);
+        return MeasureCode::Ok;
+    }
+
+private:
+    BigInt size_;
+};
+
+TEST(C12Grammar, NonZeroSegmentBudgetsLimitsAndOverflowOffsetsBehaveCleanly) {
+    const Bytes payload = text_fixture();
+    Bytes source = payload;  // adversarial equal prefix of 8192 bytes
+    source.insert(source.end(), payload.begin(), payload.end());
+    const Segment segment{BigInt(static_cast<u64>(payload.size())),
+                          BigInt(static_cast<u64>(payload.size() * 2u)), 0u, 0u};
+    SpanSource span_src{std::span<const u8>(source)};
+
+    // Tiny rule budget at non-zero begin.
+    {
+        Budget budget;
+        budget.grammar_rules = 2u;
+        GrammarStats stats;
+        auto result = induce(span_src, segment, budget, stats);
+        ASSERT_TRUE(result.ok());
+        EXPECT_TRUE(stats.budget_exhausted);
+        EXPECT_LE(stats.grammar_rules_used, 2u);
+        for (const Candidate& c : result.value()) {
+            expect_candidate_exact_in_segment(c, source, segment);
+        }
+    }
+
+    // Tiny token budget at non-zero begin.
+    {
+        Budget budget;
+        budget.grammar_tokens = 1u;
+        GrammarStats stats;
+        auto result = induce(span_src, segment, budget, stats);
+        ASSERT_TRUE(result.ok());
+        EXPECT_TRUE(stats.budget_exhausted);
+        EXPECT_EQ(stats.grammar_tokens_used, 0u);
+        for (const Candidate& c : result.value()) {
+            expect_candidate_exact_in_segment(c, source, segment);
+        }
+    }
+
+    // Candidate cap at non-zero begin returns Limit after verifying all drafts.
+    {
+        Budget budget;
+        budget.candidates = 3u;
+        GrammarStats stats;
+        auto result = induce(span_src, segment, budget, stats);
+        EXPECT_FALSE(result.ok());
+        EXPECT_EQ(result.code(), MeasureCode::Limit);
+        EXPECT_TRUE(stats.budget_exhausted);
+        EXPECT_GT(stats.candidates_verified, budget.candidates);
+        EXPECT_EQ(stats.candidates, budget.candidates);
+    }
+
+    // Empty segment at a non-zero offset is valid and returns nothing.
+    {
+        const Segment empty_at_offset{BigInt(4096), BigInt(4096), 0u, 0u};
+        auto result = induce(span_src, empty_at_offset, Policy{5});
+        ASSERT_TRUE(result.ok());
+        EXPECT_TRUE(result.value().empty());
+    }
+
+    // `segment.begin` beyond u64 returns Limit rather than truncating.
+    {
+        const BigInt two_pow_64 = BigInt(~u64{0}).add(BigInt(1)).value();
+        const BigInt huge_size = two_pow_64.add(BigInt(65536)).value();
+        HugeVirtualSource huge(huge_size);
+
+        const BigInt unrep_begin = two_pow_64.add(BigInt(128)).value();
+        const BigInt unrep_end = unrep_begin.add(BigInt(64)).value();
+        const Segment unrep_seg{unrep_begin, unrep_end, 0u, 0u};
+        EXPECT_EQ(induce(huge, unrep_seg, Policy{5}).code(), MeasureCode::Limit);
+
+        // `segment.begin` fits in u64, `length` fits in u64, `begin + length` wraps u64.
+        const BigInt near_max(~u64{0} - 8u);
+        const BigInt past_max = near_max.add(BigInt(32)).value();
+        const Segment wrap_seg{near_max, past_max, 0u, 0u};
+        EXPECT_EQ(induce(huge, wrap_seg, Policy{5}).code(), MeasureCode::Limit);
+    }
+}
+
+TEST(C12Grammar, ZeroBasedControlAndC14ShiftRemainIdentical) {
+    for (const Bytes& payload : {text_fixture(), alt_fixture()}) {
+        SpanSource zero_src{std::span<const u8>(payload)};
+        const Segment zero_seg{BigInt(0), BigInt(static_cast<u64>(payload.size())),
+                               3u, 2u};
+        GrammarStats zero_stats;
+        auto zero_res = induce(zero_src, zero_seg, Policy{5}, zero_stats);
+        ASSERT_TRUE(zero_res.ok());
+        ASSERT_FALSE(zero_res.value().empty());
+
+        // C14 R9/R12 shift pattern on zero-based view: shift `where` and `witness`
+        // by `b_begin` after running `induce` on a zero-based SpanSource.
+        const Bytes prefix = ramp(3072u, 41u, 19u);
+        const Bytes suffix = ramp(768u, 97u, 61u);
+        Bytes full_source;
+        full_source.reserve(prefix.size() + payload.size() + suffix.size());
+        full_source.insert(full_source.end(), prefix.begin(), prefix.end());
+        full_source.insert(full_source.end(), payload.begin(), payload.end());
+        full_source.insert(full_source.end(), suffix.begin(), suffix.end());
+
+        const u64 b_begin = static_cast<u64>(prefix.size());
+        const BigInt shift(b_begin);
+        std::vector<Candidate> shifted = zero_res.value();
+        for (Candidate& c : shifted) {
+            c.where.begin = c.where.begin.add(shift).value();
+            c.where.end = c.where.end.add(shift).value();
+            c.witness.a_begin = c.witness.a_begin.add(shift).value();
+            c.witness.b_begin = c.witness.b_begin.add(shift).value();
+        }
+
+        // Direct non-zero segment call on the enclosing source.
+        SpanSource full_src{std::span<const u8>(full_source)};
+        const Segment direct_seg{
+            BigInt(b_begin),
+            BigInt(b_begin + static_cast<u64>(payload.size())),
+            3u, 2u};
+        GrammarStats direct_stats;
+        auto direct_res = induce(full_src, direct_seg, Policy{5}, direct_stats);
+        ASSERT_TRUE(direct_res.ok());
+
+        EXPECT_EQ(direct_stats.grammar_rules_used, zero_stats.grammar_rules_used);
+        EXPECT_EQ(direct_stats.grammar_tokens_used, zero_stats.grammar_tokens_used);
+        EXPECT_EQ(direct_stats.candidates, zero_stats.candidates);
+        EXPECT_EQ(direct_stats.candidates_verified, zero_stats.candidates_verified);
+        EXPECT_EQ(direct_stats.dropped_candidates, zero_stats.dropped_candidates);
+        EXPECT_EQ(direct_stats.bitplane_rules, zero_stats.bitplane_rules);
+        EXPECT_EQ(direct_stats.bitplane_rules_discarded,
+                  zero_stats.bitplane_rules_discarded);
+        EXPECT_EQ(direct_stats.bitplane_candidates, zero_stats.bitplane_candidates);
+        EXPECT_EQ(candidates_digest(direct_res.value()), candidates_digest(shifted));
+    }
+}
+
 }  // namespace
 }  // namespace marp::v2
