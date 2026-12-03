@@ -76,3 +76,17 @@ c12.coverage.families	C12-COVERAGE	0,1,2	-	grammar families 0,1,2	3 families	PAS
 c12.coverage.grammar_candidates	C12-COVERAGE	>0	-	grammar candidates	97	PASS	
 c12.summary.fixtures	C12-SUMMARY	all	-	all verified	all verified	PASS	candidates=97 dropped=0
 c12.summary.candidates	C12-SUMMARY	>0	-	candidates produced	97	PASS	
+c12.offset.fixture	C12-OFFSET	seg[4096,12288)	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	13312	13312	PASS	adversarial+distinct prefix sha256=9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111
+c12.offset.induce.ok	C12-OFFSET	seg[4096,12288)	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	Ok	Ok	PASS	effort 5
+c12.offset.range_contained	C12-OFFSET	seg[4096,12288)	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	inside [4096,12288)	inside [4096,12288)	PASS	candidates=7
+c12.offset.verify.candidates	C12-OFFSET	seg[4096,12288)	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	zero false	zero false	PASS	candidates=7 structural=5 dropped=0
+c12.offset.induce.reference	C12-OFFSET	seg[4096,12288)	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	all shifted reference rules	all shifted reference rules	PASS	reference_rules=114 shift_parity=1
+c12.offset.coverage.byte_families	C12-OFFSET	0,2	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	families 0,2	2 byte families	PASS	byte Re-Pair and shared phrase inside non-zero segment
+c12.offset.bitplane.discard	C12-OFFSET	planes=8	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	discarded with structural reason	303 discarded	PASS	bit-plane rule structures differ across planes; the v2 algebra has no bit-plane transpose/selection node
+c12.offset.determinism.two_runs	C12-OFFSET	2runs	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	byte-identical	byte-identical	PASS	
+c12.offset.determinism.threads	C12-OFFSET	1vs4	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	byte-identical	byte-identical	PASS	
+c12.offset.budget.rules	C12-OFFSET	rules=2	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	stop, verified in-segment only	stop, verified in-segment only	PASS	used=2 candidates=552
+c12.offset.budget.tokens	C12-OFFSET	tokens=1	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	no partial rule	no partial rule	PASS	used=0
+c12.offset.budget.candidate_cap	C12-OFFSET	candidates=2	9c9008613352178fca22ca3cec69ea1bbb1d498315a4261355f867adcba99111	Limit after verification	Limit	PASS	verified_before_cap=7
+c12.offset.fixture	C12-OFFSET-ALT	seg[4096,8192)	a9cddf795695efbc826a1adc7170d8b7162fb69c1170fceefd0175c443e470b9	9216	9216	PASS	aligned bit-plane non-zero segment sha256=a9cddf795695efbc826a1adc7170d8b7162fb69c1170fceefd0175c443e470b9
+c12.offset.bitplane.success	C12-OFFSET-ALT	seg[4096,8192)	a9cddf795695efbc826a1adc7170d8b7162fb69c1170fceefd0175c443e470b9	8 planes, lifted in-segment	2 candidates	PASS	families 0,1,2 verified inside [4096,8192)

@@ -390,6 +390,49 @@ VerifyOutcome verify_candidates(const std::vector<Candidate>& candidates,
     return out;
 }
 
+VerifyOutcome verify_candidates_in_segment(
+    const std::vector<Candidate>& candidates,
+    const Bytes& source,
+    const Segment& segment) {
+    VerifyOutcome out = verify_candidates(candidates, source);
+    for (const Candidate& candidate : candidates) {
+        const auto fail = [&](const char* why) {
+            if (out.ok) out.reason = why;
+            out.ok = false;
+        };
+        if (candidate.where.begin.compare(segment.begin) < 0 ||
+            candidate.where.end.compare(segment.end) > 0) {
+            fail("range outside requested segment");
+            continue;
+        }
+        if (candidate.where.depth != segment.depth ||
+            candidate.where.level != segment.level) {
+            fail("segment metadata mismatch");
+            continue;
+        }
+        const auto begin = candidate.where.begin.to_u64_checked();
+        const auto end = candidate.where.end.to_u64_checked();
+        if (!begin.has_value() || !end.has_value()) {
+            fail("unrepresentable candidate offset");
+            continue;
+        }
+        if (candidate.witness.a_begin != candidate.where.begin ||
+            candidate.witness.b_begin != candidate.where.begin ||
+            candidate.witness.len != BigInt(*end - *begin)) {
+            fail("witness range mismatch");
+            continue;
+        }
+        const std::string want_sha = sha256_bytes(std::span<const u8>(
+            source.data() + static_cast<std::size_t>(*begin),
+            static_cast<std::size_t>(*end - *begin)));
+        if (want_sha != hex_of(std::span<const u8>(candidate.witness.sha256))) {
+            fail("witness digest mismatch");
+            continue;
+        }
+    }
+    return out;
+}
+
 bool ordered(const std::vector<Candidate>& candidates) {
     const auto less = [](const Candidate& a, const Candidate& b) {
         if (a.where.begin != b.where.begin) return a.where.begin < b.where.begin;
@@ -471,9 +514,10 @@ RefResult reference_repair(const Bytes& bytes) {
     return out;
 }
 
-bool rules_match_reference(const std::vector<Candidate>& candidates,
-                           const RefResult& reference,
-                           std::size_t& missing_out) {
+bool rules_match_reference_at_offset(const std::vector<Candidate>& candidates,
+                                     const RefResult& reference,
+                                     u64 segment_begin,
+                                     std::size_t& missing_out) {
     std::vector<u64> rule_length(reference.rules.size(), 0u);
     for (std::size_t i = 0; i < reference.rules.size(); ++i) {
         const auto length_of = [&](u32 sym) -> u64 {
@@ -495,7 +539,7 @@ bool rules_match_reference(const std::vector<Candidate>& candidates,
     for (std::size_t i = 0; i < reference.seq.size(); ++i) {
         const u32 sym = reference.seq[i];
         if (sym < 256u) continue;
-        const u64 begin = offsets[i];
+        const u64 begin = segment_begin + offsets[i];
         if (!seen.insert({sym, begin}).second) continue;
         ++expected;
         bool found = false;
@@ -509,6 +553,12 @@ bool rules_match_reference(const std::vector<Candidate>& candidates,
     }
     missing_out = missing;
     return missing == 0 && expected > 0;
+}
+
+bool rules_match_reference(const std::vector<Candidate>& candidates,
+                           const RefResult& reference,
+                           std::size_t& missing_out) {
+    return rules_match_reference_at_offset(candidates, reference, 0u, missing_out);
 }
 
 // ---------------------------------------------------------------------------
@@ -838,6 +888,295 @@ int run_gate(const fs::path& repo_root, const fs::path& out_root) {
         note("[c12.summary] fixtures=" + u64_dec(fixtures.size()) +
              " candidates=" + u64_dec(total_candidates) +
              " dropped=" + u64_dec(total_dropped));
+    }
+
+    // --- Non-zero segment offsets (C12-FIX, append-only) ---------------------
+    {
+        const std::string line =
+            "MARP grammar induction discovers repeated phrases in byte and bit-plane "
+            "token streams; every rule is verified before it is returned. ";
+        Bytes line_bytes;
+        line_bytes.reserve(line.size());
+        for (const char c : line) line_bytes.push_back(static_cast<u8>(c));
+        const Bytes payload = repeated(line_bytes, 8192u);
+
+        // Prefix [0, 2048) matches the payload prefix (adversarial trap against
+        // unshifted 0-based reads); [2048, 4096) is distinct pseudo-random data;
+        // [4096, 12288) is the measured segment; [12288, 13312) is trailing data.
+        Bytes offset_bytes(payload.begin(), payload.begin() + 2048);
+        const Bytes noise_mid = splitmix_bytes(2048u, 0xC120FF5ull);
+        const Bytes suffix = splitmix_bytes(1024u, 0x50FF1CEull);
+        offset_bytes.insert(offset_bytes.end(), noise_mid.begin(), noise_mid.end());
+        offset_bytes.insert(offset_bytes.end(), payload.begin(), payload.end());
+        offset_bytes.insert(offset_bytes.end(), suffix.begin(), suffix.end());
+
+        const std::string offset_sha = sha256_bytes(
+            std::span<const u8>(offset_bytes.data(), offset_bytes.size()));
+        const Segment seg{BigInt(4096), BigInt(12288), 1u, 0u};
+        ev.pass("c12.offset.fixture", "C12-OFFSET", "seg[4096,12288)", offset_sha,
+                u64_dec(offset_bytes.size()),
+                "adversarial+distinct prefix sha256=" + offset_sha);
+
+        SpanSource src{std::span<const u8>(offset_bytes)};
+        GrammarStats off_stats;
+        auto off_res = induce(src, seg, Policy{5}, off_stats);
+        ev.either(off_res.ok(), "c12.offset.induce.ok", "C12-OFFSET",
+                  "seg[4096,12288)", offset_sha, "Ok",
+                  off_res.ok() ? "Ok" : "error", "effort 5");
+
+        std::vector<Candidate> off_candidates;
+        if (off_res.ok()) off_candidates = off_res.value();
+
+        bool all_contained = !off_candidates.empty();
+        for (const Candidate& c : off_candidates) {
+            if (c.where.begin.compare(seg.begin) < 0 ||
+                c.where.end.compare(seg.end) > 0 ||
+                c.witness.a_begin != c.where.begin ||
+                c.witness.b_begin != c.where.begin) {
+                all_contained = false;
+                break;
+            }
+        }
+        ev.either(all_contained, "c12.offset.range_contained", "C12-OFFSET",
+                  "seg[4096,12288)", offset_sha, "inside [4096,12288)",
+                  all_contained ? "inside [4096,12288)" : "escaped segment",
+                  "candidates=" + u64_dec(off_candidates.size()));
+
+        const VerifyOutcome off_verify =
+            verify_candidates_in_segment(off_candidates, offset_bytes, seg);
+        const bool verify_and_order_ok =
+            off_res.ok() && !off_candidates.empty() && off_verify.ok &&
+            ordered(off_candidates) && off_stats.dropped_candidates == 0u;
+        ev.either(verify_and_order_ok, "c12.offset.verify.candidates", "C12-OFFSET",
+                  "seg[4096,12288)", offset_sha, "zero false",
+                  verify_and_order_ok
+                      ? "zero false"
+                      : (off_verify.ok ? "order/drop mismatch" : off_verify.reason),
+                  "candidates=" + u64_dec(off_verify.candidates) +
+                      " structural=" + u64_dec(off_verify.structural) +
+                      " dropped=" + u64_dec(off_stats.dropped_candidates));
+
+        // Cross-check against independent Re-Pair on the segment slice and
+        // against zero-based `induce` shifted by 4096 (C14 R9/R12 parity).
+        const RefResult off_ref = reference_repair(payload);
+        std::size_t off_missing = 0;
+        const bool ref_ok = rules_match_reference_at_offset(
+            off_candidates, off_ref, 4096u, off_missing);
+        SpanSource zero_view{std::span<const u8>(payload)};
+        auto zero_ctrl =
+            induce(zero_view, Segment{BigInt(0), BigInt(8192), 1u, 0u}, Policy{5});
+        bool shift_parity = zero_ctrl.ok();
+        if (zero_ctrl.ok()) {
+            std::vector<Candidate> shifted = zero_ctrl.value();
+            const BigInt shift(4096);
+            for (Candidate& c : shifted) {
+                c.where.begin = c.where.begin.add(shift).value();
+                c.where.end = c.where.end.add(shift).value();
+                c.witness.a_begin = c.witness.a_begin.add(shift).value();
+                c.witness.b_begin = c.witness.b_begin.add(shift).value();
+            }
+            shift_parity = candidate_fingerprint(shifted) ==
+                           candidate_fingerprint(off_candidates);
+        }
+        ev.either(ref_ok && shift_parity, "c12.offset.induce.reference",
+                  "C12-OFFSET", "seg[4096,12288)", offset_sha,
+                  "all shifted reference rules",
+                  (ref_ok && shift_parity) ? "all shifted reference rules"
+                                           : u64_dec(off_missing) + " missing",
+                  "reference_rules=" + u64_dec(off_ref.rules.size()) +
+                      " shift_parity=" + (shift_parity ? "1" : "0"));
+
+        std::set<u8> byte_fams;
+        for (const Candidate& c : off_candidates) {
+            if (c.family == 0u || c.family == 2u) byte_fams.insert(c.family);
+        }
+        ev.either(byte_fams.count(0u) != 0u && byte_fams.count(2u) != 0u,
+                  "c12.offset.coverage.byte_families", "C12-OFFSET", "0,2",
+                  offset_sha, "families 0,2",
+                  u64_dec(byte_fams.size()) + " byte families",
+                  "byte Re-Pair and shared phrase inside non-zero segment");
+
+        const bool discard_ok =
+            off_stats.bitplane_planes_attempted == 8u &&
+            off_stats.bitplane_rules > 0u &&
+            off_stats.bitplane_rules_discarded == off_stats.bitplane_rules &&
+            off_stats.bitplane_candidates == 0u &&
+            !off_stats.bitplane_discard_reasons.empty() &&
+            off_stats.bitplane_discard_reasons.front().find("no bit-plane") !=
+                std::string::npos;
+        ev.either(discard_ok, "c12.offset.bitplane.discard", "C12-OFFSET",
+                  "planes=8", offset_sha, "discarded with structural reason",
+                  u64_dec(off_stats.bitplane_rules_discarded) + " discarded",
+                  off_stats.bitplane_discard_reasons.empty()
+                      ? "missing reason"
+                      : off_stats.bitplane_discard_reasons.front());
+
+        // Determinism: two runs and 1-vs-4 threads on the non-zero segment.
+        SpanSource src_b{std::span<const u8>(offset_bytes)};
+        auto second = induce(src_b, seg, Policy{5});
+        const std::string want_fp = candidate_fingerprint(off_candidates);
+        const bool two_runs_ok =
+            off_res.ok() && second.ok() &&
+            candidate_fingerprint(second.value()) == want_fp;
+        ev.either(two_runs_ok, "c12.offset.determinism.two_runs", "C12-OFFSET",
+                  "2runs", offset_sha, "byte-identical",
+                  two_runs_ok ? "byte-identical" : "diverged");
+
+        std::vector<std::string> thread_fps(4);
+        std::vector<std::thread> workers;
+        for (u32 t = 0; t < 4u; ++t) {
+            workers.emplace_back([&, t]() {
+                SpanSource local{std::span<const u8>(offset_bytes)};
+                auto r = induce(local, seg, Policy{5});
+                thread_fps[t] = r.ok() ? candidate_fingerprint(r.value())
+                                       : std::string("error");
+            });
+        }
+        for (auto& w : workers) w.join();
+        bool threads_ok = off_res.ok();
+        for (const std::string& fp : thread_fps) {
+            if (fp != want_fp) threads_ok = false;
+        }
+        ev.either(threads_ok, "c12.offset.determinism.threads", "C12-OFFSET",
+                  "1vs4", offset_sha, "byte-identical",
+                  threads_ok ? "byte-identical" : "diverged");
+
+        // Forced tiny budgets on the non-zero segment.
+        Budget tiny_rules;
+        tiny_rules.grammar_rules = 2u;
+        GrammarStats tiny_rule_stats;
+        auto tiny_rule_res = induce(src, seg, tiny_rules, tiny_rule_stats);
+        bool tiny_rules_ok = tiny_rule_res.ok() &&
+                             tiny_rule_stats.budget_exhausted &&
+                             tiny_rule_stats.grammar_rules_used <= 2u;
+        if (tiny_rule_res.ok()) {
+            tiny_rules_ok =
+                tiny_rules_ok &&
+                verify_candidates_in_segment(tiny_rule_res.value(), offset_bytes,
+                                             seg)
+                    .ok;
+        }
+        ev.either(tiny_rules_ok, "c12.offset.budget.rules", "C12-OFFSET",
+                  "rules=2", offset_sha, "stop, verified in-segment only",
+                  tiny_rules_ok ? "stop, verified in-segment only" : "failed",
+                  "used=" + u64_dec(tiny_rule_stats.grammar_rules_used) +
+                      " candidates=" + u64_dec(tiny_rule_stats.candidates));
+
+        Budget tiny_tokens;
+        tiny_tokens.grammar_tokens = 1u;
+        GrammarStats tiny_tok_stats;
+        auto tiny_tok_res = induce(src, seg, tiny_tokens, tiny_tok_stats);
+        bool tiny_tok_ok = tiny_tok_res.ok() &&
+                           tiny_tok_stats.budget_exhausted &&
+                           tiny_tok_stats.grammar_tokens_used == 0u;
+        if (tiny_tok_res.ok()) {
+            tiny_tok_ok =
+                tiny_tok_ok &&
+                verify_candidates_in_segment(tiny_tok_res.value(), offset_bytes,
+                                             seg)
+                    .ok;
+        }
+        ev.either(tiny_tok_ok, "c12.offset.budget.tokens", "C12-OFFSET",
+                  "tokens=1", offset_sha, "no partial rule",
+                  tiny_tok_ok ? "no partial rule" : "failed",
+                  "used=" + u64_dec(tiny_tok_stats.grammar_tokens_used));
+
+        Budget tiny_cap;
+        tiny_cap.candidates = 2u;
+        GrammarStats tiny_cap_stats;
+        auto tiny_cap_res = induce(src, seg, tiny_cap, tiny_cap_stats);
+        const bool tiny_cap_ok =
+            !tiny_cap_res.ok() && tiny_cap_res.code() == MeasureCode::Limit &&
+            tiny_cap_stats.budget_exhausted &&
+            tiny_cap_stats.candidates_verified > tiny_cap.candidates &&
+            tiny_cap_stats.candidates == tiny_cap.candidates;
+        ev.either(tiny_cap_ok, "c12.offset.budget.candidate_cap", "C12-OFFSET",
+                  "candidates=2", offset_sha, "Limit after verification",
+                  tiny_cap_res.ok() ? "Ok"
+                                    : measure_code_name(tiny_cap_res.code()),
+                  "verified_before_cap=" +
+                      u64_dec(tiny_cap_stats.candidates_verified));
+
+        note("[C12-OFFSET] bytes=" + u64_dec(offset_bytes.size()) +
+             " segment=[4096,12288) sha256=" + offset_sha +
+             " rules=" + u64_dec(off_stats.grammar_rules_used) +
+             " rule_tokens=" + u64_dec(off_stats.grammar_tokens_used) +
+             " candidates=" + u64_dec(off_stats.candidates) +
+             " dropped=" + u64_dec(off_stats.dropped_candidates) +
+             " bitplane_rules=" + u64_dec(off_stats.bitplane_rules) +
+             " bitplane_discarded=" +
+             u64_dec(off_stats.bitplane_rules_discarded));
+
+        // Aligned bit-plane fixture at a non-zero offset with adversarial equal
+        // alternating prefix: exercises family 1 lifting inside [4096, 8192).
+        Bytes alt_seg_bytes(4096u);
+        for (std::size_t i = 0; i < alt_seg_bytes.size(); ++i) {
+            alt_seg_bytes[i] = (i & 1u) ? 0xFFu : 0x00u;
+        }
+        Bytes alt_offset_bytes(alt_seg_bytes.begin(), alt_seg_bytes.begin() + 2048);
+        const Bytes alt_mid = splitmix_bytes(2048u, 0xB170FF5ull);
+        const Bytes alt_tail = splitmix_bytes(1024u, 0xE4D0FF5ull);
+        alt_offset_bytes.insert(alt_offset_bytes.end(), alt_mid.begin(),
+                                alt_mid.end());
+        alt_offset_bytes.insert(alt_offset_bytes.end(), alt_seg_bytes.begin(),
+                                alt_seg_bytes.end());
+        alt_offset_bytes.insert(alt_offset_bytes.end(), alt_tail.begin(),
+                                alt_tail.end());
+
+        const std::string alt_sha = sha256_bytes(std::span<const u8>(
+            alt_offset_bytes.data(), alt_offset_bytes.size()));
+        const Segment alt_seg{BigInt(4096), BigInt(8192), 1u, 1u};
+        ev.pass("c12.offset.fixture", "C12-OFFSET-ALT", "seg[4096,8192)",
+                alt_sha, u64_dec(alt_offset_bytes.size()),
+                "aligned bit-plane non-zero segment sha256=" + alt_sha);
+
+        SpanSource alt_src{std::span<const u8>(alt_offset_bytes)};
+        GrammarStats alt_off_stats;
+        auto alt_off_res = induce(alt_src, alt_seg, Policy{5}, alt_off_stats);
+        bool alt_bp_ok = alt_off_res.ok() &&
+                         alt_off_stats.bitplane_planes_attempted == 8u &&
+                         alt_off_stats.bitplane_rules > 0u &&
+                         alt_off_stats.bitplane_rules_discarded == 0u &&
+                         alt_off_stats.bitplane_candidates > 0u &&
+                         alt_off_stats.bitplane_discard_reasons.empty() &&
+                         alt_off_stats.dropped_candidates == 0u;
+        if (alt_off_res.ok()) {
+            const VerifyOutcome alt_ver = verify_candidates_in_segment(
+                alt_off_res.value(), alt_offset_bytes, alt_seg);
+            std::set<u8> alt_fams;
+            for (const Candidate& c : alt_off_res.value()) alt_fams.insert(c.family);
+            SpanSource alt_src_b{std::span<const u8>(alt_offset_bytes)};
+            auto alt_second = induce(alt_src_b, alt_seg, Policy{5});
+            const std::string alt_fp = candidate_fingerprint(alt_off_res.value());
+            bool alt_det = alt_second.ok() &&
+                           candidate_fingerprint(alt_second.value()) == alt_fp;
+            std::vector<std::string> alt_t_fps(4);
+            std::vector<std::thread> alt_workers;
+            for (u32 t = 0; t < 4u; ++t) {
+                alt_workers.emplace_back([&, t]() {
+                    SpanSource local{std::span<const u8>(alt_offset_bytes)};
+                    auto r = induce(local, alt_seg, Policy{5});
+                    alt_t_fps[t] = r.ok() ? candidate_fingerprint(r.value())
+                                          : std::string("error");
+                });
+            }
+            for (auto& w : alt_workers) w.join();
+            for (const std::string& fp : alt_t_fps) {
+                if (fp != alt_fp) alt_det = false;
+            }
+            alt_bp_ok = alt_bp_ok && alt_ver.ok && ordered(alt_off_res.value()) &&
+                        alt_det && alt_fams.count(0u) != 0u &&
+                        alt_fams.count(1u) != 0u && alt_fams.count(2u) != 0u;
+        }
+        ev.either(alt_bp_ok, "c12.offset.bitplane.success", "C12-OFFSET-ALT",
+                  "seg[4096,8192)", alt_sha, "8 planes, lifted in-segment",
+                  u64_dec(alt_off_stats.bitplane_candidates) + " candidates",
+                  "families 0,1,2 verified inside [4096,8192)");
+        note("[C12-OFFSET-ALT] bytes=" + u64_dec(alt_offset_bytes.size()) +
+             " segment=[4096,8192) sha256=" + alt_sha +
+             " candidates=" + u64_dec(alt_off_stats.candidates) +
+             " bitplane_candidates=" +
+             u64_dec(alt_off_stats.bitplane_candidates));
     }
 
     // ---------------------------------------------------------------------

@@ -30,6 +30,11 @@
 //       discarded with a structural reason and never approximated.
 //   R6  `est_bits` is zero.  E5 does not define an estimator and C12 must not
 //       invent a size claim.
+//   R7  `Draft.begin` is an absolute byte offset in the enclosing `Source`.
+//       `repair` operates on the segment's 0-based byte slice, and `induce_impl`
+//       translates each final occurrence offset once by `segment.begin` (with
+//       checked `u64` arithmetic, returning `Limit` if unrepresentable) before
+//       `verify_candidate` reads, compares, and populates `where` and `witness`.
 
 #include "mapr/e5/e5_grammar.hpp"
 
@@ -577,6 +582,8 @@ private:
     std::vector<u8> buffer_;
 };
 
+// Candidate occurrence before exact verification.  `begin` is an absolute byte
+// offset in `source` (already translated by `segment.begin` in `induce_impl`).
 struct Draft {
     u64 begin = 0;
     u64 length = 0;
@@ -594,10 +601,18 @@ struct Draft {
                                     const std::vector<Rule>& rules,
                                     const std::vector<Shape>& shapes,
                                     Candidate& out) {
+    if (draft.length > ~u64{0} - draft.begin) return false;
+    const BigInt where_begin(draft.begin);
+    const BigInt where_end(draft.begin + draft.length);
+    if (where_begin.compare(segment.begin) < 0 ||
+        where_end.compare(segment.end) > 0) {
+        return false;
+    }
+
     std::vector<u8> source_bytes;
     source_bytes.resize(static_cast<std::size_t>(draft.length));
     if (draft.length > 0u) {
-        const MeasureCode rc = source.read(BigInt(draft.begin),
+        const MeasureCode rc = source.read(where_begin,
                                            std::span<u8>(source_bytes.data(),
                                                          source_bytes.size()));
         if (rc != MeasureCode::Ok) return false;
@@ -641,13 +656,13 @@ struct Draft {
 
     Candidate candidate;
     candidate.where = segment;
-    candidate.where.begin = BigInt(draft.begin);
-    candidate.where.end = BigInt(draft.begin + draft.length);
+    candidate.where.begin = where_begin;
+    candidate.where.end = where_end;
     candidate.fragment = std::move(ir);
     candidate.origin = draft.origin;
     candidate.family = draft.family;
-    candidate.witness.a_begin = BigInt(draft.begin);
-    candidate.witness.b_begin = BigInt(draft.begin);
+    candidate.witness.a_begin = where_begin;
+    candidate.witness.b_begin = where_begin;
     candidate.witness.len = BigInt(draft.length);
     candidate.witness.morph = 0u;
     candidate.witness.param = static_cast<u32>(draft.param);
@@ -745,10 +760,13 @@ E5Result<std::vector<Candidate>> induce_impl(Source& source,
     }
     const BigInt declared = source.size();
     if (segment.end.compare(declared) > 0) return MeasureCode::Invalid;
+    const auto segment_begin = segment.begin.to_u64_checked();
+    if (!segment_begin.has_value()) return MeasureCode::Limit;
     const auto length_u64 = segment.end.sub(segment.begin);
     if (!length_u64.ok()) return MeasureCode::Invalid;
     const auto length = length_u64.value().to_u64_checked();
     if (!length.has_value()) return MeasureCode::Limit;
+    if (*length > ~u64{0} - *segment_begin) return MeasureCode::Limit;
 
     std::vector<u8> bytes(static_cast<std::size_t>(*length));
     if (*length > 0u) {
@@ -777,9 +795,12 @@ E5Result<std::vector<Candidate>> induce_impl(Source& source,
         for (std::size_t i = 0; i < byte_pass.final_symbols.size(); ++i) {
             const u32 sym = byte_pass.final_symbols[i];
             if (sym < kRuleBase) continue;
+            if (byte_pass.final_offsets[i] > ~u64{0} - *segment_begin) {
+                return MeasureCode::Limit;
+            }
             const u64 occurrence = seen_rule[sym]++;
             Draft draft;
-            draft.begin = byte_pass.final_offsets[i];
+            draft.begin = *segment_begin + byte_pass.final_offsets[i];
             draft.length = byte_pass.symbols[sym].length;
             draft.origin = Origin::Grammar;
             draft.family = (occurrence == 0u) ? 0u : 2u;
@@ -852,9 +873,12 @@ E5Result<std::vector<Candidate>> induce_impl(Source& source,
         for (std::size_t i = 0; i < first.final_symbols.size(); ++i) {
             const u32 sym = first.final_symbols[i];
             if (sym < kRuleBase) continue;
+            if (first.final_offsets[i] > ~u64{0} - *segment_begin) {
+                return MeasureCode::Limit;
+            }
             const u32 shape_id = plane_shapes[0][i];
             Draft draft;
-            draft.begin = first.final_offsets[i];
+            draft.begin = *segment_begin + first.final_offsets[i];
             draft.length = first.symbols[sym].length;
             draft.origin = Origin::Grammar;
             draft.family = 1u;
