@@ -1,0 +1,199 @@
+# MARP v2 — E5 STRUCTURE — C14 GENERATE isolated build.
+#
+# Authority boundary (SPECS/COMPONENTS/e5-structure/SPECS.md §2.2, §10):
+#   * C14 depends on frozen E1 (BigInt, SHA-256), E2 (IR, canon, DAG, eval,
+#     LFSR jump-ahead), E4 (Source/SpanSource, Segment, Policy, period and
+#     Berlekamp–Massey helpers) and C12's shared `verify_candidate` predicate.
+#     It uses the E4 `MeasureResult` result type for the E5 `Result<T>`
+#     contract because the frozen E2 result has no `Io` code.
+#   * C14 MUST NOT link E3, E6, E7, the harness, or the oracle.  It returns
+#     candidate terms; it never selects, classifies, writes wire, or translates.
+#   * The only files in this component's target set are the E5 headers, the
+#     generator implementation, the gate, and the GoogleTest suite.  Nothing
+#     here is reachable from engine/Makefile or any earlier component's
+#     makefile.
+
+CXX ?= g++
+C14_WARN := -std=c++20 -pedantic -Wall -Wextra -Werror \
+            -Wconversion -Wshadow -Wnull-dereference \
+            -Wdouble-promotion -Wformat=2
+C14_INC  := -I. -I../include
+
+C14_CXXFLAGS ?= $(C14_WARN) -O2 $(C14_INC)
+C14_SANFLAGS := $(C14_WARN) -O1 -g -fno-omit-frame-pointer \
+                -fsanitize=address,undefined -fno-sanitize-recover=all $(C14_INC)
+
+ifeq ($(C14_GTEST_ROOT),)
+  C14_GTEST_ROOT := /tmp/gtest-install
+endif
+ifneq ($(wildcard $(C14_GTEST_ROOT)/lib/libgtest.a),)
+  C14_GTEST_CFLAGS := -isystem $(C14_GTEST_ROOT)/include
+  C14_GTEST_LIBS := -L$(C14_GTEST_ROOT)/lib -lgtest -lgtest_main
+else ifneq ($(wildcard /tmp/googletest/googletest/include),)
+  C14_GTEST_CFLAGS := -isystem /tmp/googletest/googletest/include
+  C14_GTEST_LIBS := -L/tmp/googletest/build/lib -lgtest -lgtest_main
+else
+  C14_GTEST_CFLAGS := -isystem /usr/local/include
+  C14_GTEST_LIBS := -L/usr/local/lib -lgtest -lgtest_main
+endif
+
+# --- E1 (frozen) -----------------------------------------------------------
+C14_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp src/e1_gear.cpp
+C14_E1_OBJS := $(patsubst src/%.cpp,obj/c14/%.o,$(C14_E1_SRCS))
+
+# --- E2 (frozen) -----------------------------------------------------------
+C14_E2_SRCS := src/e2/e2_term.cpp src/e2/e2_canon.cpp src/e2/e2_dag.cpp src/e2/e2_eval.cpp
+C14_E2_OBJS := $(patsubst src/%.cpp,obj/c14/%.o,$(C14_E2_SRCS))
+
+# --- E4 (frozen) -----------------------------------------------------------
+# `e4_probe.cpp` supplies `smallest_period`, `verify_period`, `berlekamp_massey`
+# and `probe`, the E4 readings C14 consumes (E5 §5.3).
+C14_E4_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
+C14_E4_OBJS := $(patsubst src/%.cpp,obj/c14/%.o,$(C14_E4_SRCS))
+
+# --- C12 shared verifier and grammar stream (frozen surface reused) --------
+C14_C12_SRC := src/e5/e5_grammar.cpp
+C14_C12_OBJ := obj/c14/e5/e5_grammar.o
+
+# --- C14 -------------------------------------------------------------------
+C14_LIB_SRC := src/e5/e5_generate.cpp
+C14_LIB_OBJ := obj/c14/e5/e5_generate.o
+C14_HDRS := ../include/mapr/e5/e5_structure.hpp ../include/mapr/e5/e5_generate.hpp
+C14_DEP_HDRS := ../include/mapr/e4/e4_measure.hpp ../include/mapr/e4/e4_segment.hpp \
+                ../include/mapr/e4/e4_probe.hpp \
+                ../include/mapr/e2/e2_term.hpp ../include/mapr/e2/e2_canon.hpp \
+                ../include/mapr/e2/e2_dag.hpp ../include/mapr/e2/e2_eval.hpp \
+                ../include/mapr/e5/e5_grammar.hpp
+
+C14_GATE_SRC := src/e5/c14_gate.cpp
+C14_GATE_OBJ := obj/c14_gate/c14_gate.o
+C14_TEST_SRC := tests/e5/e5_c14_generate_test.cpp
+C14_TEST_OBJ := obj/c14_tests/e5/e5_c14_generate_test.o
+
+C14_DEP_SRCS := $(C14_E1_SRCS) $(C14_E2_SRCS) $(C14_E4_SRCS) $(C14_C12_SRC) $(C14_LIB_SRC)
+C14_DEP_OBJS := $(C14_E1_OBJS) $(C14_E2_OBJS) $(C14_E4_OBJS) $(C14_C12_OBJ) $(C14_LIB_OBJ)
+
+.PHONY: c14-all c14-gate c14-test c14-test-san c14-evidence c14-verify-evidence \
+        c14-isolation c14-isolation-source c14-determinism c14-check c14-clean
+
+c14-all: bin/c14_gate bin/e5_c14_tests
+
+obj/c14/e5/%.o: src/e5/%.cpp $(C14_HDRS) $(C14_DEP_HDRS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C14_CXXFLAGS) -c $< -o $@
+
+obj/c14/e4/%.o: src/e4/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C14_CXXFLAGS) -c $< -o $@
+
+obj/c14/e2/%.o: src/e2/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C14_CXXFLAGS) -c $< -o $@
+
+obj/c14/e1_%.o: src/e1_%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C14_CXXFLAGS) -c $< -o $@
+
+$(C14_GATE_OBJ): $(C14_GATE_SRC) $(C14_HDRS) $(C14_DEP_HDRS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C14_CXXFLAGS) -c $< -o $@
+
+$(C14_TEST_OBJ): $(C14_TEST_SRC) $(C14_HDRS) $(C14_DEP_HDRS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C14_CXXFLAGS) $(C14_GTEST_CFLAGS) -c $< -o $@
+
+bin/c14_gate: $(C14_DEP_OBJS) $(C14_GATE_OBJ)
+	@mkdir -p bin
+	$(CXX) $(C14_CXXFLAGS) -o $@ $^ -pthread
+
+bin/e5_c14_tests: $(C14_DEP_OBJS) $(C14_TEST_OBJ)
+	@mkdir -p bin
+	$(CXX) $(C14_CXXFLAGS) -o $@ $^ $(C14_GTEST_LIBS) -pthread
+
+bin/e5_c14_tests_san: $(C14_DEP_SRCS) $(C14_TEST_SRC) $(C14_HDRS) $(C14_DEP_HDRS)
+	@mkdir -p bin
+	$(CXX) $(C14_SANFLAGS) $(C14_GTEST_CFLAGS) -o $@ \
+	  $(C14_DEP_SRCS) $(C14_TEST_SRC) $(C14_GTEST_LIBS) -pthread
+
+bin/c14_gate_san: $(C14_DEP_SRCS) $(C14_GATE_SRC) $(C14_HDRS) $(C14_DEP_HDRS)
+	@mkdir -p bin
+	$(CXX) $(C14_SANFLAGS) -o $@ $(C14_DEP_SRCS) $(C14_GATE_SRC) -pthread
+
+c14-gate: bin/c14_gate
+
+c14-test: bin/e5_c14_tests
+	./bin/e5_c14_tests --gtest_color=no
+
+c14-test-san: bin/e5_c14_tests_san bin/c14_gate_san
+	./bin/e5_c14_tests_san --gtest_color=no
+	@mkdir -p /tmp/c14_san_evid
+	./bin/c14_gate_san --root .. --out-root /tmp/c14_san_evid
+	@diff -u ../specs_and_reports/v2/gates/C14-GENERATE.tsv \
+	  /tmp/c14_san_evid/specs_and_reports/v2/gates/C14-GENERATE.tsv
+	@rm -rf /tmp/c14_san_evid
+
+c14-evidence: bin/c14_gate
+	./bin/c14_gate --root ..
+
+c14-verify-evidence: bin/c14_gate
+	./bin/c14_gate --root .. --verify
+
+c14-determinism: bin/e5_c14_tests
+	./bin/e5_c14_tests --gtest_color=no --gtest_repeat=2 \
+	  --gtest_filter='C14Generate.RepeatedRunsAreByteIdentical:C14Generate.OneAndFourThreadsAreIdentical:C14Generate.CandidateOrderIsTotal'
+
+# Static isolation.  C14's only `mapr/` includes are the frozen E1/E2/E4
+# surfaces, C12's shared verifier, and its own E5 headers; it must not name
+# E3/E6/E7, the harness, the oracle, a wire encoder, a selector, a classifier,
+# or an environment facility.
+c14-isolation-source:
+	@echo "Checking C14 library includes against the E5 authority boundary..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<\"](mapr/(e3|e6|e7)/|marp/harness/|mapr/oracle|mapr/(container|encoder|decoder|pipeline|mau_translate|bitio|bitseq|dag|math_core|chunk_analyzer|crypto|dedup_index|deflate_frontend|hwprobe|noise_detector|profile|thread_pool))' \
+	    src/e5/e5_generate.cpp ../include/mapr/e5/e5_generate.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  || { echo "FAIL: forbidden include in the C14 library"; exit 1; }
+	@echo "Checking C14's only mapr/ includes are E1, E2, E4, itself..."
+	@! grep -hE '^[[:space:]]*#[[:space:]]*include[[:space:]]*\"mapr/' \
+	    src/e5/e5_generate.cpp ../include/mapr/e5/e5_generate.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -vE '"mapr/e1_sha256\.hpp"|"mapr/e2/e2_(term|canon|dag|eval)\.hpp"|"mapr/e4/e4_(measure|segment|probe)\.hpp"|"mapr/e5/e5_(structure|grammar|generate)\.hpp"' \
+	  || { echo "FAIL: C14 includes a mapr/ header outside {E1,E2,E4,E5}"; exit 1; }
+	@echo "Checking C14 library for environment/clock/locale/random access..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(chrono|ctime|time\.h|clocale|locale\.h|cstdlib|random|filesystem|fstream|sstream|iostream|cstdio)>' \
+	    src/e5/e5_generate.cpp ../include/mapr/e5/e5_generate.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  || { echo "FAIL: environment, clock, locale, or randomness include in C14"; exit 1; }
+	@! sed -E 's://.*::' src/e5/e5_generate.cpp ../include/mapr/e5/e5_generate.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -nE '(std::filesystem|fstream|std::chrono|std::time|gmtime|localtime|getenv|std::locale|setlocale|std::random_device|rand\(|srand|getpid|extension\(|filename\(|\.path\()' \
+	  || { echo "FAIL: environment, clock, locale, randomness, or file-name access in C14"; exit 1; }
+	@echo "Checking C14 library for floating point..."
+	@! sed -E -e 's://.*::' -e 's/\"([^\"\\]|\\.)*\"//g' \
+	    src/e5/e5_generate.cpp ../include/mapr/e5/e5_generate.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -nE '(^|[^a-zA-Z_.])(double|float)([^a-zA-Z_]|$$)|[0-9]+\.[0-9]+[eEfFlL]?' \
+	  || { echo "FAIL: floating point in the C14 library"; exit 1; }
+	@echo "Checking C14 does not select, classify, or encode..."
+	@! sed -E 's://.*::' src/e5/e5_generate.cpp ../include/mapr/e5/e5_generate.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -nE '(klass[[:space:]]*=|select\(|encode\(|decode\(|to_mau|mau_|classify_atom|estimate_bits\()' \
+	  || { echo "FAIL: selection, classification, wire, or MAU token in C14"; exit 1; }
+	@echo "C14 isolation checks PASS."
+
+c14-isolation: c14-isolation-source $(C14_LIB_OBJ)
+	@echo "Checking C14 object symbols against the authority boundary..."
+	@nm -C $(C14_LIB_OBJ) > /tmp/c14_nm.txt
+	@! grep -E 'marp::v2::(select|classify_atom|encode|decode|validate|to_mau|run)\b|marp::harness::' \
+	    /tmp/c14_nm.txt \
+	  || { rm -f /tmp/c14_nm.txt; echo "FAIL: forbidden symbol in e5_generate.o"; exit 1; }
+	@grep -Eq 'marp::v2::generate\(marp::v2::Source&.*marp::v2::Segment' \
+	    /tmp/c14_nm.txt \
+	  || { rm -f /tmp/c14_nm.txt; echo "FAIL: C14 generate entry point missing"; exit 1; }
+	@rm -f /tmp/c14_nm.txt
+	@echo "C14 object symbol check PASS."
+
+c14-check: c14-all c14-isolation c14-test c14-verify-evidence
+
+c14-clean:
+	rm -rf obj/c14 obj/c14_gate obj/c14_tests
+	rm -f bin/c14_gate bin/e5_c14_tests bin/e5_c14_tests_san bin/c14_gate_san
