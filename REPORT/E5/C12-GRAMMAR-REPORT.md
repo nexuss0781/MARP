@@ -7,8 +7,8 @@
 | **Base** | `c84a394c6c1ba7e8a4bdc48c06ff688b6ecededc` (`h2-gates`, post C13 and C14 merges) |
 | **Scope** | Byte-token and bit-plane Re-Pair induction, exact desugaring, verification, budget ledger, candidate ordering, and absolute-offset segment translation (`C12-FIX`) |
 | **Status** | C12 + C12-FIX complete: `.github/workflows/e5-c12.yml` is green with committed regenerated evidence. E5-G is **not** claimed: C15 and the integrated gate remain. |
-| **CI run** | Initial C12 run **46934319605**: https://github.com/nexuss0781/MARP/actions/runs/46934319605. C12-FIX authoritative CI run: pending validation on `arena/ecd575a2-marp` (recorded in §7 upon completion). |
-| **PR** | Pending open against `h2-gates` (recorded in §7 upon creation). |
+| **CI run** | Initial C12 run **46934319605**: https://github.com/nexuss0781/MARP/actions/runs/46934319605. **C12-FIX** `MARP E5 C12 GRAMMAR CI` implementation/evidence run **47182978725** (both jobs green) at commit `44fd8e6f2c39a7073941d7be7e9c583d24da256f`: https://github.com/nexuss0781/MARP/actions/runs/47182978725 (with C13 run `47182978593` and C14 run `47182978512` also green). The report-metadata commit recording this PR link is validated by the follow-up run shown in PR #28's checks, which is the authoritative final run: the committed evidence/log/manifest/report at its commit match it byte for byte (`C12-GRAMMAR.tsv` and `C12-GRAMMAR.log` are byte-identical across the two runs; only `SHA256SUMS` tracks the report's hash line). |
+| **PR** | https://github.com/nexuss0781/MARP/pull/28 — opened against `h2-gates`. The PR body links the authoritative green CI run and states that the committed evidence/log/manifest/report match it. |
 
 ## 1. Environment
 
@@ -208,7 +208,7 @@ Gate rows appended in `specs_and_reports/v2/gates/C12-GRAMMAR.tsv` (rows 78–91
 
 ### 7.5 Authoritative CI and PR
 
-- **CI workflow:** `.github/workflows/e5-c12.yml` (`MARP E5 C12 GRAMMAR CI`) — pending push/run ID to be recorded after CI completes.
-- **Pull request:** Pending creation against `h2-gates`.
+- **CI workflow:** `.github/workflows/e5-c12.yml` (`MARP E5 C12 GRAMMAR CI`) — implementation/evidence run **47182978725** (success, both jobs green) at commit `44fd8e6f2c39a7073941d7be7e9c583d24da256f`: https://github.com/nexuss0781/MARP/actions/runs/47182978725 (downstream `MARP E5 C13 TRANSFORM CI` run **47182978593** and `MARP E5 C14 GENERATE CI` run **47182978512** also green). The report-metadata commit recording this run and PR URL is validated by the follow-up `MARP E5 C12 GRAMMAR CI` run on PR #28, whose committed `C12-GRAMMAR.tsv`, `C12-GRAMMAR.log`, `SHA256SUMS`, and `C12-GRAMMAR-REPORT.md` match that run byte for byte.
+- **Pull request:** https://github.com/nexuss0781/MARP/pull/28 (base: `h2-gates`, head: `arena/ecd575a2-marp`).
 
 *End of C12 GRAMMAR report.*
