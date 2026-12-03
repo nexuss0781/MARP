@@ -1,0 +1,61 @@
+check	fixture	item_id	input_sha256	expected	actual	verdict	log
+c15.corpus.fixture	C15-EXACT	C15-EXACT	-	768	768	PASS	deterministic fixture sha256=018c54612ad59d5d58dd484f9e0b7318496b1f0d4b90a5c224b1f090abb73ad7
+c15.insert.ok	C15-EXACT	0..256	018c54612ad59d5d58dd484f9e0b7318496b1f0d4b90a5c224b1f090abb73ad7	Ok	Ok	PASS	discoverer-side verification
+c15.insert.ok	C15-EXACT	insert 0..256	018c54612ad59d5d58dd484f9e0b7318496b1f0d4b90a5c224b1f090abb73ad7	Ok	Ok	PASS	entry count=1
+c15.exact.hit	C15-EXACT	query 512..768	018c54612ad59d5d58dd484f9e0b7318496b1f0d4b90a5c224b1f090abb73ad7	entry 0..256 (byte-equal)	0..256	PASS	bucket=1 compared=1
+c15.exact.fragment_reused	C15-EXACT	query 512..768	018c54612ad59d5d58dd484f9e0b7318496b1f0d4b90a5c224b1f090abb73ad7	unchanged fragment, re-verified on the new range	verified	PASS	
+c15.exact.witness	C15-EXACT	query 512..768	018c54612ad59d5d58dd484f9e0b7318496b1f0d4b90a5c224b1f090abb73ad7	a_begin=0 b_begin=512 len=256 morph=0 param=0 sha=payload	a=0 b=512 len=256	PASS	
+c15.exact.self_skipped	C15-EXACT	query 0..256	018c54612ad59d5d58dd484f9e0b7318496b1f0d4b90a5c224b1f090abb73ad7	no self reference	skipped_self=1	PASS	
+c15.exact.miss	C15-EXACT	absent payload	018c54612ad59d5d58dd484f9e0b7318496b1f0d4b90a5c224b1f090abb73ad7	nothing	nothing	PASS	
+c15.corpus.fixture	C15-EXACT-EARLIEST	C15-EXACT-EARLIEST	-	768	768	PASS	deterministic fixture sha256=c9a7f832f83a87be9ab30b97069932f614f1ec6d8466bdd6302a72c396bb6dd5
+c15.insert.ok	C15-EXACT-EARLIEST	insert 384	c9a7f832f83a87be9ab30b97069932f614f1ec6d8466bdd6302a72c396bb6dd5	Ok	Ok	PASS	
+c15.insert.ok	C15-EXACT-EARLIEST	insert 0	c9a7f832f83a87be9ab30b97069932f614f1ec6d8466bdd6302a72c396bb6dd5	Ok	Ok	PASS	
+c15.exact.earliest	C15-EXACT-EARLIEST	query 576..768	c9a7f832f83a87be9ab30b97069932f614f1ec6d8466bdd6302a72c396bb6dd5	earliest entry 0..192	0..192	PASS	bucket=2 compared=1
+c15.exact.insertion_order	C15-EXACT-EARLIEST	reversed insertion	c9a7f832f83a87be9ab30b97069932f614f1ec6d8466bdd6302a72c396bb6dd5	earliest entry still wins	0	PASS	
+c15.corpus.fixture	C15-NEAR	C15-NEAR	-	512	512	PASS	deterministic fixture sha256=a3f1f6cd3ca0de08a6c7d0d0c5eeacada5747621e04e049d8d4b211947153e57
+c15.insert.ok	C15-NEAR	insert 0..256	a3f1f6cd3ca0de08a6c7d0d0c5eeacada5747621e04e049d8d4b211947153e57	Ok	Ok	PASS	
+c15.near.hit	C15-NEAR	query 256..512	a3f1f6cd3ca0de08a6c7d0d0c5eeacada5747621e04e049d8d4b211947153e57	one verified IndexNear candidate	1 candidates	PASS	bases=1 verified=1 dropped=0
+c15.near.xor_root	C15-NEAR	query 256..512	a3f1f6cd3ca0de08a6c7d0d0c5eeacada5747621e04e049d8d4b211947153e57	Xor(base_fragment, Atom(residual))	Xor	PASS	
+c15.near.witness	C15-NEAR	query 256..512	a3f1f6cd3ca0de08a6c7d0d0c5eeacada5747621e04e049d8d4b211947153e57	a_begin=0 b_begin=256 len=256 sha=sha256(A||B)	a=0 b=256 sha=a3f1f6cd3ca0de08	PASS	residual bytes set=2 (the residual is never assumed sparse)
+c15.corpus.fixture	C15-NEAR-DROP	C15-NEAR-DROP	-	384	384	PASS	deterministic fixture sha256=91c318f82aeaa27c067c36badf83a715e824101853424f2b6f9dea71b6a34f4a
+c15.insert.ok	C15-NEAR-DROP	dishonest entry	91c318f82aeaa27c067c36badf83a715e824101853424f2b6f9dea71b6a34f4a	Ok	Ok	PASS	
+c15.near.drop	C15-NEAR-DROP	query 256..384	91c318f82aeaa27c067c36badf83a715e824101853424f2b6f9dea71b6a34f4a	one dropped proposal, nothing returned	0 returned	PASS	bases=1 dropped=1
+c15.corpus.fixture	C15-NEAR-ZERO	C15-NEAR-ZERO	-	192	192	PASS	deterministic fixture sha256=ad27d32c432528882bdd369fc99b1a936928d28735be1f03d8c6188fefb8f685
+c15.near.zero_residual	C15-NEAR-ZERO	query 96..192	ad27d32c432528882bdd369fc99b1a936928d28735be1f03d8c6188fefb8f685	no near candidate (exact duplicate)	0 near	PASS	
+c15.exact.zero_pair	C15-NEAR-ZERO	query 96..192	ad27d32c432528882bdd369fc99b1a936928d28735be1f03d8c6188fefb8f685	IndexExact candidate	IndexExact	PASS	
+c15.corpus.fixture	C15-COLLISION	C15-COLLISION	-	256	256	PASS	deterministic fixture sha256=16b898aa0c2e6b27f00033a01a2a7c4c3d9ddcac9914e8b5e96a8eae137aff9e
+c15.collision.retained	C15-COLLISION	two entries, one key	16b898aa0c2e6b27f00033a01a2a7c4c3d9ddcac9914e8b5e96a8eae137aff9e	2 distinct entries	2 entries	PASS	forced key=386c62fff7638baa (structural: no SHA-256 collision exists)
+c15.collision.merged	C15-COLLISION	two entries, one key	16b898aa0c2e6b27f00033a01a2a7c4c3d9ddcac9914e8b5e96a8eae137aff9e	never merged	merged=0	PASS	
+c15.collision.exact	C15-COLLISION	query 128..192	16b898aa0c2e6b27f00033a01a2a7c4c3d9ddcac9914e8b5e96a8eae137aff9e	byte-equal entry 64..128 after comparing both	64	PASS	bucket=2 compared=2
+c15.exact.no_hash_only	C15-COLLISION	digest-equal, unequal bytes	16b898aa0c2e6b27f00033a01a2a7c4c3d9ddcac9914e8b5e96a8eae137aff9e	nothing	nothing	PASS	
+c15.collision.self	C15-COLLISION	query 64..128	16b898aa0c2e6b27f00033a01a2a7c4c3d9ddcac9914e8b5e96a8eae137aff9e	self range skipped, begin 0 unequal	skipped_self=1	PASS	
+c15.corpus.fixture	C15-CROSSREF	C15-CROSSREF	-	1536	1536	PASS	deterministic fixture sha256=c67c2b18b1896eece4d50cc64d22c26cc12fa28ea7da7fe7a0c67cbb43edb7ce
+c15.crossref.segment	C15-CROSSREF	coarse segment query	c67c2b18b1896eece4d50cc64d22c26cc12fa28ea7da7fe7a0c67cbb43edb7ce	hit carries the query segment identity	carried	PASS	
+c15.crossref.scale	C15-CROSSREF	fine segment near query	c67c2b18b1896eece4d50cc64d22c26cc12fa28ea7da7fe7a0c67cbb43edb7ce	near hit carries the query segment identity	1 candidates	PASS	
+c15.corpus.fixture	C15-DENOTATION	C15-DENOTATION	-	576	576	PASS	deterministic fixture sha256=d65f0a5bcea0bde8c7fe421da3ac07f99fc8f4463a5a678d59816a171a1d37d3
+c15.denotation.index_on	C15-DENOTATION	4 queries	d65f0a5bcea0bde8c7fe421da3ac07f99fc8f4463a5a678d59816a171a1d37d3	every candidate verified and byte-exact	all verified	PASS	
+c15.denotation.index_off	C15-DENOTATION	4 queries	d65f0a5bcea0bde8c7fe421da3ac07f99fc8f4463a5a678d59816a171a1d37d3	0 candidates (availability only)	0	PASS	
+c15.denotation.size	C15-DENOTATION	4 queries	d65f0a5bcea0bde8c7fe421da3ac07f99fc8f4463a5a678d59816a171a1d37d3	index changes availability and size only	on=3 off=0	PASS	
+c15.corpus.fixture	C15-DETERMINISM	C15-DETERMINISM	-	576	576	PASS	deterministic fixture sha256=a54cdfe2e9e5ea594a8d883a555d205cb66d3b3e3cfbe55a77464b798a6110b9
+c15.determinism.insertion_order	C15-DETERMINISM	reversed insertion	a54cdfe2e9e5ea594a8d883a555d205cb66d3b3e3cfbe55a77464b798a6110b9	byte-identical	byte-identical	PASS	
+c15.determinism.runs	C15-DETERMINISM	two runs	a54cdfe2e9e5ea594a8d883a555d205cb66d3b3e3cfbe55a77464b798a6110b9	byte-identical	byte-identical	PASS	
+c15.determinism.threads	C15-DETERMINISM	1 vs 4	a54cdfe2e9e5ea594a8d883a555d205cb66d3b3e3cfbe55a77464b798a6110b9	byte-identical	byte-identical	PASS	
+c15.determinism.frozen_snapshot	C15-DETERMINISM	snapshot before insert	a54cdfe2e9e5ea594a8d883a555d205cb66d3b3e3cfbe55a77464b798a6110b9	snapshot does not see the later entry	bucket=0	PASS	
+c15.clear.forgets	C15-DETERMINISM	clear	a54cdfe2e9e5ea594a8d883a555d205cb66d3b3e3cfbe55a77464b798a6110b9	cleared index forgets; snapshots keep their view	entries=0	PASS	
+c15.corpus.fixture	C15-BUDGET	C15-BUDGET	-	192	192	PASS	deterministic fixture sha256=95b74c10252277c7ec29422a46e0de0ad2e415fab4a0112363dc62ce52189394
+c15.budget.entry_cap	C15-BUDGET	index_candidates=2	95b74c10252277c7ec29422a46e0de0ad2e415fab4a0112363dc62ce52189394	2 entries, 4 refused	entries=2 refused=4	PASS	Ok;Ok;Limit;Limit;Limit;Limit;
+c15.corpus.fixture	C15-BUDGET-MEMORY	C15-BUDGET-MEMORY	-	192	192	PASS	deterministic fixture sha256=e535247c43aafcf9f327ad725badb9c783814b227f3156e10978b0ed74649fbf
+c15.budget.memory_cap	C15-BUDGET-MEMORY	memory cap 0	e535247c43aafcf9f327ad725badb9c783814b227f3156e10978b0ed74649fbf	Limit	Limit	PASS	
+c15.budget.exact_continues	C15-BUDGET-MEMORY	exact under a near cap	e535247c43aafcf9f327ad725badb9c783814b227f3156e10978b0ed74649fbf	exact search continues	searched	PASS	
+c15.budget.memory_fits	C15-BUDGET-MEMORY	memory cap 64	e535247c43aafcf9f327ad725badb9c783814b227f3156e10978b0ed74649fbf	one 64-byte read fits	read=64	PASS	
+c15.corpus.fixture	C15-ERRORS	C15-ERRORS	-	128	128	PASS	deterministic fixture sha256=23d685705f820ac20c365d9ad913d02f57c7cd1d08fe94c9eff4b4598f7a5c6e
+c15.errors.io	C15-ERRORS	unreadable exact	23d685705f820ac20c365d9ad913d02f57c7cd1d08fe94c9eff4b4598f7a5c6e	Io	Io	PASS	
+c15.errors.io	C15-ERRORS	unreadable near	23d685705f820ac20c365d9ad913d02f57c7cd1d08fe94c9eff4b4598f7a5c6e	Io	non-Io	PASS	
+c15.errors.invalid_segment	C15-ERRORS	malformed entries	23d685705f820ac20c365d9ad913d02f57c7cd1d08fe94c9eff4b4598f7a5c6e	Invalid	Invalid/Invalid/Invalid	PASS	
+c15.errors.unverified_insert	C15-ERRORS	verified=false	23d685705f820ac20c365d9ad913d02f57c7cd1d08fe94c9eff4b4598f7a5c6e	Invalid	Invalid	PASS	
+c15.errors.merge	C15-ERRORS	duplicate insert	23d685705f820ac20c365d9ad913d02f57c7cd1d08fe94c9eff4b4598f7a5c6e	merged once	merged=1	PASS	
+c15.insert.ok	C15-SUMMARY	insert	1aa7a18c41d3e2c9397640c2f1dd262fa703c211e1980343c7459b758c33dc3d	Ok	Ok	PASS	
+c15.verify.candidates	C15-SUMMARY	3 queries	1aa7a18c41d3e2c9397640c2f1dd262fa703c211e1980343c7459b758c33dc3d	zero false	zero false	PASS	
+c15.order.total	C15-SUMMARY	3 queries	1aa7a18c41d3e2c9397640c2f1dd262fa703c211e1980343c7459b758c33dc3d	sorted	sorted	PASS	
+c15.summary.candidates	C15-SUMMARY	3 queries	1aa7a18c41d3e2c9397640c2f1dd262fa703c211e1980343c7459b758c33dc3d	candidates produced	3	PASS	
+c15.summary.entries	C15-SUMMARY	one entry	1aa7a18c41d3e2c9397640c2f1dd262fa703c211e1980343c7459b758c33dc3d	1 entry / 192 bytes	1 / 192	PASS	
