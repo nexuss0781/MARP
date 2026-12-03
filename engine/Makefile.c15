@@ -1,0 +1,202 @@
+# MARP v2 — E5 STRUCTURE — C15 INDEX isolated build.
+#
+# Authority boundary (SPECS/COMPONENTS/e5-structure/SPECS.md §2.2, §10, §11):
+#   * C15 depends on frozen E1 (BigInt, SHA-256), E2 (IR, canon, DAG, eval),
+#     E4 (Source/SpanSource, Segment, Policy) and C12's shared
+#     `verify_candidate` predicate.  It uses the E4 `MeasureResult` result type
+#     for the E5 `Result<T>` contract because the frozen E2 result has no `Io`
+#     code.
+#   * C15 MUST NOT link E3, E6, E7, the harness, or the oracle.  It proposes
+#     indexed duplicate/near-duplicate candidates; it never selects, classifies,
+#     writes wire, or translates to MAU.
+#   * The only files in this component's target set are the E5 headers, the
+#     index implementation, the gate, and the GoogleTest suite.  Nothing here is
+#     reachable from engine/Makefile or any earlier component's makefile.
+
+CXX ?= g++
+C15_WARN := -std=c++20 -pedantic -Wall -Wextra -Werror \
+            -Wconversion -Wshadow -Wnull-dereference \
+            -Wdouble-promotion -Wformat=2
+C15_INC  := -I. -I../include
+
+C15_CXXFLAGS ?= $(C15_WARN) -O2 $(C15_INC)
+C15_SANFLAGS := $(C15_WARN) -O1 -g -fno-omit-frame-pointer \
+                -fsanitize=address,undefined -fno-sanitize-recover=all $(C15_INC)
+
+ifeq ($(C15_GTEST_ROOT),)
+  C15_GTEST_ROOT := /tmp/gtest-install
+endif
+ifneq ($(wildcard $(C15_GTEST_ROOT)/lib/libgtest.a),)
+  C15_GTEST_CFLAGS := -isystem $(C15_GTEST_ROOT)/include
+  C15_GTEST_LIBS := -L$(C15_GTEST_ROOT)/lib -lgtest -lgtest_main
+else ifneq ($(wildcard /tmp/googletest/googletest/include),)
+  C15_GTEST_CFLAGS := -isystem /tmp/googletest/googletest/include
+  C15_GTEST_LIBS := -L/tmp/googletest/build/lib -lgtest -lgtest_main
+else
+  C15_GTEST_CFLAGS := -isystem /usr/local/include
+  C15_GTEST_LIBS := -L/usr/local/lib -lgtest -lgtest_main
+endif
+
+# --- E1 (frozen) -----------------------------------------------------------
+C15_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp src/e1_gear.cpp
+C15_E1_OBJS := $(patsubst src/%.cpp,obj/c15/%.o,$(C15_E1_SRCS))
+
+# --- E2 (frozen) -----------------------------------------------------------
+C15_E2_SRCS := src/e2/e2_term.cpp src/e2/e2_canon.cpp src/e2/e2_dag.cpp src/e2/e2_eval.cpp
+C15_E2_OBJS := $(patsubst src/%.cpp,obj/c15/%.o,$(C15_E2_SRCS))
+
+# --- E4 (frozen) -----------------------------------------------------------
+C15_E4_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp
+C15_E4_OBJS := $(patsubst src/%.cpp,obj/c15/%.o,$(C15_E4_SRCS))
+
+# --- C12 shared verifier (frozen surface reused, not reimplemented) --------
+C15_C12_SRC := src/e5/e5_grammar.cpp
+C15_C12_OBJ := obj/c15/e5/e5_grammar.o
+
+# --- C15 -------------------------------------------------------------------
+C15_LIB_SRC := src/e5/e5_index.cpp
+C15_LIB_OBJ := obj/c15/e5/e5_index.o
+C15_HDRS := ../include/mapr/e5/e5_structure.hpp ../include/mapr/e5/e5_index.hpp
+C15_DEP_HDRS := ../include/mapr/e4/e4_measure.hpp ../include/mapr/e4/e4_segment.hpp \
+                ../include/mapr/e2/e2_term.hpp ../include/mapr/e2/e2_canon.hpp \
+                ../include/mapr/e2/e2_dag.hpp ../include/mapr/e2/e2_eval.hpp \
+                ../include/mapr/e5/e5_grammar.hpp
+
+C15_GATE_SRC := src/e5/c15_gate.cpp
+C15_GATE_OBJ := obj/c15_gate/c15_gate.o
+C15_TEST_SRC := tests/e5/e5_c15_index_test.cpp
+C15_TEST_OBJ := obj/c15_tests/e5/e5_c15_index_test.o
+
+C15_DEP_SRCS := $(C15_E1_SRCS) $(C15_E2_SRCS) $(C15_E4_SRCS) $(C15_C12_SRC) $(C15_LIB_SRC)
+C15_DEP_OBJS := $(C15_E1_OBJS) $(C15_E2_OBJS) $(C15_E4_OBJS) $(C15_C12_OBJ) $(C15_LIB_OBJ)
+
+.PHONY: c15-all c15-gate c15-test c15-test-san c15-evidence c15-verify-evidence \
+        c15-isolation c15-isolation-source c15-determinism c15-check c15-clean
+
+c15-all: bin/c15_gate bin/e5_c15_tests
+
+obj/c15/e5/%.o: src/e5/%.cpp $(C15_HDRS) $(C15_DEP_HDRS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C15_CXXFLAGS) -c $< -o $@
+
+obj/c15/e4/%.o: src/e4/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C15_CXXFLAGS) -c $< -o $@
+
+obj/c15/e2/%.o: src/e2/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C15_CXXFLAGS) -c $< -o $@
+
+obj/c15/e1_%.o: src/e1_%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C15_CXXFLAGS) -c $< -o $@
+
+$(C15_GATE_OBJ): $(C15_GATE_SRC) $(C15_HDRS) $(C15_DEP_HDRS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C15_CXXFLAGS) -c $< -o $@
+
+$(C15_TEST_OBJ): $(C15_TEST_SRC) $(C15_HDRS) $(C15_DEP_HDRS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C15_CXXFLAGS) $(C15_GTEST_CFLAGS) -c $< -o $@
+
+bin/c15_gate: $(C15_DEP_OBJS) $(C15_GATE_OBJ)
+	@mkdir -p bin
+	$(CXX) $(C15_CXXFLAGS) -o $@ $^ -pthread
+
+bin/e5_c15_tests: $(C15_DEP_OBJS) $(C15_TEST_OBJ)
+	@mkdir -p bin
+	$(CXX) $(C15_CXXFLAGS) -o $@ $^ $(C15_GTEST_LIBS) -pthread
+
+bin/e5_c15_tests_san: $(C15_DEP_SRCS) $(C15_TEST_SRC) $(C15_HDRS) $(C15_DEP_HDRS)
+	@mkdir -p bin
+	$(CXX) $(C15_SANFLAGS) $(C15_GTEST_CFLAGS) -o $@ \
+	  $(C15_DEP_SRCS) $(C15_TEST_SRC) $(C15_GTEST_LIBS) -pthread
+
+bin/c15_gate_san: $(C15_DEP_SRCS) $(C15_GATE_SRC) $(C15_HDRS) $(C15_DEP_HDRS)
+	@mkdir -p bin
+	$(CXX) $(C15_SANFLAGS) -o $@ $(C15_DEP_SRCS) $(C15_GATE_SRC) -pthread
+
+c15-gate: bin/c15_gate
+
+c15-test: bin/e5_c15_tests
+	./bin/e5_c15_tests --gtest_color=no
+
+c15-test-san: bin/e5_c15_tests_san bin/c15_gate_san
+	./bin/e5_c15_tests_san --gtest_color=no
+	@mkdir -p /tmp/c15_san_evid
+	./bin/c15_gate_san --root .. --out-root /tmp/c15_san_evid
+	@diff -u ../specs_and_reports/v2/gates/C15-INDEX.tsv \
+	  /tmp/c15_san_evid/specs_and_reports/v2/gates/C15-INDEX.tsv
+	@rm -rf /tmp/c15_san_evid
+
+c15-evidence: bin/c15_gate
+	./bin/c15_gate --root ..
+
+c15-verify-evidence: bin/c15_gate
+	./bin/c15_gate --root .. --verify
+
+c15-determinism: bin/e5_c15_tests
+	./bin/e5_c15_tests --gtest_color=no --gtest_repeat=2 \
+	  --gtest_filter='C15Index.TwoRunsAreByteIdentical:C15Index.OneAndFourThreadsAreIdenticalOnAFrozenSnapshot:C15Index.InsertionOrderDoesNotAffectTheIndex'
+
+# Static isolation.  C15's only `mapr/` includes are the frozen E1/E2/E4
+# surfaces, C12's shared verifier, and its own E5 headers; it must not name
+# E3/E6/E7, the harness, the oracle, a wire encoder, a selector, a classifier,
+# or an environment facility.
+c15-isolation-source:
+	@echo "Checking C15 library includes against the E5 authority boundary..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<\"](mapr/(e3|e6|e7)/|marp/harness/|mapr/oracle|mapr/(container|encoder|decoder|pipeline|mau_translate|bitio|bitseq|dag|math_core|chunk_analyzer|crypto|dedup_index|deflate_frontend|hwprobe|noise_detector|profile|thread_pool))' \
+	    src/e5/e5_index.cpp ../include/mapr/e5/e5_index.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  || { echo "FAIL: forbidden include in the C15 library"; exit 1; }
+	@echo "Checking C15's only mapr/ includes are E1, E2, E4, C12, itself... (names only)"
+	@! grep -hE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"mapr/' \
+	    src/e5/e5_index.cpp ../include/mapr/e5/e5_index.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -vE '"mapr/e1_sha256\.hpp"|"mapr/e2/e2_(term|canon|dag|eval)\.hpp"|"mapr/e4/e4_(measure|segment)\.hpp"|"mapr/e5/e5_(structure|grammar|index)\.hpp"' \
+	  || { echo "FAIL: C15 includes a mapr/ header outside {E1,E2,E4,E5}"; exit 1; }
+	@echo "Checking C15 library for environment/clock/locale/random access..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(chrono|ctime|time\.h|clocale|locale\.h|cstdlib|random|filesystem|fstream|sstream|iostream|cstdio)>' \
+	    src/e5/e5_index.cpp ../include/mapr/e5/e5_index.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  || { echo "FAIL: environment, clock, locale, or randomness include in C15"; exit 1; }
+	@! sed -E 's://.*::' src/e5/e5_index.cpp ../include/mapr/e5/e5_index.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -nE '(std::filesystem|fstream|std::chrono|std::time|gmtime|localtime|getenv|std::locale|setlocale|std::random_device|rand\(|srand|getpid|extension\(|filename\(|\.path\()' \
+	  || { echo "FAIL: environment, clock, locale, randomness, or file-name access in C15"; exit 1; }
+	@echo "Checking C15 library for floating point..."
+	@! sed -E -e 's://.*::' -e 's/\"([^\"\\]|\\.)*\"//g' \
+	    src/e5/e5_index.cpp ../include/mapr/e5/e5_index.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -nE '(^|[^a-zA-Z_.])(double|float)([^a-zA-Z_]|$$)|[0-9]+\.[0-9]+[eEfFlL]?' \
+	  || { echo "FAIL: floating point in the C15 library"; exit 1; }
+	@echo "Checking C15 does not select, classify, or encode..."
+	@! sed -E 's://.*::' src/e5/e5_index.cpp ../include/mapr/e5/e5_index.hpp \
+	    ../include/mapr/e5/e5_structure.hpp \
+	  | grep -nE '(select\(|encode\(|decode\(|to_mau|mau_|classify_atom|estimate_bits\(|klass[[:space:]]*=[[:space:]]*[^[:space:]0])' \
+	  || { echo "FAIL: selection, classification, wire, or MAU token in C15"; exit 1; }
+	@echo "C15 isolation checks PASS."
+
+c15-isolation: c15-isolation-source $(C15_LIB_OBJ)
+	@echo "Checking C15 object symbols against the authority boundary..."
+	@nm -C $(C15_LIB_OBJ) > /tmp/c15_nm.txt
+	@! grep -E 'marp::v2::(select|classify_atom|encode|decode|validate|to_mau|run)\b|marp::harness::' \
+	    /tmp/c15_nm.txt \
+	  || { rm -f /tmp/c15_nm.txt; echo "FAIL: forbidden symbol in e5_index.o"; exit 1; }
+	@grep -Eq 'marp::v2::RefIndex::exact\(marp::v2::Source&' \
+	    /tmp/c15_nm.txt \
+	  || { rm -f /tmp/c15_nm.txt; echo "FAIL: C15 exact entry point missing"; exit 1; }
+	@grep -Eq 'marp::v2::RefIndex::near\(marp::v2::Source&' \
+	    /tmp/c15_nm.txt \
+	  || { rm -f /tmp/c15_nm.txt; echo "FAIL: C15 near entry point missing"; exit 1; }
+	@grep -Eq 'marp::v2::RefIndex::insert\(' \
+	    /tmp/c15_nm.txt \
+	  || { rm -f /tmp/c15_nm.txt; echo "FAIL: C15 insert entry point missing"; exit 1; }
+	@rm -f /tmp/c15_nm.txt
+	@echo "C15 object symbol check PASS."
+
+c15-check: c15-all c15-isolation c15-test c15-verify-evidence
+
+c15-clean:
+	rm -rf obj/c15 obj/c15_gate obj/c15_tests
+	rm -f bin/c15_gate bin/e5_c15_tests bin/e5_c15_tests_san bin/c15_gate_san
