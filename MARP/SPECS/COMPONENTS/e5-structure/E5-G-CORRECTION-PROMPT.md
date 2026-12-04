@@ -1,11 +1,11 @@
 # E5-G-CORRECTION — §12.3 corpus conformance — End-to-End Prompt (Local-first, CI-validated)
 
-**Work item:** E5-G-CORRECTION, a narrow conformance fix to the already-open **E5-G** pull request. This is not a new gate and not a new component. It corrects two places where the E5-G corpus contradicts the normative §12.3 table.  
+**Work item:** E5-G-CORRECTION, a narrow conformance fix to the merged **E5-G** code. This is not a new gate and not a new component. It corrects two places where the E5-G corpus contradicts the normative §12.3 table.  
 **Repository/workspace:** You have the full MARP project workspace. Work inside it.  
-**Base:** Start from the current **`h2-gates`** head (at least `192ec34`) and the existing E5-G branch **`arena/0fa4ab00-marp`** (head `e3ba138`, PR #29). Do not branch from an older commit.  
+**Base:** Start from the current **`h2-gates`** head (at least `85cd870`, which contains the merged E5-G code from PR #29). PR #29 is **merged**; create a new correction branch from `h2-gates` and open a **new** pull request against `h2-gates`. Do not branch from an older commit.  
 **Depends on (frozen/required):** E1, E2, E4; C12 (including C12-FIX), C13, C14, C15; H3 oracle. **E5 MUST NOT link E3, E6, E7.**  
 **Language:** C++20 only. No Python. No third-party libraries beyond what the project already uses.  
-**Required outcome:** The E5-G corpus matches §12.3 for `S-RANDCO` and `S-TRAP`; the gate proves that conformance with harness-generated rows; all evidence, corpora, manifests, and the report are regenerated from the corrected corpus; CI is green with committed evidence; PR #29 is updated against `h2-gates`.
+**Required outcome:** The E5-G corpus matches §12.3 for `S-RANDCO` and `S-TRAP`; the gate proves that conformance with harness-generated rows; all evidence, corpora, manifests, and the report are regenerated from the corrected corpus; CI is green with committed evidence; a new PR is opened against `h2-gates`.
 
 You are an autonomous agent with shell, file, git, and GitHub CLI access. Work independently. If the spec is ambiguous, choose the narrowest interpretation consistent with the normative text, implement it, and record the decision in the report.
 
@@ -94,6 +94,7 @@ specs_and_reports/v2/logs/E5-G.log
 specs_and_reports/v2/logs/E5-G-verify.log
 specs_and_reports/v2/evidence/E5/SHA256SUMS
 REPORT/E5/E5-GATE-REPORT.md
+REPORT/E5/E5-GATE-STATUS.md
 ```
 
 Requirements:
@@ -111,6 +112,7 @@ Requirements:
   - any `S-TRAP` candidate counts in §5/§7/§9.
 - Replace the **C1** reading in §6 with a short **C1 — conformance** note: `S-RANDCO` now matches §12.3 exactly (zero/text/gradient/random), and the gate proves it. Keep C2, C3, and D6 as accepted readings with their existing justifications; do not renumber them unless necessary.
 - State explicitly in the report that the previous E5-G evidence was superseded because its corpus did not match §12.3, and that this correction changes only the corpus and the conformance rows. Do not claim the old numbers.
+- Replace `REPORT/E5/E5-GATE-STATUS.md` with a **PASS / FROZEN** record naming the new authoritative run, the corrected corpus SHAs, and the fact that this correction supersedes the provisional merge `85cd870`.
 
 ---
 
@@ -144,6 +146,8 @@ specs_and_reports/v2/gates/E5-G.tsv
 specs_and_reports/v2/logs/E5-G.log
 specs_and_reports/v2/logs/E5-G-verify.log
 specs_and_reports/v2/evidence/E5/SHA256SUMS
+REPORT/E5/E5-GATE-REPORT.md
+REPORT/E5/E5-GATE-STATUS.md
 ```
 
 Do not change `.github/workflows/e5-gate.yml` unless a new evidence file must be added to the manifest step; if so, keep the change minimal and document it.
@@ -163,37 +167,44 @@ No build artifacts committed.
 - [ ] The report is regenerated with the new numbers, replaces C1 with conformance, and explicitly supersedes the old evidence.
 - [ ] Strict build, sanitizers, isolation, and all prior manifests pass.
 - [ ] No C12–C15/E1/E2/E4 changes; no E3/E6/E7, selection, `klass`, or wire.
-- [ ] PR #29 updated against `h2-gates`; URL and authoritative green CI run recorded.
+- [ ] `REPORT/E5/E5-GATE-STATUS.md` is updated from **PROVISIONAL** to **PASS / FROZEN**, naming the authoritative run and corrected corpus SHAs.
+- [ ] New PR opened against `h2-gates`; URL and authoritative green CI run recorded.
 
 ---
 
-## 7. Update the pull request (mandatory)
+## 7. Open the correction pull request (mandatory)
 
-Do not open a duplicate PR if #29 is still open. Push the correction to the existing E5-G branch and update PR #29:
+PR #29 is **merged**. Do not push to `arena/0fa4ab00-marp` and do not try to
+reopen #29. Create a new branch from the current `h2-gates` head and open a new
+pull request against `h2-gates`:
 
 ```bash
 gh auth switch --user nexuss0781
 
-# Bring the branch up to date with the base first.
 git fetch origin h2-gates
-git merge origin/h2-gates        # or rebase, but keep the E5-G commits
+git checkout -b "e5g-corpus-fix" origin/h2-gates
 
-git push origin HEAD
+# ... implement, regenerate evidence, run the gate locally ...
 
-gh pr edit 29 \
+git push -u origin HEAD
+
+gh pr create \
   --repo nexuss0781/MARP \
+  --base h2-gates \
+  --head "$(git branch --show-current)" \
+  --title "E5-G: §12.3 corpus conformance (S-RANDCO / S-TRAP)" \
   --body-file REPORT/E5/E5-GATE-REPORT.md
 ```
 
 Rules:
 
-- Base MUST remain `h2-gates`, never `master`.
+- Base MUST be `h2-gates`, never `master`.
 - The PR body must link the **new authoritative green CI run ID and URL** and state that the committed evidence/corpora/logs/manifest/report match that run.
+- The PR must state that it supersedes the provisional E5-G evidence merged in `85cd870` and updates `REPORT/E5/E5-GATE-STATUS.md` to PASS/FROZEN.
 - Do not self-merge. Leave the PR open for review.
 - Record the PR URL and the CI run in `REPORT/E5/E5-GATE-REPORT.md` and your final message.
-- If #29 was closed or cannot be reused, open a new PR against `h2-gates` and say why in the report.
 
-**Work until the corrected corpus, regenerated evidence, green CI, and updated PR exist — or a genuine blocker is proven and documented.**
+**Work until the corrected corpus, regenerated evidence, green CI, and the new PR against `h2-gates` exist — or a genuine blocker is proven and documented.**
 
 ---
 
