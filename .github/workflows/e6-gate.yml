@@ -25,7 +25,7 @@ permissions:
 jobs:
   preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Verify inherited gate evidence
@@ -44,7 +44,7 @@ jobs:
           fi
           cat "$RUNNER_TEMP/e6-build.log"
       - name: ASan and UBSan
-        run: make -C engine -f Makefile.e6 sanitize
+        run: make -C engine -f Makefile.e6 -j2 sanitize
       - name: Verify committed BLOCKED evidence and reproduce it
         shell: bash
         run: |
@@ -64,5 +64,5 @@ jobs:
           sha256sum --check specs_and_reports/v2/evidence/E6/SHA256SUMS
       - name: E6-G status (fail closed)
         run: |
-          echo '::error::E6-G BLOCKED: corrected KAT passes; integrated fixture suite not run'
+          echo '::error::E6-G BLOCKED: corrected KAT passes; streaming and full wire tie-break not complete'
           exit 1

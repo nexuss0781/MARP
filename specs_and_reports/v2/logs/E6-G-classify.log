@@ -11,3 +11,5 @@ C-KAT-7	6	6	80589121	6302893	3095624
 4KiB-defect	length	sha256	intended_class	actual_class	verdict
 C-KAT-3	4096	ddf917c77b299a388a4dc3654a341e69f1cd723017b4aa8bb8e8ae84541dd24e	3	6	BLOCKED
 C-KAT-7	4096	54ff04c7f749ac77237d20c61ec59fb18d66e81c4f235c80394daa29689385af	7	6	BLOCKED
+
+final-atoms	run	sha256	stored_class	label_first	label_second

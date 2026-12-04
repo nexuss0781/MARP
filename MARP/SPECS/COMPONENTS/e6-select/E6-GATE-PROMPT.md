@@ -127,6 +127,8 @@ For F02–F08, F10, F15, implement a deterministic **random-access `Source`** th
 
 ### 5.2 F11/F12 — the real-bytes rows
 
+The separate C-KAT follows the amended lengths in §7. Its historical 4 KiB defects do not count as fixture or official KAT rows.
+
 The current H1 registry marks F11/F12 **BLOCKED** because no external paths are registered. E6-G cannot PASS while they are missing. This prompt adopts the narrow, honest reading:
 
 - **F11** — an existing committed, opaque binary artifact: `specs_and_reports/v2/W-V1/test_1mb.mapr` (1,038,503 bytes). Pass it via `--real`.

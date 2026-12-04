@@ -1,45 +1,85 @@
-# E6 classification and specification preflight. No integrated gate yet.
+# Bounded E6 preflight; two executables keep E3 and E4 Source ABIs apart.
 CXX ?= g++
 CPPFLAGS += -I../include -Isrc/e6g
 WARN := -std=c++20 -pedantic -Wall -Wextra -Werror
 FLAGS := $(WARN) -O2
-SAN := $(WARN) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
-E1 := src/e1_bigint.cpp src/e1_length.cpp src/e1_gear.cpp src/e1_sha256.cpp
-E4 := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
-COMPONENT := src/e6/e6_classify.cpp
-CASES := src/e6g/classify_cases.cpp
-TEST := tests/e6/classify_test.cpp
-PREFLIGHT := src/e6g/preflight.cpp
-HEADERS := $(wildcard ../include/mapr/e1_*.hpp ../include/mapr/e2/*.hpp ../include/mapr/e4/*.hpp \
-                    ../include/mapr/e5/*.hpp ../include/mapr/e6/*.hpp src/e6g/*.hpp)
+SAN := $(WARN) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all
+E1 := e1_bigint e1_length e1_gear e1_sha256
+E2 := e2/e2_term e2/e2_canon e2/e2_eval e2/e2_dag
+E3 := e1_crc32 e3/e3_wire e3/e3_wire_index e3/e3_wire_read
+E4 := e4/e4_provenance e4/e4_segment e4/e4_probe
+E5 := e5/e5_grammar e5/e5_transform e5/e5_generate e5/e5_index e5/e5_discover
+E6 := e6/e6_classify e6/e6_select e6/e6_plan
+H3 := bigint crc32 decode eval sha256
+IPC := e6g/ir_transport
+TRANSPORT := e6g/process_transport
+HARNESS := e6g/preflight e6g/classify_cases e6g/corpus e6g/fixture_checks
+SELECTOR := $(E1) $(E2) $(E4) $(E5) $(E6) $(IPC) $(TRANSPORT)
+CLASSIFIER := $(E1) $(E4) e6/e6_classify e6g/classify_cases
+ZLIB_LIBS ?= -lz
+
+objects = $(addprefix obj/e6/,$(addsuffix .o,$(1)))
+san_objects = $(addprefix obj/e6/san/,$(addsuffix .o,$(1)))
+HEADERS := $(wildcard ../include/mapr/e1_*.hpp ../include/mapr/e[23456]/*.hpp src/e6/*.hpp src/e6g/*.hpp)
+H3_INC := -I../harness/oracle/include
+H3_HEADERS := $(wildcard ../harness/oracle/include/marp/oracle/*.hpp ../harness/oracle/src/*.hpp)
 
 .PHONY: all test sanitize isolation
-all: bin/e6g_preflight bin/e6_test
+all: bin/e6g_preflight bin/e6g_wire bin/e6_selector_test bin/e6_test
 
-bin/e6g_preflight: $(E1) $(E4) $(CASES) $(PREFLIGHT) obj/e6/e6_classify.o $(HEADERS)
+test: bin/e6_test bin/e6_selector_test bin/e6g_wire
+	./bin/e6_test
+	./bin/e6_selector_test
+
+sanitize: bin/e6_test_san bin/e6_selector_test_san bin/e6g_wire
+	./bin/e6_test_san
+	./bin/e6_selector_test_san
+
+bin/e6g_wire: $(call objects,$(E1) $(E2) $(E3) $(IPC) e6g/wire_worker $(addprefix h3/,$(H3)))
+bin/e6g_preflight: $(call objects,$(SELECTOR) $(HARNESS)) | bin/e6g_wire
+bin/e6_selector_test: $(call objects,$(SELECTOR) tests/selector_test)
+bin/e6_test: $(call objects,$(CLASSIFIER) tests/classify_test)
+
+bin/e6_test_san: $(call san_objects,$(CLASSIFIER) tests/classify_test)
+bin/e6_selector_test_san: $(call san_objects,$(SELECTOR) tests/selector_test)
+
+bin/e6_mkcoded: $(call objects,$(CLASSIFIER) e6g/mkcoded)
 	@mkdir -p $(@D)
-	$(CXX) $(CPPFLAGS) $(FLAGS) -o $@ $(filter %.cpp %.o,$^) -pthread
+	$(CXX) $(FLAGS) -o $@ $^ -pthread $(ZLIB_LIBS)
 
-bin/e6_test: $(E1) $(E4) $(CASES) $(TEST) obj/e6/e6_classify.o $(HEADERS)
+bin/e6g_wire bin/e6g_preflight bin/e6_selector_test bin/e6_test:
 	@mkdir -p $(@D)
-	$(CXX) $(CPPFLAGS) $(FLAGS) -o $@ $(filter %.cpp %.o,$^) -pthread
+	$(CXX) $(FLAGS) -o $@ $^ -pthread
 
-bin/e6_test_san: $(E1) $(E4) $(COMPONENT) $(CASES) $(TEST) $(HEADERS)
+bin/e6_test_san bin/e6_selector_test_san:
 	@mkdir -p $(@D)
-	$(CXX) $(CPPFLAGS) $(SAN) -o $@ $(filter %.cpp,$^) -pthread
+	$(CXX) $(SAN) -no-pie -o $@ $^ -pthread
 
-obj/e6/e6_classify.o: $(COMPONENT) $(HEADERS)
+obj/e6/e6g/wire_worker.o: CPPFLAGS += $(H3_INC)
+obj/e6/e6g/wire_worker.o: $(H3_HEADERS)
+obj/e6/e3/%.o: src/e3/%.cpp src/e3/e3_wire_internal.hpp $(HEADERS)
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(FLAGS) -c -o $@ $<
+obj/e6/h3/%.o: ../harness/oracle/src/%.cpp $(H3_HEADERS)
+	@mkdir -p $(@D)
+	$(CXX) $(H3_INC) $(FLAGS) -c -o $@ $<
+obj/e6/tests/%.o: tests/e6/%.cpp $(HEADERS)
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(FLAGS) -c -o $@ $<
+obj/e6/san/tests/%.o: tests/e6/%.cpp $(HEADERS)
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(SAN) -c -o $@ $<
+obj/e6/san/%.o: src/%.cpp $(HEADERS)
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(SAN) -c -o $@ $<
+obj/e6/%.o: src/%.cpp $(HEADERS)
 	@mkdir -p $(@D)
 	$(CXX) $(CPPFLAGS) $(FLAGS) -c -o $@ $<
 
-test: bin/e6_test
-	./bin/e6_test
-
-sanitize: bin/e6_test_san
-	./bin/e6_test_san
-
-isolation: bin/e6g_preflight obj/e6/e6_classify.o
-	nm -C --undefined-only obj/e6/e6_classify.o > obj/e6/component.undefined
-	! grep -E 'marp::v2::(encode|decode|validate|plan|Wire|Arena|HeapArena)' obj/e6/component.undefined
+isolation: bin/e6g_wire bin/e6g_preflight
+	nm -C --undefined-only $(call objects,$(E6)) > obj/e6/component.undefined
+	! grep -E 'marp::v2::(encode|decode|validate|plan\(|Wire|Arena|HeapArena)' obj/e6/component.undefined
 	nm -C bin/e6g_preflight > obj/e6/preflight.symbols
-	! grep -E 'marp::v2::(e7::|Plugin)|\bdlopen(@|$$)' obj/e6/preflight.symbols
+	nm -C bin/e6g_wire > obj/e6/wire.symbols
+	! grep -E 'marp::v2::(encode_to|encode\(|decode\(|encoded_size|Plugin|e7::)|\bdlopen(@|$$)' obj/e6/preflight.symbols
+	! grep -E 'marp::v2::(provenance\(|segment_parallel|select_checked|discover_with|Plugin|e7::)|\bdlopen(@|$$)' obj/e6/wire.symbols

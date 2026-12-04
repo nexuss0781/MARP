@@ -1,0 +1,9 @@
+fixture	run	covered	length	coverage_q24	stored_atom_bytes	uncovered_output_bytes
+F00	1	0	0	16777216	0	0
+F00	2	0	0	16777216	0	0
+F00	3	0	0	16777216	0	0
+F00	4	0	0	16777216	0	0
+F01	1	1	1	16777216	0	0
+F01	2	1	1	16777216	0	0
+F01	3	1	1	16777216	0	0
+F01	4	1	1	16777216	0	0

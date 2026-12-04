@@ -8,6 +8,7 @@
 #include <unordered_set>
 
 #include "mapr/e4/e4_probe.hpp"
+#include "size_boundary.hpp"
 
 namespace marp::v2 {
 namespace {
@@ -179,3 +180,45 @@ std::uint8_t classify_atom(std::span<const std::uint8_t> bytes) {
 }
 
 }  // namespace marp::v2
+
+namespace marp::v2::e6_detail {
+u64 atom_estimate(std::span<const u8> bytes) {
+    // A fixed provisional mapping is permitted. Use the final classifier as
+    // the shared decision list, then compute the Appendix A model entropy.
+    const u64 n = bytes.size();
+    const auto klass = classify_atom(bytes);
+    const auto rounded = [n](u64 h) { return (h * n + q - 1) / q; };
+    u64 payload = n * 8;
+    switch (klass) {
+        case Sparse: payload = std::min(payload, 1 + rounded(h0_q24(bytes))); break;
+        case LowEntropy: payload = rounded(h0_q24(bytes)); break;
+        case Textual: payload = rounded(order_one(bytes)); break;
+        case CodeLike: payload = rounded(order_two(bytes)); break;
+        case NumericPlane: {
+            u64 h = 0;
+            for (u32 bit = 0; bit < 8; ++bit) {
+                std::array<u64, 256> counts{};
+                for (u8 b : bytes) ++counts[(b >> bit) & 1];
+                h += h0_q24_from_counts(counts);
+            }
+            payload = rounded(h);
+            break;
+        }
+        case TokenStream: {
+            // Non-overlapping four-byte tokens, plus literal trailing bytes.
+            std::unordered_map<u32, u64> counts;
+            for (std::size_t i = 0; i + 4 <= bytes.size(); i += 4) {
+                u32 token = 0;
+                for (std::size_t j = 0; j < 4; ++j) token = (token << 8) | bytes[i + j];
+                ++counts[token];
+            }
+            const u64 tokens = n / 4;
+            const auto total = Wide{tokens} * ilog2_q24(tokens) - ConditionalCounts::weighted_log(counts);
+            payload = static_cast<u64>((total + q - 1) / q) + (n % 4) * 8;
+            break;
+        }
+        default: break;
+    }
+    return payload + ((klass == Opaque || klass == Textual) ? 128 : 64);
+}
+}  // namespace marp::v2::e6_detail

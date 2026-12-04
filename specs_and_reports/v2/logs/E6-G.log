@@ -1,4 +1,27 @@
 preflight: E4 Q24.24 H2 upper bound below 6 for every 4096-byte input
 preflight: CODE_LIKE masks classes 3 and 7 on all 4096-byte inputs
-integrated fixture suite: not run
+classification: corrected KAT PASS
+F00 run=1 encode=0 E3=0 H3=0 SHA=match
+F00 run=2 encode=0 E3=0 H3=0 SHA=match
+F00 run=3 encode=0 E3=0 H3=0 SHA=match
+F00 run=4 encode=0 E3=0 H3=0 SHA=match
+F01 run=1 encode=0 E3=0 H3=0 SHA=match
+F01 run=2 encode=0 E3=0 H3=0 SHA=match
+F01 run=3 encode=0 E3=0 H3=0 SHA=match
+F01 run=4 encode=0 E3=0 H3=0 SHA=match
+F02 BLOCKED: streaming gate not implemented
+F03 BLOCKED: streaming gate not implemented
+F04 BLOCKED: streaming gate not implemented
+F05 BLOCKED: streaming gate not implemented
+F06 BLOCKED: streaming gate not implemented
+F07 BLOCKED: streaming gate not implemented
+F08 BLOCKED: streaming gate not implemented
+F09 BLOCKED: streaming gate not implemented
+F10 BLOCKED: streaming gate not implemented
+F11 BLOCKED: streaming gate not implemented
+F12 run=1 run=Limit (unresolved wire-byte tie)
+F12 run=2 run=Limit (unresolved wire-byte tie)
+F12 run=3 run=Limit (unresolved wire-byte tie)
+F12 run=4 run=Limit (unresolved wire-byte tie)
+F15 BLOCKED: streaming gate not implemented
 RESULT: BLOCKED

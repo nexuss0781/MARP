@@ -1,0 +1,3 @@
+corrupted candidate: Invalid, no root
+equal-cost Lfsr pair: cost=976; identical prefix; harness wire winner init=257
+selector order [1,257]: Limit ; [257,1]: Limit
