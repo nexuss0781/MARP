@@ -75,6 +75,28 @@ bool leaves_match_boundaries(std::span<const Segment> leaves, std::span<const u6
     return true;
 }
 
+// Independent §4.6.1 inequality evaluator for effort 5 (A = {0..10}),
+// so the 4 GiB base derivation check is not circular with `base_level()`.
+std::optional<u8> independent_base_e5(u64 length) noexcept {
+    if (length <= kLargeInputThreshold) return static_cast<u8>(0u);
+    __extension__ typedef unsigned __int128 u128;
+    auto leaves_for = [&](u32 k) noexcept -> u128 {
+        const u128 t = static_cast<u128>(kScales[k]);
+        return static_cast<u128>(4u) * ((static_cast<u128>(length) + t - 1u) / t);
+    };
+    const u128 cp = static_cast<u128>(length) / static_cast<u128>(2048u) + static_cast<u128>(18u);
+    for (u32 k = 0; k < kScaleCount; ++k) {
+        const u128 l = leaves_for(k);
+        const u128 b = l + cp;
+        u128 n = 0u;
+        for (u32 j = k; j < kScaleCount; ++j) n += leaves_for(j) + 2u;
+        if (l <= kMaxLeaves && b <= kMaxBoundaries && n <= kMaxTreeNodes) {
+            return static_cast<u8>(k);
+        }
+    }
+    return std::nullopt;
+}
+
 }  // namespace
 }  // namespace marp::v2::e4g
 
@@ -125,10 +147,12 @@ int main(int argc, char** argv) {
                "length=1073741824 base=" + std::to_string(b1g.ok() ? b1g.value() : 255u) +
                    " scale=" + std::to_string(b1g.ok() ? kScales[b1g.value()] : 0u));
 
+        const auto b4g_indep = independent_base_e5(k4GiB);
         const auto b4g = base_level(k4GiB, 5u);
-        record("base.4GiB.e5", b4g.ok() && b4g.value() == 8u,
-               "length=4294967296 base=" + std::to_string(b4g.ok() ? b4g.value() : 255u) +
-                   " scale=" + std::to_string(b4g.ok() ? kScales[b4g.value()] : 0u));
+        record("base.4GiB.e5",
+               b4g_indep.has_value() && *b4g_indep == 8u && b4g.ok() && b4g.value() == *b4g_indep,
+               "length=4294967296 base=" + std::to_string(b4g_indep.value_or(255u)) +
+                   " scale=" + std::to_string(b4g_indep.has_value() ? kScales[*b4g_indep] : 0u));
 
         const auto b1g_e0 = base_level(k1GiB, 0u);
         record("base.1GiB.e0.clamp", b1g_e0.ok() && b1g_e0.value() == 6u,

@@ -119,12 +119,15 @@ jobs:
           mkdir -p /tmp/e4g-repeat
           cp specs_and_reports/v2/gates/E4-G.tsv /tmp/e4g-repeat/E4-G.tsv
           cp specs_and_reports/v2/logs/E4-G.log /tmp/e4g-repeat/E4-G.log
+          cp specs_and_reports/v2/logs/E4-G-large.log /tmp/e4g-repeat/E4-G-large.log
           cp specs_and_reports/v2/corpus/E4/corpus.tsv /tmp/e4g-repeat/corpus.tsv
           cp specs_and_reports/v2/corpus/E4/segments.tsv /tmp/e4g-repeat/segments.tsv
           cp specs_and_reports/v2/evidence/E4/SHA256SUMS /tmp/e4g-repeat/SHA256SUMS
+          ./engine/bin/e4g_large --root .
           ./engine/bin/e4g_gate --root .
           cmp /tmp/e4g-repeat/E4-G.tsv specs_and_reports/v2/gates/E4-G.tsv
           cmp /tmp/e4g-repeat/E4-G.log specs_and_reports/v2/logs/E4-G.log
+          cmp /tmp/e4g-repeat/E4-G-large.log specs_and_reports/v2/logs/E4-G-large.log
           cmp /tmp/e4g-repeat/corpus.tsv specs_and_reports/v2/corpus/E4/corpus.tsv
           cmp /tmp/e4g-repeat/segments.tsv specs_and_reports/v2/corpus/E4/segments.tsv
           cmp /tmp/e4g-repeat/SHA256SUMS specs_and_reports/v2/evidence/E4/SHA256SUMS
