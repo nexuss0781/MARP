@@ -4,7 +4,7 @@
 
 **Repository/workspace:** You have the full MARP project workspace. Work inside it.
 
-**Base:** Start from the current **`h2-gates`** head (at least `511aaea`, which contains the merged E6-G prerequisite state and the corrected E5-G evidence). Create a new correction branch from `h2-gates` and open a **new** pull request against `h2-gates`. Do not branch from an older commit.
+**Base:** Start from the current **`h2-gates`** head (at least `511aaea`, which contains the corrected E5-G evidence and is the integration base for E6). Create a new correction branch from `h2-gates` and open a **new** pull request against `h2-gates`. Do not branch from an older commit.
 
 **Depends on (frozen/required):** E1, E2, E4-G PASS, E5-G PASS. E4 MUST NOT link E2–E7. E5 MUST NOT link E3/E6/E7.
 
