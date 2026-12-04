@@ -1,0 +1,184 @@
+name: MARP E5-G STRUCTURE Gate
+
+on:
+  push:
+    paths:
+      - '.github/workflows/e5-gate.yml'
+      - 'SPECS/COMPONENTS/e5-structure/**'
+      - 'include/mapr/e1_*.hpp'
+      - 'include/mapr/e2/**'
+      - 'include/mapr/e4/**'
+      - 'include/mapr/e5/**'
+      - 'engine/src/e1_*.cpp'
+      - 'engine/src/e2/**'
+      - 'engine/src/e4/**'
+      - 'engine/src/e5/**'
+      - 'engine/src/e5g/**'
+      - 'engine/Makefile.e5'
+      - 'harness/oracle/**'
+      - 'specs_and_reports/v2/gates/E5-G.tsv'
+      - 'specs_and_reports/v2/logs/E5-G*.log'
+      - 'specs_and_reports/v2/corpus/E5/**'
+      - 'specs_and_reports/v2/evidence/E5/**'
+      - 'REPORT/E5/**'
+  pull_request:
+    paths:
+      - '.github/workflows/e5-gate.yml'
+      - 'SPECS/COMPONENTS/e5-structure/**'
+      - 'include/mapr/e1_*.hpp'
+      - 'include/mapr/e2/**'
+      - 'include/mapr/e4/**'
+      - 'include/mapr/e5/**'
+      - 'engine/src/e1_*.cpp'
+      - 'engine/src/e2/**'
+      - 'engine/src/e4/**'
+      - 'engine/src/e5/**'
+      - 'engine/src/e5g/**'
+      - 'engine/Makefile.e5'
+      - 'harness/oracle/**'
+      - 'specs_and_reports/v2/gates/E5-G.tsv'
+      - 'specs_and_reports/v2/logs/E5-G*.log'
+      - 'specs_and_reports/v2/corpus/E5/**'
+      - 'specs_and_reports/v2/evidence/E5/**'
+      - 'REPORT/E5/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e5-independence:
+    name: E5 authority boundary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject downstream E3/E6/E7 linkage and non-C++ implementations
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd engine
+          make -f Makefile.e5 e5-all e5-isolation
+          if find src/e5g -type f \( -name '*.py' -o -name '*.sh' -o -name '*.pyc' \) | grep -q .; then
+            echo 'FAIL: non-C++ implementation file under E5-G'
+            exit 1
+          fi
+          if grep -RniE 'mapr/(e3|e6|e7)/|src/e[367]/|src/(e3|e6|e7)g/' Makefile.e5 src/e5g; then
+            echo 'FAIL: E5-G references a forbidden downstream component'
+            exit 1
+          fi
+          echo 'PASS: isolated E5-G source and link graph'
+      - name: Sanitizer smoke run over one family
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd engine
+          make -f Makefile.e5 e5-sanitize
+          echo 'PASS: ASan/UBSan clean'
+
+  e5-structure-gate:
+    name: Build, run, freeze evidence
+    runs-on: ubuntu-latest
+    needs: [e5-independence]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record branch and toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "commit=$(git rev-parse HEAD)"
+          echo "branch=${GITHUB_REF_NAME}"
+          g++ --version | head -1
+          make --version | head -1
+      - name: Build isolated E5-G under strict C++20 warnings
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd engine
+          make -f Makefile.e5 e5-clean
+          make -f Makefile.e5 e5-all -j2
+      - name: Run E5-G and verify its evidence manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/e5g_gate --root .
+          ./engine/bin/e5g_gate --root . --verify
+          sha256sum -c specs_and_reports/v2/evidence/E5/SHA256SUMS
+      - name: Validate E5-G schema, verdicts, and deterministic log
+        shell: bash
+        run: |
+          set -euo pipefail
+          gate=specs_and_reports/v2/gates/E5-G.tsv
+          log=specs_and_reports/v2/logs/E5-G.log
+          vlog=specs_and_reports/v2/logs/E5-G-verify.log
+          test "$(head -1 "$gate")" = $'check\tcorpus\titem_id\tinput_sha256\texpected\tactual\tverdict\tlog'
+          awk -F '\t' 'NR>1 { if (NF != 8 || $7 != "PASS") exit 1; rows++ } END { if (rows < 150) exit 1 }' "$gate"
+          test "$(wc -l < "$log")" -ge 150
+          if grep -nE 'FAIL|BLOCKED|/tmp/|/home/runner|[0-9]{4}-[0-9]{2}-[0-9]{2}T' "$log"; then
+            echo 'FAIL: E5-G log contains a failure or nondeterministic host data'
+            exit 1
+          fi
+          for token in precondition corpus.regions discover.runs determinism.fixture \
+                       verify.fixture coverage.fixture trap.fixture budget.fixture \
+                       counter isolation; do
+            grep -q "$token" "$gate"
+          done
+          # Every structured family must reach 99.9 %: covered*1000 >= 999*L.
+          awk -F '\t' 'NR>1 { if ($2 * 1000 < 999 * $3) exit 1; rows++ } END { if (rows < 8) exit 1 }' \
+            specs_and_reports/v2/corpus/E5/coverage.tsv
+          # Every candidate row must be PASS, and its digest columns must be hex.
+          awk -F '\t' 'NR>1 { if (NF != 9 || $9 != "PASS") exit 1;
+                         if (length($7) != 64 || length($8) != 64) exit 1; rows++ }
+                       END { if (rows < 1000) exit 1 }' \
+            specs_and_reports/v2/corpus/E5/candidates.tsv
+          grep -q 'result=PASS' "$vlog"
+          echo "PASS: $(($(wc -l < "$gate") - 1)) all-PASS evidence rows"
+      - name: Repeat generation and require byte-identical artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/e5g-repeat
+          cp specs_and_reports/v2/gates/E5-G.tsv /tmp/e5g-repeat/E5-G.tsv
+          cp specs_and_reports/v2/logs/E5-G.log /tmp/e5g-repeat/E5-G.log
+          cp specs_and_reports/v2/logs/E5-G-verify.log /tmp/e5g-repeat/E5-G-verify.log
+          cp specs_and_reports/v2/corpus/E5/corpus.tsv /tmp/e5g-repeat/corpus.tsv
+          cp specs_and_reports/v2/corpus/E5/candidates.tsv /tmp/e5g-repeat/candidates.tsv
+          cp specs_and_reports/v2/corpus/E5/coverage.tsv /tmp/e5g-repeat/coverage.tsv
+          cp specs_and_reports/v2/evidence/E5/SHA256SUMS /tmp/e5g-repeat/SHA256SUMS
+          ./engine/bin/e5g_gate --root .
+          cmp /tmp/e5g-repeat/E5-G.tsv specs_and_reports/v2/gates/E5-G.tsv
+          cmp /tmp/e5g-repeat/E5-G.log specs_and_reports/v2/logs/E5-G.log
+          cmp /tmp/e5g-repeat/E5-G-verify.log specs_and_reports/v2/logs/E5-G-verify.log
+          cmp /tmp/e5g-repeat/corpus.tsv specs_and_reports/v2/corpus/E5/corpus.tsv
+          cmp /tmp/e5g-repeat/candidates.tsv specs_and_reports/v2/corpus/E5/candidates.tsv
+          cmp /tmp/e5g-repeat/coverage.tsv specs_and_reports/v2/corpus/E5/coverage.tsv
+          cmp /tmp/e5g-repeat/SHA256SUMS specs_and_reports/v2/evidence/E5/SHA256SUMS
+          echo 'PASS: independent full regeneration is byte-identical'
+      - name: No regression in earlier evidence manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          for sums in specs_and_reports/v2/evidence/*/SHA256SUMS; do
+            case "$sums" in
+              specs_and_reports/v2/evidence/E5/SHA256SUMS) continue ;;
+            esac
+            sha256sum -c "$sums"
+            count=$((count + 1))
+          done
+          test "$count" -ge 14
+          echo "PASS: $count earlier evidence manifests verify"
+      - name: Require committed evidence to match the regenerated gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- \
+            specs_and_reports/v2/gates/E5-G.tsv \
+            specs_and_reports/v2/logs/E5-G.log \
+            specs_and_reports/v2/logs/E5-G-verify.log \
+            specs_and_reports/v2/corpus/E5/corpus.tsv \
+            specs_and_reports/v2/corpus/E5/candidates.tsv \
+            specs_and_reports/v2/corpus/E5/coverage.tsv \
+            specs_and_reports/v2/evidence/E5/SHA256SUMS \
+            REPORT/E5/E5-GATE-REPORT.md
+          echo 'PASS: committed E5-G evidence is frozen'

@@ -1,0 +1,351 @@
+MARP v2 E5-G STRUCTURE gate; format=1; deterministic; no clock/host/random state
+precondition E0-G=PASS (3 PASS rows)
+precondition E1-G=PASS (6586 PASS rows)
+precondition E2-G=PASS (89729 PASS rows)
+precondition E4-G=PASS (468 PASS rows)
+precondition C12=PASS (91 PASS rows)
+precondition C13=PASS (172 PASS rows)
+precondition C14=PASS (232 PASS rows)
+precondition C15=PASS (60 PASS rows)
+precondition H3=PASS (18 PASS rows)
+precondition H3-oracle=PASS
+precondition no-E3-E6-E7=PASS
+corpus S-ZERO bytes=4194304 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8 regions=64 frontier_level=0
+corpus S-TEXT bytes=4194304 sha256=1e36b1690b9eb92aa22221001329e975ee2367d7ecf4d5a89ab75d020a198555 regions=64 frontier_level=0
+corpus S-TILE bytes=4194304 sha256=cce9153d33c23ccb5994b0e6278779f86b12d00582fa2cb07c24e79de26b7c3f regions=64 frontier_level=0
+corpus S-GRAD bytes=4194304 sha256=2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e regions=64 frontier_level=0
+corpus S-COUNT bytes=4194304 sha256=c03df323faa6c66877181d57f67ec9ff9191307405232d9f81a4b65f773a154f regions=64 frontier_level=0
+corpus S-LFSR bytes=4194304 sha256=47c0591819bc661f3a0a03c79b73143f02e0b4599b2d542032fcad48cc6133fb regions=64 frontier_level=0
+corpus S-GRAM bytes=4194304 sha256=c9a3695d8510f9adbca3c481cd6a0057fccc83cb0cb62beb9ecdfb763b16038d regions=64 frontier_level=0
+corpus S-MIX bytes=4194304 sha256=36609f971b4b05bd86c80d9145ed8af440a739b95921ab9232cd35a1a1756e9a regions=64 frontier_level=0
+corpus S-RAND-0 bytes=1048576 sha256=3ee0b9c7a08dc811f732940c1e73694dcd61b6414040064fb41db5738e6c1510 regions=16 frontier_level=0
+corpus S-RAND-1 bytes=1048576 sha256=7df98f50d35b26c8d4bc4e3ad06066e2335de316837317c2404c56685b24e6fa regions=16 frontier_level=0
+corpus S-RAND-2 bytes=1048576 sha256=13d2e2280e168e6c313081e2acf1c63e248fba3fc260e99861711245b00faa35 regions=16 frontier_level=0
+corpus S-RAND-3 bytes=1048576 sha256=e4cbecaf286a6342dfa21ca7f43def54dca16fa3ad4d00cc1f21e77fdac4c98d regions=16 frontier_level=0
+corpus S-RAND-4 bytes=1048576 sha256=0886d990730b2e0246e25921e7694c4ca350c210df2223e40e72e9b2d92f7ca2 regions=16 frontier_level=0
+corpus S-RAND-5 bytes=1048576 sha256=a102da39ec40674eb6c25353a6aef2358712fbd4fff0ae094c8e6e1863883c5d regions=16 frontier_level=0
+corpus S-RAND-6 bytes=1048576 sha256=24a9cc5c276e4defff572356f8225525e8c1589f4a4e150862a2d9f85726a123 regions=16 frontier_level=0
+corpus S-RAND-7 bytes=1048576 sha256=2be98f8b64f398419807f511c24d2e28af3c59754298fe0a956e32d6ef22a2bc regions=16 frontier_level=0
+corpus S-RAND-8 bytes=1048576 sha256=3602e6f61970d66c887f8f3234e8571356546becc9c83e3770f8b0ab8b789eac regions=16 frontier_level=0
+corpus S-RAND-9 bytes=1048576 sha256=5c523ef29ae1beed059cee30c561069c0ef43e899f1b8bb021859225b459fad3 regions=16 frontier_level=0
+corpus S-CODED bytes=1048576 sha256=032a8797753df38fa6359f7238ac53950db969ae7bf642d926ee02dce7a59176 regions=16 frontier_level=0
+corpus S-RANDCO bytes=4194304 sha256=4d4ff6794e3d14e93adc29a0fe281c97b27eb9d6326ba1d173baedf09770314e regions=64 frontier_level=0
+corpus S-EDGE-0 bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 regions=1 frontier_level=0
+corpus S-EDGE-1 bytes=1 sha256=8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1 regions=1 frontier_level=0
+corpus S-EDGE-2 bytes=2 sha256=ad656a34c2e353ebd9b3c45ff2d5f314462d5f8b4ae580cf04c56320dec6dc14 regions=1 frontier_level=0
+corpus S-EDGE-3 bytes=3 sha256=36dedcc99cb2171977626f6ec6d31bafe2ed36f0d41c9e90869fce8445979ba1 regions=1 frontier_level=0
+corpus S-EDGE-7 bytes=7 sha256=e98d72cbb240e99b861877c9b79c4cb181e11f402f2f60e94db37c0b728e07aa regions=1 frontier_level=0
+corpus S-EDGE-63 bytes=63 sha256=52cc891fed7e5919a3c423f654a16172ec1d4be3fcfbcaeb57a2b03d0d3cab33 regions=1 frontier_level=0
+corpus S-EDGE-64 bytes=64 sha256=fb3332df2690b8c0902ae34239d720d4c6efb695c5f19b8eb8fb003245476919 regions=1 frontier_level=0
+corpus S-EDGE-65 bytes=65 sha256=421faf3e93563c79c9f99c24b5845a9b26d3b1f262ac8b06097fee1ecf25ab1b regions=1 frontier_level=0
+corpus S-EDGE-4095 bytes=4095 sha256=d0142a240e57344a80bc47ef5f38825bce46d97318ed84ac019be45a05db797f regions=1 frontier_level=0
+corpus S-EDGE-4096 bytes=4096 sha256=1f3ade85f843a6aed52dcece6abce1d3944acf7afea638feaf0046515823b2bb regions=1 frontier_level=0
+corpus S-EDGE-4097 bytes=4097 sha256=a2011084c9785281ccb04aed4e3137c0ee46bd167f48fccae160e40745bf8d75 regions=1 frontier_level=0
+corpus S-EDGE-FF bytes=4097 sha256=ea9c097317ba6d33927a94480040f58d128b94831dfb1873a31bf50b305acab1 regions=1 frontier_level=0
+corpus S-EDGE-ALT bytes=4097 sha256=c51c57ce9fee12d82d1a80a88972d04bfb0bf44f54b6a9e78ee3f2618cb447c3 regions=1 frontier_level=0
+corpus S-TRAP-TILE bytes=4194304 sha256=53507f454de79d00daad16ce20ea0902ce16bfae8b70af92654d970f81e83faa regions=64 frontier_level=0
+corpus S-TRAP-AFFINE bytes=4194304 sha256=adc7e5b2a6cbede191367f4451e35bf461cfb9a22a392995d286be9419881dd6 regions=64 frontier_level=0
+corpus S-TRAP-LFSR bytes=4194304 sha256=3281a0f566518ad2113bd729033f55ebac1427625fe702ea5a029bec4398b77c regions=64 frontier_level=0
+corpus S-TRAP-SHIFT bytes=1048576 sha256=c51c5b59d99231d00b7ba10ce3193157b8d984bb280ebb3319a09c78bb108c6e regions=16 frontier_level=0
+corpus S-TRAP-BLOCK16 bytes=1048576 sha256=474b004d0c4b47ac403341d971499e8dc4c980035313b571ddbea25ddfddd04c regions=16 frontier_level=0
+corpus.count=38 bytes=63983823
+coverage S-ZERO covered=4194304 total=4194304 q24=16777216 PASS
+coverage S-TEXT covered=4194304 total=4194304 q24=16777216 PASS
+coverage S-TILE covered=4194304 total=4194304 q24=16777216 PASS
+coverage S-GRAD covered=4194304 total=4194304 q24=16777216 PASS
+coverage S-COUNT covered=4194304 total=4194304 q24=16777216 PASS
+coverage S-LFSR covered=4194304 total=4194304 q24=16777216 PASS
+coverage S-GRAM covered=4194304 total=4194304 q24=16777216 PASS
+coverage S-MIX covered=4194304 total=4194304 q24=16777216 PASS
+budget S-BUDGET-TILE threads=1 code=0 candidates=64 rules_used=147 tokens_used=4096 transform_trials=64 generator_trials=64 budget_exhausted=1
+budget S-BUDGET-TILE threads=4 code=0 candidates=64 rules_used=147 tokens_used=4096 transform_trials=64 generator_trials=64 budget_exhausted=1
+budget S-BUDGET-GRAM threads=1 code=0 candidates=64 rules_used=142 tokens_used=4096 transform_trials=64 generator_trials=64 budget_exhausted=1
+budget S-BUDGET-GRAM threads=4 code=0 candidates=64 rules_used=142 tokens_used=4096 transform_trials=64 generator_trials=64 budget_exhausted=1
+counter grammar.byte_rule=25899
+counter grammar.candidates_verified=179986
+counter grammar.bitplane_attempt=7904
+counter grammar.bitplane_success=26 reason=bit-plane rule structures differ across planes; the v2 algebra has no bit-plane transpose/selection node
+counter grammar.bitplane_discard=4012
+counter transform.family0=4729
+counter transform.family1=109
+counter transform.family2=322
+counter transform.family3=24
+counter transform.family4=73
+counter transform.family5=8655
+counter transform.family6=22
+counter generator.family0=21 reason=family 0: range is not all zero
+counter generator.family1=121 reason=family 1: minimal period p = n; no periodic candidate | family 1: minimal period p exceeds n / 2 (q < 2); E2 C5 forbids Repeat with q < 2, so no periodic candidate | family 1: tile is not an LFSR stream of complexity 1..64
+counter generator.family2=18 reason=family 2: the all-zero bit sequence is family 0's Zero(n) | family 2: windowed linear complexity above 64; the range is not an LFSR stream of complexity at most 64
+counter generator.family3=22 reason=family 3: range is not affine | family 3: step 0 is not a canonical Affine node (E2 C10); the constant run is family 0 or family 1
+counter generator.family4=25439
+counter generator.family5=398 reason=family 5: C12 induction returned no candidate set for this range
+counter grammar.returned_family0=12557 reason=C12's per-source candidate cap stopped the pass: 179986 byte-grammar candidates were verified and then capped, so the returned set carries none of families 0/2
+counter grammar.returned_family2=39749 reason=C12's per-source candidate cap stopped the pass: 179986 byte-grammar candidates were verified and then capped, so the returned set carries none of families 0/2
+counter index.exact_hit=542
+counter index.near_hit=2115
+counter candidate.dropped=26225
+counter budget.overflow=29
+note bit-plane rule structures differ across planes; the v2 algebra has no bit-plane transpose/selection node
+note empty range: no generator candidate
+note empty segment: no bit-plane token sequence
+note family 0: range is not all zero
+note family 1: minimal period p = n; no periodic candidate
+note family 1: minimal period p exceeds n / 2 (q < 2); E2 C5 forbids Repeat with q < 2, so no periodic candidate
+note family 1: tile is not an LFSR stream of complexity 1..64
+note family 2: the all-zero bit sequence is family 0's Zero(n)
+note family 2: windowed linear complexity above 64; the range is not an LFSR stream of complexity at most 64
+note family 3: range is not affine
+note family 3: step 0 is not a canonical Affine node (E2 C10); the constant run is family 0 or family 1
+note family 5: C12 induction returned no candidate set for this range
+note generator_trials is zero: no trial runs
+note no bit-plane pair reached count >= 3; no byte-level rule to lift
+isolation no-klass classed_atoms=0
+isolation all-verified unverified=0
+E5-G result=PASS evidence_rows=247 failed_rows=0
+check budget.determinism E5/S-BUDGET-GRAM verdict=PASS expected=identical candidate set at 1 and 4 threads actual=identical
+check budget.determinism E5/S-BUDGET-TILE verdict=PASS expected=identical candidate set at 1 and 4 threads actual=identical
+check budget.fixture E5/S-BUDGET-GRAM verdict=PASS expected=terminates within a 1 KiB grammar budget and a 64-candidate cap actual=Ok, 64 candidates, threads=1
+check budget.fixture E5/S-BUDGET-GRAM verdict=PASS expected=terminates within a 1 KiB grammar budget and a 64-candidate cap actual=Ok, 64 candidates, threads=4
+check budget.fixture E5/S-BUDGET-TILE verdict=PASS expected=terminates within a 1 KiB grammar budget and a 64-candidate cap actual=Ok, 64 candidates, threads=1
+check budget.fixture E5/S-BUDGET-TILE verdict=PASS expected=terminates within a 1 KiB grammar budget and a 64-candidate cap actual=Ok, 64 candidates, threads=4
+check corpus.regions E5/S-CODED verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-COUNT verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-EDGE-0 verdict=PASS expected=regions partition the fixture actual=0 bytes in 1 regions
+check corpus.regions E5/S-EDGE-1 verdict=PASS expected=regions partition the fixture actual=1 bytes in 1 regions
+check corpus.regions E5/S-EDGE-2 verdict=PASS expected=regions partition the fixture actual=2 bytes in 1 regions
+check corpus.regions E5/S-EDGE-3 verdict=PASS expected=regions partition the fixture actual=3 bytes in 1 regions
+check corpus.regions E5/S-EDGE-4095 verdict=PASS expected=regions partition the fixture actual=4095 bytes in 1 regions
+check corpus.regions E5/S-EDGE-4096 verdict=PASS expected=regions partition the fixture actual=4096 bytes in 1 regions
+check corpus.regions E5/S-EDGE-4097 verdict=PASS expected=regions partition the fixture actual=4097 bytes in 1 regions
+check corpus.regions E5/S-EDGE-63 verdict=PASS expected=regions partition the fixture actual=63 bytes in 1 regions
+check corpus.regions E5/S-EDGE-64 verdict=PASS expected=regions partition the fixture actual=64 bytes in 1 regions
+check corpus.regions E5/S-EDGE-65 verdict=PASS expected=regions partition the fixture actual=65 bytes in 1 regions
+check corpus.regions E5/S-EDGE-7 verdict=PASS expected=regions partition the fixture actual=7 bytes in 1 regions
+check corpus.regions E5/S-EDGE-ALT verdict=PASS expected=regions partition the fixture actual=4097 bytes in 1 regions
+check corpus.regions E5/S-EDGE-FF verdict=PASS expected=regions partition the fixture actual=4097 bytes in 1 regions
+check corpus.regions E5/S-GRAD verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-GRAM verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-LFSR verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-MIX verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-RAND-0 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-RAND-1 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-RAND-2 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-RAND-3 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-RAND-4 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-RAND-5 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-RAND-6 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-RAND-7 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-RAND-8 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-RAND-9 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-RANDCO verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-TEXT verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-TILE verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-TRAP-AFFINE verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-TRAP-BLOCK16 verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-TRAP-LFSR verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-TRAP-SHIFT verdict=PASS expected=regions partition the fixture actual=1048576 bytes in 16 regions
+check corpus.regions E5/S-TRAP-TILE verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.regions E5/S-ZERO verdict=PASS expected=regions partition the fixture actual=4194304 bytes in 64 regions
+check corpus.sha256 E5/all verdict=PASS expected=hashed actual=38 fixtures
+check counter E5/budget.overflow verdict=PASS expected=> 0 actual=29
+check counter E5/candidate.dropped verdict=PASS expected=> 0 actual=26225
+check counter E5/generator.family0 verdict=PASS expected=> 0 actual=21
+check counter E5/generator.family1 verdict=PASS expected=> 0 actual=121
+check counter E5/generator.family2 verdict=PASS expected=> 0 actual=18
+check counter E5/generator.family3 verdict=PASS expected=> 0 actual=22
+check counter E5/generator.family4 verdict=PASS expected=> 0 actual=25439
+check counter E5/generator.family5 verdict=PASS expected=> 0 actual=398
+check counter E5/grammar.bitplane_attempt verdict=PASS expected=> 0 actual=7904
+check counter E5/grammar.bitplane_discard verdict=PASS expected=> 0 actual=4012
+check counter E5/grammar.bitplane_success verdict=PASS expected=> 0 actual=26
+check counter E5/grammar.byte_rule verdict=PASS expected=> 0 actual=25899
+check counter E5/grammar.candidates_verified verdict=PASS expected=> 0 actual=179986
+check counter E5/grammar.returned_family0 verdict=PASS expected=> 0 actual=12557
+check counter E5/grammar.returned_family2 verdict=PASS expected=> 0 actual=39749
+check counter E5/index.exact_hit verdict=PASS expected=> 0 actual=542
+check counter E5/index.near_hit verdict=PASS expected=> 0 actual=2115
+check counter E5/transform.family0 verdict=PASS expected=> 0 actual=4729
+check counter E5/transform.family1 verdict=PASS expected=> 0 actual=109
+check counter E5/transform.family2 verdict=PASS expected=> 0 actual=322
+check counter E5/transform.family3 verdict=PASS expected=> 0 actual=24
+check counter E5/transform.family4 verdict=PASS expected=> 0 actual=73
+check counter E5/transform.family5 verdict=PASS expected=> 0 actual=8655
+check counter E5/transform.family6 verdict=PASS expected=> 0 actual=22
+check coverage.fixture E5/S-COUNT verdict=PASS expected=covered*1000 >= 999*L actual=4194304/4194304 q24=16777216
+check coverage.fixture E5/S-GRAD verdict=PASS expected=covered*1000 >= 999*L actual=4194304/4194304 q24=16777216
+check coverage.fixture E5/S-GRAM verdict=PASS expected=covered*1000 >= 999*L actual=4194304/4194304 q24=16777216
+check coverage.fixture E5/S-LFSR verdict=PASS expected=covered*1000 >= 999*L actual=4194304/4194304 q24=16777216
+check coverage.fixture E5/S-MIX verdict=PASS expected=covered*1000 >= 999*L actual=4194304/4194304 q24=16777216
+check coverage.fixture E5/S-TEXT verdict=PASS expected=covered*1000 >= 999*L actual=4194304/4194304 q24=16777216
+check coverage.fixture E5/S-TILE verdict=PASS expected=covered*1000 >= 999*L actual=4194304/4194304 q24=16777216
+check coverage.fixture E5/S-ZERO verdict=PASS expected=covered*1000 >= 999*L actual=4194304/4194304 q24=16777216
+check determinism.fixture E5/S-CODED verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-COUNT verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-0 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-1 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-2 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-3 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-4095 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-4096 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-4097 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-63 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-64 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-65 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-7 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-ALT verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-EDGE-FF verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-GRAD verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-GRAM verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-LFSR verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-MIX verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RAND-0 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RAND-1 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RAND-2 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RAND-3 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RAND-4 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RAND-5 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RAND-6 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RAND-7 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RAND-8 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RAND-9 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-RANDCO verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-TEXT verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-TILE verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-TRAP-AFFINE verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-TRAP-BLOCK16 verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-TRAP-LFSR verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-TRAP-SHIFT verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-TRAP-TILE verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check determinism.fixture E5/S-ZERO verdict=PASS expected=identical sorted keys across 4 runs actual=identical
+check discover.run_count E5/S-CODED verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-COUNT verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-0 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-1 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-2 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-3 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-4095 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-4096 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-4097 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-63 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-64 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-65 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-7 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-ALT verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-EDGE-FF verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-GRAD verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-GRAM verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-LFSR verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-MIX verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RAND-0 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RAND-1 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RAND-2 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RAND-3 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RAND-4 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RAND-5 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RAND-6 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RAND-7 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RAND-8 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RAND-9 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-RANDCO verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-TEXT verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-TILE verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-TRAP-AFFINE verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-TRAP-BLOCK16 verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-TRAP-LFSR verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-TRAP-SHIFT verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-TRAP-TILE verdict=PASS expected=4 actual=4
+check discover.run_count E5/S-ZERO verdict=PASS expected=4 actual=4
+check discover.runs E5/S-CODED verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-COUNT verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-0 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-1 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-2 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-3 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-4095 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-4096 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-4097 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-63 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-64 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-65 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-7 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-ALT verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-EDGE-FF verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-GRAD verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-GRAM verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-LFSR verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-MIX verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RAND-0 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RAND-1 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RAND-2 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RAND-3 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RAND-4 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RAND-5 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RAND-6 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RAND-7 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RAND-8 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RAND-9 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-RANDCO verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-TEXT verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-TILE verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-TRAP-AFFINE verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-TRAP-BLOCK16 verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-TRAP-LFSR verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-TRAP-SHIFT verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-TRAP-TILE verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check discover.runs E5/S-ZERO verdict=PASS expected=4 runs (1,1,4,4 threads) actual=4 ok
+check isolation E5-G/all-verified verdict=PASS expected=0 actual=0
+check isolation E5-G/no-klass verdict=PASS expected=0 actual=0
+check precondition E5-G/C12 verdict=PASS expected=all PASS actual=PASS
+check precondition E5-G/C13 verdict=PASS expected=all PASS actual=PASS
+check precondition E5-G/C14 verdict=PASS expected=all PASS actual=PASS
+check precondition E5-G/C15 verdict=PASS expected=all PASS actual=PASS
+check precondition E5-G/E0-G verdict=PASS expected=all PASS actual=PASS
+check precondition E5-G/E1-G verdict=PASS expected=all PASS actual=PASS
+check precondition E5-G/E2-G verdict=PASS expected=all PASS actual=PASS
+check precondition E5-G/E4-G verdict=PASS expected=all PASS actual=PASS
+check precondition E5-G/H3 verdict=PASS expected=all PASS actual=PASS
+check precondition E5-G/H3-oracle verdict=PASS expected=header + internal header present actual=present
+check precondition E5-G/no-E3-E6-E7 verdict=PASS expected=no downstream source in Makefile.e5 actual=absent
+check trap.fixture E5/S-TRAP-AFFINE verdict=PASS expected=0 false candidates actual=0 false
+check trap.fixture E5/S-TRAP-BLOCK16 verdict=PASS expected=0 false candidates actual=0 false
+check trap.fixture E5/S-TRAP-LFSR verdict=PASS expected=0 false candidates actual=0 false
+check trap.fixture E5/S-TRAP-SHIFT verdict=PASS expected=0 false candidates actual=0 false
+check trap.fixture E5/S-TRAP-TILE verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-CODED verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-COUNT verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-0 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-1 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-2 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-3 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-4095 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-4096 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-4097 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-63 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-64 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-65 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-7 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-ALT verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-EDGE-FF verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-GRAD verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-GRAM verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-LFSR verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-MIX verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RAND-0 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RAND-1 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RAND-2 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RAND-3 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RAND-4 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RAND-5 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RAND-6 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RAND-7 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RAND-8 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RAND-9 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-RANDCO verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-TEXT verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-TILE verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-TRAP-AFFINE verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-TRAP-BLOCK16 verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-TRAP-LFSR verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-TRAP-SHIFT verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-TRAP-TILE verdict=PASS expected=0 false candidates actual=0 false
+check verify.fixture E5/S-ZERO verdict=PASS expected=0 false candidates actual=0 false

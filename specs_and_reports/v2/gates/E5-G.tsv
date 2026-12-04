@@ -1,0 +1,248 @@
+check	corpus	item_id	input_sha256	expected	actual	verdict	log
+budget.determinism	E5	S-BUDGET-GRAM	c9a3695d8510f9adbca3c481cd6a0057fccc83cb0cb62beb9ecdfb763b16038d	identical candidate set at 1 and 4 threads	identical	PASS	64 candidates
+budget.determinism	E5	S-BUDGET-TILE	cce9153d33c23ccb5994b0e6278779f86b12d00582fa2cb07c24e79de26b7c3f	identical candidate set at 1 and 4 threads	identical	PASS	64 candidates
+budget.fixture	E5	S-BUDGET-GRAM	c9a3695d8510f9adbca3c481cd6a0057fccc83cb0cb62beb9ecdfb763b16038d	terminates within a 1 KiB grammar budget and a 64-candidate cap	Ok, 64 candidates, threads=1	PASS	no partial, unverified, or crashing result (E5-I9)
+budget.fixture	E5	S-BUDGET-GRAM	c9a3695d8510f9adbca3c481cd6a0057fccc83cb0cb62beb9ecdfb763b16038d	terminates within a 1 KiB grammar budget and a 64-candidate cap	Ok, 64 candidates, threads=4	PASS	no partial, unverified, or crashing result (E5-I9)
+budget.fixture	E5	S-BUDGET-TILE	cce9153d33c23ccb5994b0e6278779f86b12d00582fa2cb07c24e79de26b7c3f	terminates within a 1 KiB grammar budget and a 64-candidate cap	Ok, 64 candidates, threads=1	PASS	no partial, unverified, or crashing result (E5-I9)
+budget.fixture	E5	S-BUDGET-TILE	cce9153d33c23ccb5994b0e6278779f86b12d00582fa2cb07c24e79de26b7c3f	terminates within a 1 KiB grammar budget and a 64-candidate cap	Ok, 64 candidates, threads=4	PASS	no partial, unverified, or crashing result (E5-I9)
+corpus.regions	E5	S-CODED	032a8797753df38fa6359f7238ac53950db969ae7bf642d926ee02dce7a59176	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-COUNT	c03df323faa6c66877181d57f67ec9ff9191307405232d9f81a4b65f773a154f	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	regions partition the fixture	0 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-1	8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1	regions partition the fixture	1 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-2	ad656a34c2e353ebd9b3c45ff2d5f314462d5f8b4ae580cf04c56320dec6dc14	regions partition the fixture	2 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-3	36dedcc99cb2171977626f6ec6d31bafe2ed36f0d41c9e90869fce8445979ba1	regions partition the fixture	3 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-4095	d0142a240e57344a80bc47ef5f38825bce46d97318ed84ac019be45a05db797f	regions partition the fixture	4095 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-4096	1f3ade85f843a6aed52dcece6abce1d3944acf7afea638feaf0046515823b2bb	regions partition the fixture	4096 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-4097	a2011084c9785281ccb04aed4e3137c0ee46bd167f48fccae160e40745bf8d75	regions partition the fixture	4097 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-63	52cc891fed7e5919a3c423f654a16172ec1d4be3fcfbcaeb57a2b03d0d3cab33	regions partition the fixture	63 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-64	fb3332df2690b8c0902ae34239d720d4c6efb695c5f19b8eb8fb003245476919	regions partition the fixture	64 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-65	421faf3e93563c79c9f99c24b5845a9b26d3b1f262ac8b06097fee1ecf25ab1b	regions partition the fixture	65 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-7	e98d72cbb240e99b861877c9b79c4cb181e11f402f2f60e94db37c0b728e07aa	regions partition the fixture	7 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-ALT	c51c57ce9fee12d82d1a80a88972d04bfb0bf44f54b6a9e78ee3f2618cb447c3	regions partition the fixture	4097 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-EDGE-FF	ea9c097317ba6d33927a94480040f58d128b94831dfb1873a31bf50b305acab1	regions partition the fixture	4097 bytes in 1 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-GRAD	2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-GRAM	c9a3695d8510f9adbca3c481cd6a0057fccc83cb0cb62beb9ecdfb763b16038d	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-LFSR	47c0591819bc661f3a0a03c79b73143f02e0b4599b2d542032fcad48cc6133fb	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-MIX	36609f971b4b05bd86c80d9145ed8af440a739b95921ab9232cd35a1a1756e9a	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RAND-0	3ee0b9c7a08dc811f732940c1e73694dcd61b6414040064fb41db5738e6c1510	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RAND-1	7df98f50d35b26c8d4bc4e3ad06066e2335de316837317c2404c56685b24e6fa	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RAND-2	13d2e2280e168e6c313081e2acf1c63e248fba3fc260e99861711245b00faa35	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RAND-3	e4cbecaf286a6342dfa21ca7f43def54dca16fa3ad4d00cc1f21e77fdac4c98d	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RAND-4	0886d990730b2e0246e25921e7694c4ca350c210df2223e40e72e9b2d92f7ca2	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RAND-5	a102da39ec40674eb6c25353a6aef2358712fbd4fff0ae094c8e6e1863883c5d	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RAND-6	24a9cc5c276e4defff572356f8225525e8c1589f4a4e150862a2d9f85726a123	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RAND-7	2be98f8b64f398419807f511c24d2e28af3c59754298fe0a956e32d6ef22a2bc	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RAND-8	3602e6f61970d66c887f8f3234e8571356546becc9c83e3770f8b0ab8b789eac	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RAND-9	5c523ef29ae1beed059cee30c561069c0ef43e899f1b8bb021859225b459fad3	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-RANDCO	4d4ff6794e3d14e93adc29a0fe281c97b27eb9d6326ba1d173baedf09770314e	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-TEXT	1e36b1690b9eb92aa22221001329e975ee2367d7ecf4d5a89ab75d020a198555	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-TILE	cce9153d33c23ccb5994b0e6278779f86b12d00582fa2cb07c24e79de26b7c3f	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-TRAP-AFFINE	adc7e5b2a6cbede191367f4451e35bf461cfb9a22a392995d286be9419881dd6	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-TRAP-BLOCK16	474b004d0c4b47ac403341d971499e8dc4c980035313b571ddbea25ddfddd04c	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-TRAP-LFSR	3281a0f566518ad2113bd729033f55ebac1427625fe702ea5a029bec4398b77c	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-TRAP-SHIFT	c51c5b59d99231d00b7ba10ce3193157b8d984bb280ebb3319a09c78bb108c6e	regions partition the fixture	1048576 bytes in 16 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-TRAP-TILE	53507f454de79d00daad16ce20ea0902ce16bfae8b70af92654d970f81e83faa	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.regions	E5	S-ZERO	bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8	regions partition the fixture	4194304 bytes in 64 regions	PASS	E4 segment-tree frontier (reading C2)
+corpus.sha256	E5	all	-	hashed	38 fixtures	PASS	every fixture hashed with the frozen E1 SHA-256
+counter	E5	budget.overflow	-	> 0	29	PASS	a ledger stop was recorded
+counter	E5	candidate.dropped	-	> 0	26225	PASS	proposals dropped by verification
+counter	E5	generator.family0	-	> 0	21	PASS	Zero
+counter	E5	generator.family1	-	> 0	121	PASS	periodic tile
+counter	E5	generator.family2	-	> 0	18	PASS	Lfsr
+counter	E5	generator.family3	-	> 0	22	PASS	Affine
+counter	E5	generator.family4	-	> 0	25439	PASS	Predictor
+counter	E5	generator.family5	-	> 0	398	PASS	grammar stream
+counter	E5	grammar.bitplane_attempt	-	> 0	7904	PASS	bit planes induced
+counter	E5	grammar.bitplane_discard	-	> 0	4012	PASS	bit-plane rules discarded with a structural reason
+counter	E5	grammar.bitplane_success	-	> 0	26	PASS	Grammar family 1 candidates
+counter	E5	grammar.byte_rule	-	> 0	25899	PASS	byte rules C12 induced
+counter	E5	grammar.candidates_verified	-	> 0	179986	PASS	grammar candidates C12 verified before its candidate cap
+counter	E5	grammar.returned_family0	-	> 0	12557	PASS	Grammar family 0 candidates in the returned set
+counter	E5	grammar.returned_family2	-	> 0	39749	PASS	Grammar family 2 candidates in the returned set
+counter	E5	index.exact_hit	-	> 0	542	PASS	C15 exact duplicates proposed
+counter	E5	index.near_hit	-	> 0	2115	PASS	C15 near duplicates proposed
+counter	E5	transform.family0	-	> 0	4729	PASS	transpose / stride reshape
+counter	E5	transform.family1	-	> 0	109	PASS	endianness / bit reversal
+counter	E5	transform.family2	-	> 0	322	PASS	inversion / rotation
+counter	E5	transform.family3	-	> 0	24	PASS	whole-segment reversal
+counter	E5	transform.family4	-	> 0	73	PASS	XOR against reference
+counter	E5	transform.family5	-	> 0	8655	PASS	delta / predictor residual
+counter	E5	transform.family6	-	> 0	22	PASS	alignment / long exact match
+coverage.fixture	E5	S-COUNT	c03df323faa6c66877181d57f67ec9ff9191307405232d9f81a4b65f773a154f	covered*1000 >= 999*L	4194304/4194304 q24=16777216	PASS	§4.5 interval union over structural roots
+coverage.fixture	E5	S-GRAD	2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e	covered*1000 >= 999*L	4194304/4194304 q24=16777216	PASS	§4.5 interval union over structural roots
+coverage.fixture	E5	S-GRAM	c9a3695d8510f9adbca3c481cd6a0057fccc83cb0cb62beb9ecdfb763b16038d	covered*1000 >= 999*L	4194304/4194304 q24=16777216	PASS	§4.5 interval union over structural roots
+coverage.fixture	E5	S-LFSR	47c0591819bc661f3a0a03c79b73143f02e0b4599b2d542032fcad48cc6133fb	covered*1000 >= 999*L	4194304/4194304 q24=16777216	PASS	§4.5 interval union over structural roots
+coverage.fixture	E5	S-MIX	36609f971b4b05bd86c80d9145ed8af440a739b95921ab9232cd35a1a1756e9a	covered*1000 >= 999*L	4194304/4194304 q24=16777216	PASS	§4.5 interval union over structural roots
+coverage.fixture	E5	S-TEXT	1e36b1690b9eb92aa22221001329e975ee2367d7ecf4d5a89ab75d020a198555	covered*1000 >= 999*L	4194304/4194304 q24=16777216	PASS	§4.5 interval union over structural roots
+coverage.fixture	E5	S-TILE	cce9153d33c23ccb5994b0e6278779f86b12d00582fa2cb07c24e79de26b7c3f	covered*1000 >= 999*L	4194304/4194304 q24=16777216	PASS	§4.5 interval union over structural roots
+coverage.fixture	E5	S-ZERO	bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8	covered*1000 >= 999*L	4194304/4194304 q24=16777216	PASS	§4.5 interval union over structural roots
+determinism.fixture	E5	S-CODED	032a8797753df38fa6359f7238ac53950db969ae7bf642d926ee02dce7a59176	identical sorted keys across 4 runs	identical	PASS	1442 candidates
+determinism.fixture	E5	S-COUNT	c03df323faa6c66877181d57f67ec9ff9191307405232d9f81a4b65f773a154f	identical sorted keys across 4 runs	identical	PASS	1458 candidates
+determinism.fixture	E5	S-EDGE-0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	identical sorted keys across 4 runs	identical	PASS	0 candidates
+determinism.fixture	E5	S-EDGE-1	8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1	identical sorted keys across 4 runs	identical	PASS	11 candidates
+determinism.fixture	E5	S-EDGE-2	ad656a34c2e353ebd9b3c45ff2d5f314462d5f8b4ae580cf04c56320dec6dc14	identical sorted keys across 4 runs	identical	PASS	16 candidates
+determinism.fixture	E5	S-EDGE-3	36dedcc99cb2171977626f6ec6d31bafe2ed36f0d41c9e90869fce8445979ba1	identical sorted keys across 4 runs	identical	PASS	16 candidates
+determinism.fixture	E5	S-EDGE-4095	d0142a240e57344a80bc47ef5f38825bce46d97318ed84ac019be45a05db797f	identical sorted keys across 4 runs	identical	PASS	530 candidates
+determinism.fixture	E5	S-EDGE-4096	1f3ade85f843a6aed52dcece6abce1d3944acf7afea638feaf0046515823b2bb	identical sorted keys across 4 runs	identical	PASS	530 candidates
+determinism.fixture	E5	S-EDGE-4097	a2011084c9785281ccb04aed4e3137c0ee46bd167f48fccae160e40745bf8d75	identical sorted keys across 4 runs	identical	PASS	534 candidates
+determinism.fixture	E5	S-EDGE-63	52cc891fed7e5919a3c423f654a16172ec1d4be3fcfbcaeb57a2b03d0d3cab33	identical sorted keys across 4 runs	identical	PASS	256 candidates
+determinism.fixture	E5	S-EDGE-64	fb3332df2690b8c0902ae34239d720d4c6efb695c5f19b8eb8fb003245476919	identical sorted keys across 4 runs	identical	PASS	260 candidates
+determinism.fixture	E5	S-EDGE-65	421faf3e93563c79c9f99c24b5845a9b26d3b1f262ac8b06097fee1ecf25ab1b	identical sorted keys across 4 runs	identical	PASS	264 candidates
+determinism.fixture	E5	S-EDGE-7	e98d72cbb240e99b861877c9b79c4cb181e11f402f2f60e94db37c0b728e07aa	identical sorted keys across 4 runs	identical	PASS	33 candidates
+determinism.fixture	E5	S-EDGE-ALT	c51c57ce9fee12d82d1a80a88972d04bfb0bf44f54b6a9e78ee3f2618cb447c3	identical sorted keys across 4 runs	identical	PASS	318 candidates
+determinism.fixture	E5	S-EDGE-FF	ea9c097317ba6d33927a94480040f58d128b94831dfb1873a31bf50b305acab1	identical sorted keys across 4 runs	identical	PASS	319 candidates
+determinism.fixture	E5	S-GRAD	2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e	identical sorted keys across 4 runs	identical	PASS	1462 candidates
+determinism.fixture	E5	S-GRAM	c9a3695d8510f9adbca3c481cd6a0057fccc83cb0cb62beb9ecdfb763b16038d	identical sorted keys across 4 runs	identical	PASS	1435 candidates
+determinism.fixture	E5	S-LFSR	47c0591819bc661f3a0a03c79b73143f02e0b4599b2d542032fcad48cc6133fb	identical sorted keys across 4 runs	identical	PASS	6012 candidates
+determinism.fixture	E5	S-MIX	36609f971b4b05bd86c80d9145ed8af440a739b95921ab9232cd35a1a1756e9a	identical sorted keys across 4 runs	identical	PASS	1900 candidates
+determinism.fixture	E5	S-RAND-0	3ee0b9c7a08dc811f732940c1e73694dcd61b6414040064fb41db5738e6c1510	identical sorted keys across 4 runs	identical	PASS	5649 candidates
+determinism.fixture	E5	S-RAND-1	7df98f50d35b26c8d4bc4e3ad06066e2335de316837317c2404c56685b24e6fa	identical sorted keys across 4 runs	identical	PASS	5696 candidates
+determinism.fixture	E5	S-RAND-2	13d2e2280e168e6c313081e2acf1c63e248fba3fc260e99861711245b00faa35	identical sorted keys across 4 runs	identical	PASS	5679 candidates
+determinism.fixture	E5	S-RAND-3	e4cbecaf286a6342dfa21ca7f43def54dca16fa3ad4d00cc1f21e77fdac4c98d	identical sorted keys across 4 runs	identical	PASS	5658 candidates
+determinism.fixture	E5	S-RAND-4	0886d990730b2e0246e25921e7694c4ca350c210df2223e40e72e9b2d92f7ca2	identical sorted keys across 4 runs	identical	PASS	5671 candidates
+determinism.fixture	E5	S-RAND-5	a102da39ec40674eb6c25353a6aef2358712fbd4fff0ae094c8e6e1863883c5d	identical sorted keys across 4 runs	identical	PASS	5657 candidates
+determinism.fixture	E5	S-RAND-6	24a9cc5c276e4defff572356f8225525e8c1589f4a4e150862a2d9f85726a123	identical sorted keys across 4 runs	identical	PASS	5645 candidates
+determinism.fixture	E5	S-RAND-7	2be98f8b64f398419807f511c24d2e28af3c59754298fe0a956e32d6ef22a2bc	identical sorted keys across 4 runs	identical	PASS	5635 candidates
+determinism.fixture	E5	S-RAND-8	3602e6f61970d66c887f8f3234e8571356546becc9c83e3770f8b0ab8b789eac	identical sorted keys across 4 runs	identical	PASS	5586 candidates
+determinism.fixture	E5	S-RAND-9	5c523ef29ae1beed059cee30c561069c0ef43e899f1b8bb021859225b459fad3	identical sorted keys across 4 runs	identical	PASS	5662 candidates
+determinism.fixture	E5	S-RANDCO	4d4ff6794e3d14e93adc29a0fe281c97b27eb9d6326ba1d173baedf09770314e	identical sorted keys across 4 runs	identical	PASS	1903 candidates
+determinism.fixture	E5	S-TEXT	1e36b1690b9eb92aa22221001329e975ee2367d7ecf4d5a89ab75d020a198555	identical sorted keys across 4 runs	identical	PASS	1354 candidates
+determinism.fixture	E5	S-TILE	cce9153d33c23ccb5994b0e6278779f86b12d00582fa2cb07c24e79de26b7c3f	identical sorted keys across 4 runs	identical	PASS	1372 candidates
+determinism.fixture	E5	S-TRAP-AFFINE	adc7e5b2a6cbede191367f4451e35bf461cfb9a22a392995d286be9419881dd6	identical sorted keys across 4 runs	identical	PASS	1459 candidates
+determinism.fixture	E5	S-TRAP-BLOCK16	474b004d0c4b47ac403341d971499e8dc4c980035313b571ddbea25ddfddd04c	identical sorted keys across 4 runs	identical	PASS	1520 candidates
+determinism.fixture	E5	S-TRAP-LFSR	3281a0f566518ad2113bd729033f55ebac1427625fe702ea5a029bec4398b77c	identical sorted keys across 4 runs	identical	PASS	6012 candidates
+determinism.fixture	E5	S-TRAP-SHIFT	c51c5b59d99231d00b7ba10ce3193157b8d984bb280ebb3319a09c78bb108c6e	identical sorted keys across 4 runs	identical	PASS	1379 candidates
+determinism.fixture	E5	S-TRAP-TILE	53507f454de79d00daad16ce20ea0902ce16bfae8b70af92654d970f81e83faa	identical sorted keys across 4 runs	identical	PASS	1373 candidates
+determinism.fixture	E5	S-ZERO	bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8	identical sorted keys across 4 runs	identical	PASS	1791 candidates
+discover.run_count	E5	S-CODED	032a8797753df38fa6359f7238ac53950db969ae7bf642d926ee02dce7a59176	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-COUNT	c03df323faa6c66877181d57f67ec9ff9191307405232d9f81a4b65f773a154f	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-1	8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-2	ad656a34c2e353ebd9b3c45ff2d5f314462d5f8b4ae580cf04c56320dec6dc14	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-3	36dedcc99cb2171977626f6ec6d31bafe2ed36f0d41c9e90869fce8445979ba1	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-4095	d0142a240e57344a80bc47ef5f38825bce46d97318ed84ac019be45a05db797f	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-4096	1f3ade85f843a6aed52dcece6abce1d3944acf7afea638feaf0046515823b2bb	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-4097	a2011084c9785281ccb04aed4e3137c0ee46bd167f48fccae160e40745bf8d75	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-63	52cc891fed7e5919a3c423f654a16172ec1d4be3fcfbcaeb57a2b03d0d3cab33	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-64	fb3332df2690b8c0902ae34239d720d4c6efb695c5f19b8eb8fb003245476919	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-65	421faf3e93563c79c9f99c24b5845a9b26d3b1f262ac8b06097fee1ecf25ab1b	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-7	e98d72cbb240e99b861877c9b79c4cb181e11f402f2f60e94db37c0b728e07aa	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-ALT	c51c57ce9fee12d82d1a80a88972d04bfb0bf44f54b6a9e78ee3f2618cb447c3	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-EDGE-FF	ea9c097317ba6d33927a94480040f58d128b94831dfb1873a31bf50b305acab1	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-GRAD	2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-GRAM	c9a3695d8510f9adbca3c481cd6a0057fccc83cb0cb62beb9ecdfb763b16038d	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-LFSR	47c0591819bc661f3a0a03c79b73143f02e0b4599b2d542032fcad48cc6133fb	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-MIX	36609f971b4b05bd86c80d9145ed8af440a739b95921ab9232cd35a1a1756e9a	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RAND-0	3ee0b9c7a08dc811f732940c1e73694dcd61b6414040064fb41db5738e6c1510	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RAND-1	7df98f50d35b26c8d4bc4e3ad06066e2335de316837317c2404c56685b24e6fa	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RAND-2	13d2e2280e168e6c313081e2acf1c63e248fba3fc260e99861711245b00faa35	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RAND-3	e4cbecaf286a6342dfa21ca7f43def54dca16fa3ad4d00cc1f21e77fdac4c98d	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RAND-4	0886d990730b2e0246e25921e7694c4ca350c210df2223e40e72e9b2d92f7ca2	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RAND-5	a102da39ec40674eb6c25353a6aef2358712fbd4fff0ae094c8e6e1863883c5d	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RAND-6	24a9cc5c276e4defff572356f8225525e8c1589f4a4e150862a2d9f85726a123	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RAND-7	2be98f8b64f398419807f511c24d2e28af3c59754298fe0a956e32d6ef22a2bc	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RAND-8	3602e6f61970d66c887f8f3234e8571356546becc9c83e3770f8b0ab8b789eac	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RAND-9	5c523ef29ae1beed059cee30c561069c0ef43e899f1b8bb021859225b459fad3	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-RANDCO	4d4ff6794e3d14e93adc29a0fe281c97b27eb9d6326ba1d173baedf09770314e	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-TEXT	1e36b1690b9eb92aa22221001329e975ee2367d7ecf4d5a89ab75d020a198555	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-TILE	cce9153d33c23ccb5994b0e6278779f86b12d00582fa2cb07c24e79de26b7c3f	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-TRAP-AFFINE	adc7e5b2a6cbede191367f4451e35bf461cfb9a22a392995d286be9419881dd6	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-TRAP-BLOCK16	474b004d0c4b47ac403341d971499e8dc4c980035313b571ddbea25ddfddd04c	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-TRAP-LFSR	3281a0f566518ad2113bd729033f55ebac1427625fe702ea5a029bec4398b77c	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-TRAP-SHIFT	c51c5b59d99231d00b7ba10ce3193157b8d984bb280ebb3319a09c78bb108c6e	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-TRAP-TILE	53507f454de79d00daad16ce20ea0902ce16bfae8b70af92654d970f81e83faa	4	4	PASS	§12.4 step 3
+discover.run_count	E5	S-ZERO	bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8	4	4	PASS	§12.4 step 3
+discover.runs	E5	S-CODED	032a8797753df38fa6359f7238ac53950db969ae7bf642d926ee02dce7a59176	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-COUNT	c03df323faa6c66877181d57f67ec9ff9191307405232d9f81a4b65f773a154f	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-1	8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-2	ad656a34c2e353ebd9b3c45ff2d5f314462d5f8b4ae580cf04c56320dec6dc14	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-3	36dedcc99cb2171977626f6ec6d31bafe2ed36f0d41c9e90869fce8445979ba1	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-4095	d0142a240e57344a80bc47ef5f38825bce46d97318ed84ac019be45a05db797f	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-4096	1f3ade85f843a6aed52dcece6abce1d3944acf7afea638feaf0046515823b2bb	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-4097	a2011084c9785281ccb04aed4e3137c0ee46bd167f48fccae160e40745bf8d75	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-63	52cc891fed7e5919a3c423f654a16172ec1d4be3fcfbcaeb57a2b03d0d3cab33	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-64	fb3332df2690b8c0902ae34239d720d4c6efb695c5f19b8eb8fb003245476919	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-65	421faf3e93563c79c9f99c24b5845a9b26d3b1f262ac8b06097fee1ecf25ab1b	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-7	e98d72cbb240e99b861877c9b79c4cb181e11f402f2f60e94db37c0b728e07aa	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-ALT	c51c57ce9fee12d82d1a80a88972d04bfb0bf44f54b6a9e78ee3f2618cb447c3	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-EDGE-FF	ea9c097317ba6d33927a94480040f58d128b94831dfb1873a31bf50b305acab1	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-GRAD	2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-GRAM	c9a3695d8510f9adbca3c481cd6a0057fccc83cb0cb62beb9ecdfb763b16038d	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-LFSR	47c0591819bc661f3a0a03c79b73143f02e0b4599b2d542032fcad48cc6133fb	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-MIX	36609f971b4b05bd86c80d9145ed8af440a739b95921ab9232cd35a1a1756e9a	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RAND-0	3ee0b9c7a08dc811f732940c1e73694dcd61b6414040064fb41db5738e6c1510	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RAND-1	7df98f50d35b26c8d4bc4e3ad06066e2335de316837317c2404c56685b24e6fa	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RAND-2	13d2e2280e168e6c313081e2acf1c63e248fba3fc260e99861711245b00faa35	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RAND-3	e4cbecaf286a6342dfa21ca7f43def54dca16fa3ad4d00cc1f21e77fdac4c98d	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RAND-4	0886d990730b2e0246e25921e7694c4ca350c210df2223e40e72e9b2d92f7ca2	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RAND-5	a102da39ec40674eb6c25353a6aef2358712fbd4fff0ae094c8e6e1863883c5d	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RAND-6	24a9cc5c276e4defff572356f8225525e8c1589f4a4e150862a2d9f85726a123	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RAND-7	2be98f8b64f398419807f511c24d2e28af3c59754298fe0a956e32d6ef22a2bc	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RAND-8	3602e6f61970d66c887f8f3234e8571356546becc9c83e3770f8b0ab8b789eac	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RAND-9	5c523ef29ae1beed059cee30c561069c0ef43e899f1b8bb021859225b459fad3	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-RANDCO	4d4ff6794e3d14e93adc29a0fe281c97b27eb9d6326ba1d173baedf09770314e	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-TEXT	1e36b1690b9eb92aa22221001329e975ee2367d7ecf4d5a89ab75d020a198555	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-TILE	cce9153d33c23ccb5994b0e6278779f86b12d00582fa2cb07c24e79de26b7c3f	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-TRAP-AFFINE	adc7e5b2a6cbede191367f4451e35bf461cfb9a22a392995d286be9419881dd6	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-TRAP-BLOCK16	474b004d0c4b47ac403341d971499e8dc4c980035313b571ddbea25ddfddd04c	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-TRAP-LFSR	3281a0f566518ad2113bd729033f55ebac1427625fe702ea5a029bec4398b77c	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-TRAP-SHIFT	c51c5b59d99231d00b7ba10ce3193157b8d984bb280ebb3319a09c78bb108c6e	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-TRAP-TILE	53507f454de79d00daad16ce20ea0902ce16bfae8b70af92654d970f81e83faa	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+discover.runs	E5	S-ZERO	bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8	4 runs (1,1,4,4 threads)	4 ok	PASS	effort 5, §4.3 ledger
+isolation	E5-G	all-verified	-	0	0	PASS	every returned candidate has verified=true
+isolation	E5-G	no-klass	-	0	0	PASS	E5 never assigns an atom klass (E5-I11)
+precondition	E5-G	C12	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/C12-GRAMMAR.tsv: 91 PASS rows
+precondition	E5-G	C13	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/C13-TRANSFORM.tsv: 172 PASS rows
+precondition	E5-G	C14	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/C14-GENERATE.tsv: 232 PASS rows
+precondition	E5-G	C15	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/C15-INDEX.tsv: 60 PASS rows
+precondition	E5-G	E0-G	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/E0-G.tsv: 3 PASS rows
+precondition	E5-G	E1-G	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/E1-G.tsv: 6586 PASS rows
+precondition	E5-G	E2-G	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/E2-G.tsv: 89729 PASS rows
+precondition	E5-G	E4-G	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/E4-G.tsv: 468 PASS rows
+precondition	E5-G	H3	-	all PASS	PASS	PASS	specs_and_reports/v2/gates/H3-ORACLE.tsv: 18 PASS rows
+precondition	E5-G	H3-oracle	-	header + internal header present	present	PASS	harness/oracle is E5-G's independent evaluator
+precondition	E5-G	no-E3-E6-E7	-	no downstream source in Makefile.e5	absent	PASS	E5 links E1/E2/E4 + C12-C15 + H3 only
+trap.fixture	E5	S-TRAP-AFFINE	adc7e5b2a6cbede191367f4451e35bf461cfb9a22a392995d286be9419881dd6	0 false candidates	0 false	PASS	adversarial near-miss; absence allowed, wrongness not
+trap.fixture	E5	S-TRAP-BLOCK16	474b004d0c4b47ac403341d971499e8dc4c980035313b571ddbea25ddfddd04c	0 false candidates	0 false	PASS	adversarial near-miss; absence allowed, wrongness not
+trap.fixture	E5	S-TRAP-LFSR	3281a0f566518ad2113bd729033f55ebac1427625fe702ea5a029bec4398b77c	0 false candidates	0 false	PASS	adversarial near-miss; absence allowed, wrongness not
+trap.fixture	E5	S-TRAP-SHIFT	c51c5b59d99231d00b7ba10ce3193157b8d984bb280ebb3319a09c78bb108c6e	0 false candidates	0 false	PASS	adversarial near-miss; absence allowed, wrongness not
+trap.fixture	E5	S-TRAP-TILE	53507f454de79d00daad16ce20ea0902ce16bfae8b70af92654d970f81e83faa	0 false candidates	0 false	PASS	adversarial near-miss; absence allowed, wrongness not
+verify.fixture	E5	S-CODED	032a8797753df38fa6359f7238ac53950db969ae7bf642d926ee02dce7a59176	0 false candidates	0 false	PASS	1442 verified with H3
+verify.fixture	E5	S-COUNT	c03df323faa6c66877181d57f67ec9ff9191307405232d9f81a4b65f773a154f	0 false candidates	0 false	PASS	1458 verified with H3
+verify.fixture	E5	S-EDGE-0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0 false candidates	0 false	PASS	0 verified with H3
+verify.fixture	E5	S-EDGE-1	8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1	0 false candidates	0 false	PASS	11 verified with H3
+verify.fixture	E5	S-EDGE-2	ad656a34c2e353ebd9b3c45ff2d5f314462d5f8b4ae580cf04c56320dec6dc14	0 false candidates	0 false	PASS	16 verified with H3
+verify.fixture	E5	S-EDGE-3	36dedcc99cb2171977626f6ec6d31bafe2ed36f0d41c9e90869fce8445979ba1	0 false candidates	0 false	PASS	16 verified with H3
+verify.fixture	E5	S-EDGE-4095	d0142a240e57344a80bc47ef5f38825bce46d97318ed84ac019be45a05db797f	0 false candidates	0 false	PASS	530 verified with H3
+verify.fixture	E5	S-EDGE-4096	1f3ade85f843a6aed52dcece6abce1d3944acf7afea638feaf0046515823b2bb	0 false candidates	0 false	PASS	530 verified with H3
+verify.fixture	E5	S-EDGE-4097	a2011084c9785281ccb04aed4e3137c0ee46bd167f48fccae160e40745bf8d75	0 false candidates	0 false	PASS	534 verified with H3
+verify.fixture	E5	S-EDGE-63	52cc891fed7e5919a3c423f654a16172ec1d4be3fcfbcaeb57a2b03d0d3cab33	0 false candidates	0 false	PASS	256 verified with H3
+verify.fixture	E5	S-EDGE-64	fb3332df2690b8c0902ae34239d720d4c6efb695c5f19b8eb8fb003245476919	0 false candidates	0 false	PASS	260 verified with H3
+verify.fixture	E5	S-EDGE-65	421faf3e93563c79c9f99c24b5845a9b26d3b1f262ac8b06097fee1ecf25ab1b	0 false candidates	0 false	PASS	264 verified with H3
+verify.fixture	E5	S-EDGE-7	e98d72cbb240e99b861877c9b79c4cb181e11f402f2f60e94db37c0b728e07aa	0 false candidates	0 false	PASS	33 verified with H3
+verify.fixture	E5	S-EDGE-ALT	c51c57ce9fee12d82d1a80a88972d04bfb0bf44f54b6a9e78ee3f2618cb447c3	0 false candidates	0 false	PASS	318 verified with H3
+verify.fixture	E5	S-EDGE-FF	ea9c097317ba6d33927a94480040f58d128b94831dfb1873a31bf50b305acab1	0 false candidates	0 false	PASS	319 verified with H3
+verify.fixture	E5	S-GRAD	2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e	0 false candidates	0 false	PASS	1462 verified with H3
+verify.fixture	E5	S-GRAM	c9a3695d8510f9adbca3c481cd6a0057fccc83cb0cb62beb9ecdfb763b16038d	0 false candidates	0 false	PASS	1435 verified with H3
+verify.fixture	E5	S-LFSR	47c0591819bc661f3a0a03c79b73143f02e0b4599b2d542032fcad48cc6133fb	0 false candidates	0 false	PASS	6012 verified with H3
+verify.fixture	E5	S-MIX	36609f971b4b05bd86c80d9145ed8af440a739b95921ab9232cd35a1a1756e9a	0 false candidates	0 false	PASS	1900 verified with H3
+verify.fixture	E5	S-RAND-0	3ee0b9c7a08dc811f732940c1e73694dcd61b6414040064fb41db5738e6c1510	0 false candidates	0 false	PASS	5649 verified with H3
+verify.fixture	E5	S-RAND-1	7df98f50d35b26c8d4bc4e3ad06066e2335de316837317c2404c56685b24e6fa	0 false candidates	0 false	PASS	5696 verified with H3
+verify.fixture	E5	S-RAND-2	13d2e2280e168e6c313081e2acf1c63e248fba3fc260e99861711245b00faa35	0 false candidates	0 false	PASS	5679 verified with H3
+verify.fixture	E5	S-RAND-3	e4cbecaf286a6342dfa21ca7f43def54dca16fa3ad4d00cc1f21e77fdac4c98d	0 false candidates	0 false	PASS	5658 verified with H3
+verify.fixture	E5	S-RAND-4	0886d990730b2e0246e25921e7694c4ca350c210df2223e40e72e9b2d92f7ca2	0 false candidates	0 false	PASS	5671 verified with H3
+verify.fixture	E5	S-RAND-5	a102da39ec40674eb6c25353a6aef2358712fbd4fff0ae094c8e6e1863883c5d	0 false candidates	0 false	PASS	5657 verified with H3
+verify.fixture	E5	S-RAND-6	24a9cc5c276e4defff572356f8225525e8c1589f4a4e150862a2d9f85726a123	0 false candidates	0 false	PASS	5645 verified with H3
+verify.fixture	E5	S-RAND-7	2be98f8b64f398419807f511c24d2e28af3c59754298fe0a956e32d6ef22a2bc	0 false candidates	0 false	PASS	5635 verified with H3
+verify.fixture	E5	S-RAND-8	3602e6f61970d66c887f8f3234e8571356546becc9c83e3770f8b0ab8b789eac	0 false candidates	0 false	PASS	5586 verified with H3
+verify.fixture	E5	S-RAND-9	5c523ef29ae1beed059cee30c561069c0ef43e899f1b8bb021859225b459fad3	0 false candidates	0 false	PASS	5662 verified with H3
+verify.fixture	E5	S-RANDCO	4d4ff6794e3d14e93adc29a0fe281c97b27eb9d6326ba1d173baedf09770314e	0 false candidates	0 false	PASS	1903 verified with H3
+verify.fixture	E5	S-TEXT	1e36b1690b9eb92aa22221001329e975ee2367d7ecf4d5a89ab75d020a198555	0 false candidates	0 false	PASS	1354 verified with H3
+verify.fixture	E5	S-TILE	cce9153d33c23ccb5994b0e6278779f86b12d00582fa2cb07c24e79de26b7c3f	0 false candidates	0 false	PASS	1372 verified with H3
+verify.fixture	E5	S-TRAP-AFFINE	adc7e5b2a6cbede191367f4451e35bf461cfb9a22a392995d286be9419881dd6	0 false candidates	0 false	PASS	1459 verified with H3
+verify.fixture	E5	S-TRAP-BLOCK16	474b004d0c4b47ac403341d971499e8dc4c980035313b571ddbea25ddfddd04c	0 false candidates	0 false	PASS	1520 verified with H3
+verify.fixture	E5	S-TRAP-LFSR	3281a0f566518ad2113bd729033f55ebac1427625fe702ea5a029bec4398b77c	0 false candidates	0 false	PASS	6012 verified with H3
+verify.fixture	E5	S-TRAP-SHIFT	c51c5b59d99231d00b7ba10ce3193157b8d984bb280ebb3319a09c78bb108c6e	0 false candidates	0 false	PASS	1379 verified with H3
+verify.fixture	E5	S-TRAP-TILE	53507f454de79d00daad16ce20ea0902ce16bfae8b70af92654d970f81e83faa	0 false candidates	0 false	PASS	1373 verified with H3
+verify.fixture	E5	S-ZERO	bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8	0 false candidates	0 false	PASS	1791 verified with H3

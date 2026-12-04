@@ -1,0 +1,106 @@
+# MARP v2 — E5-G integrated STRUCTURE gate, isolated C++20 build.
+#
+# Dependencies are limited to frozen E1 + E2 + E4, C12-C15 (E5's own frozen
+# sub-components), the integrated E5 `discover` driver, and the standalone H3
+# oracle (which is both E5's independent evaluator and the gate's SHA-256
+# reference).  No E3/E6/E7 object, no selection/MDL/klass/wire code, and no
+# harness engine code enters this link.  E5-G's own references live only in
+# src/e5g/.
+
+CXX ?= g++
+E5_WARN := -std=c++20 -pedantic -Wall -Wextra -Werror \
+           -Wconversion -Wshadow -Wnull-dereference \
+           -Wdouble-promotion -Wformat=2
+E5_INC := -I. -I../include -I../harness/oracle/include -I../harness/oracle/src -Isrc/e5g
+E5_CXXFLAGS ?= $(E5_WARN) -O2 $(E5_INC)
+E5_SANFLAGS := $(E5_WARN) -O1 -g -fno-omit-frame-pointer \
+               -fsanitize=address,undefined -fno-sanitize-recover=all $(E5_INC)
+
+E5_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_gear.cpp src/e1_length.cpp
+E5_E2_SRCS := src/e2/e2_term.cpp src/e2/e2_canon.cpp src/e2/e2_eval.cpp src/e2/e2_dag.cpp
+E5_E4_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
+E5_COMPONENT_SRCS := src/e5/e5_grammar.cpp src/e5/e5_transform.cpp \
+                     src/e5/e5_generate.cpp src/e5/e5_index.cpp \
+                     src/e5/e5_discover.cpp
+E5_GATE_SRCS := src/e5g/e5g_corpus.cpp src/e5g/e5g_oracle.cpp \
+                src/e5g/e5g_verify.cpp src/e5g/e5g_gate.cpp
+E5_ORACLE_SRCS := ../harness/oracle/src/sha256.cpp ../harness/oracle/src/eval.cpp \
+                  ../harness/oracle/src/crc32.cpp ../harness/oracle/src/bigint.cpp
+E5_SRCS := $(E5_E1_SRCS) $(E5_E2_SRCS) $(E5_E4_SRCS) $(E5_COMPONENT_SRCS) \
+           $(E5_GATE_SRCS) $(E5_ORACLE_SRCS)
+E5_HEADERS := ../include/mapr/e1_bigint.hpp ../include/mapr/e1_sha256.hpp \
+              ../include/mapr/e1_gear.hpp ../include/mapr/e1_length.hpp \
+              ../include/mapr/e2/e2_term.hpp ../include/mapr/e2/e2_canon.hpp \
+              ../include/mapr/e2/e2_eval.hpp ../include/mapr/e2/e2_dag.hpp \
+              ../include/mapr/e4/e4_measure.hpp ../include/mapr/e4/e4_segment.hpp \
+              ../include/mapr/e4/e4_probe.hpp \
+              ../include/mapr/e5/e5_structure.hpp ../include/mapr/e5/e5_grammar.hpp \
+              ../include/mapr/e5/e5_transform.hpp ../include/mapr/e5/e5_generate.hpp \
+              ../include/mapr/e5/e5_index.hpp ../include/mapr/e5/e5_discover.hpp \
+              src/e5g/e5g_common.hpp src/e5g/e5g_corpus.hpp src/e5g/e5g_oracle.hpp \
+              src/e5g/e5g_verify.hpp \
+              ../harness/oracle/include/marp/oracle/oracle.hpp
+
+.PHONY: e5-all e5-gate e5-evidence e5-verify-evidence e5-isolation e5-check \
+        e5-sanitize e5-clean
+
+e5-all: bin/e5g_gate
+
+e5-gate: bin/e5g_gate
+
+bin/e5g_gate: $(E5_SRCS) $(E5_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(E5_CXXFLAGS) -o $@ $(E5_SRCS) -pthread
+
+bin/e5g_gate_san: $(E5_SRCS) $(E5_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(E5_SANFLAGS) -o $@ $(E5_SRCS) -pthread
+
+e5-evidence: bin/e5g_gate
+	./bin/e5g_gate --root ..
+
+e5-verify-evidence: bin/e5g_gate
+	./bin/e5g_gate --root .. --verify
+
+# Sanitizer run: the gate's own corpus, but only one family, so ASan+UBSan finish
+# inside a CI step.  A subset cannot satisfy corpus-wide counters (they are
+# corpus-wide by definition), so the requirement is what the sanitizer can prove:
+# no sanitizer report, no crash, and every fixture-scoped check PASS.
+e5-sanitize: bin/e5g_gate_san
+	@rm -rf /tmp/e5g-san /tmp/e5g-san.err
+	@./bin/e5g_gate_san --root .. --only S-TILE --out-root /tmp/e5g-san \
+	  2>/tmp/e5g-san.err || true
+	@! grep -qE 'Sanitizer|runtime error|SEGV' /tmp/e5g-san.err \
+	  || { echo 'FAIL: sanitizer report'; cat /tmp/e5g-san.err; exit 1; }
+	@awk -F '\t' 'NR>1 && $$7 != "PASS" && \
+	    $$1 ~ /^(verify|coverage|determinism|trap|budget|discover|corpus)/ { \
+	      print "FAIL: " $$1 " " $$3; bad = 1 } END { exit bad }' \
+	  /tmp/e5g-san/specs_and_reports/v2/gates/E5-G.tsv
+	@echo 'PASS: ASan/UBSan clean over S-TILE (no report, fixture checks PASS)' 
+
+# Gate isolation: no downstream component object/source may enter the E5-G link,
+# the frozen E5 component surfaces must not import E3/E6/E7 or selection, and the
+# final binary must not carry a downstream symbol.
+e5-isolation:
+	@echo "Checking E5-G build graph excludes E3/E6/E7 and harness engine code..."
+	@! grep -nE 'src/e[367]/|src/(e3|e6|e7)g/|harness/(src|include)/(engine|probe)' Makefile.e5 \
+	  || { echo "FAIL: forbidden downstream source in E5-G Makefile"; exit 1; }
+	@echo "Checking the frozen E5 component surfaces stay inside E1/E2/E4..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"](mapr/(e3|e6|e7)/|mapr/select)' \
+	    ../include/mapr/e5/*.hpp src/e5/e5_*.cpp \
+	  || { echo "FAIL: forbidden include in the E5 component"; exit 1; }
+	@echo "Checking no selection/MDL/klass/wire code in E5-G..."
+	@! grep -nE '\b(Mdl|mdl_|klass_|select_root|wire_)\b' src/e5g/*.cpp src/e5g/*.hpp \
+	  || { echo "FAIL: E5-G references selection, MDL, klass, or wire code"; exit 1; }
+	@echo "Checking no downstream or selection symbol in the E5-G binary..."
+	@nm -C bin/e5g_gate > /tmp/e5g_nm.txt
+	@! grep -E 'marp::v2::e[367]::|marp::harness::|marp::v2::(select|encode|decode|validate)\b' \
+	    /tmp/e5g_nm.txt \
+	  || { rm -f /tmp/e5g_nm.txt; echo "FAIL: downstream symbol linked into E5-G"; exit 1; }
+	@rm -f /tmp/e5g_nm.txt
+	@echo "E5-G isolation PASS."
+
+e5-check: e5-all e5-isolation e5-evidence e5-verify-evidence
+
+e5-clean:
+	rm -f bin/e5g_gate bin/e5g_gate_san
