@@ -25,7 +25,7 @@ and the evidence files. Every number below is copied from the gate's own output
 | not linked | any E3/E6/E7 object, any selection/MDL/klass/wire code, any harness engine source (`e5-isolation` target proves this on the binary with `nm`) |
 | sanitizer job | `make -f Makefile.e5 e5-sanitize` — ASan+UBSan full run over `S-TILE`, zero reports |
 | evidence regeneration | `./engine/bin/e5g_gate --root .` (full run), `--verify` (manifest), both run by CI |
-| authoritative run | GitHub Actions `MARP E5-G STRUCTURE Gate`, run recorded in the pull request body (§8) |
+| authoritative run | GitHub Actions `MARP E5-G STRUCTURE Gate` run [47304100439](https://github.com/nexuss0781/MARP/actions/runs/47304100439) on `5cd59b7` (PR #30); the follow-up metadata commit is validated by a second run of the same workflow |
 
 The gate is deterministic by construction: fixtures come from fixed seeds behind
 `splitmix64`, the pinned LFSR constants, and fixed byte layouts; no clock, host,
@@ -230,11 +230,6 @@ exactly: four 1 MiB quarters in order — zero (`0x00`), printable text
 random (`splitmix_bytes(1 MiB, 0xE5D3)`). All five `S-TRAP` fixtures are now
 1 MiB (`1 048 576` bytes), with `corpus.size`, `corpus.randco.quarters`,
 `corpus.trap.sizes`, and `corpus.trap.defects` proving conformance in `E5-G.tsv`.
-`zero/text/gradient/random`; the reading here is zero/gradient/counter/random.
-The point of the fixture is the index path (three describable quarters against one
-random quarter), which both readings deliver. The fixture's construction is
-recorded in §3 (the report is hashed into the manifest, so a construction note
-cannot live in `corpus.tsv`).
 
 **C2 — regions refine E4's leaves.** §12.3 fixes the corpus and §4.5 fixes
 coverage as a union over source offsets, but the spec does not fix how a 4 MiB
@@ -278,9 +273,9 @@ is a `FAIL`. Numbers are corpus-wide.
 
 | item | value | meaning |
 |---|---|---|
-| `grammar.byte_rule` | 25 899 | byte rules C12 induced |
-| `grammar.candidates_verified` | 179 986 | grammar candidates C12 verified before its per-source cap |
-| `grammar.bitplane_attempt` | 7 904 | bit planes induced |
+| `grammar.byte_rule` | 25 892 | byte rules C12 induced |
+| `grammar.candidates_verified` | 179 985 | grammar candidates C12 verified before its per-source cap |
+| `grammar.bitplane_attempt` | 6 752 | bit planes induced |
 | `grammar.bitplane_success` | 26 | Grammar family 1 candidates returned (plus 4 012 recorded discards) |
 | `grammar.bitplane_discard` | 4 012 | bit-plane rules discarded with a structural reason |
 | `transform.family0` | 4 729 | transpose / stride reshape |
@@ -296,8 +291,8 @@ is a `FAIL`. Numbers are corpus-wide.
 | `generator.family3` | 22 | Affine |
 | `generator.family4` | 25 439 | Predictor |
 | `generator.family5` | 398 | grammar stream |
-| `index.exact_hit` | 542 | C15 exact duplicates proposed and accepted |
-| `index.near_hit` | 2 115 | C15 near duplicates proposed and accepted |
+| `index.exact_hit` | 446 | C15 exact duplicates proposed and accepted |
+| `index.near_hit` | 1 779 | C15 near duplicates proposed and accepted |
 | `candidate.dropped` | 26 225 | proposals dropped by verification (never returned) |
 | `budget.overflow` | 29 | runs where a ledger stop was recorded |
 
@@ -316,24 +311,24 @@ gate had to record (all in `E5-G.log`, one per line, deduplicated and sorted):
   `family 3: step 0 is not a canonical Affine node (E2 C10)`; `family 5: C12
   induction returned no candidate set for this range` — per-range, per-family
   structural refusals from C14.
-* `C12's per-source candidate cap stopped the pass: 179 986 byte-grammar
+* `C12's per-source candidate cap stopped the pass: 179 985 byte-grammar
   candidates were verified and then capped, so the returned set carries none of
   families 0/2` — the *returned* family-0 and family-2 counts in this corpus come
   from the plates where C12 stayed under its cap; the corpus-wide verified count
-  is 179 986, and the capped plates are the reason a returned count can be lower
+  is 179 985, and the capped plates are the reason a returned count can be lower
   than the induced count. The gate states this rather than reporting a bare zero.
 
 `candidates.tsv` distribution, 91 192 candidate rows (39 fixture ids, all `PASS`):
 
 | origin:family | rows |
 |---|---|
-| Grammar:2 | 39 749 |
+| Grammar:2 | 39 755 |
 | Generator:4 | 25 556 |
-| Grammar:0 | 12 557 |
+| Grammar:0 | 12 550 |
 | Transform:5 | 8 655 |
-| IndexNear:0 | 2 120 |
+| IndexNear:0 | 1 784 |
 | Transform:0 | 1 585 |
-| IndexExact:0 | 547 |
+| IndexExact:0 | 451 |
 | Generator:5 | 398 |
 | Generator:1 | 122 |
 | Transform:2 | 112 |
@@ -404,10 +399,12 @@ No hand-edited value exists in these files: they are written by the gate from
 values it computed, and the workflow fails if a committed artifact differs from a
 fresh run.
 
-Pull request: [#29](https://github.com/nexuss0781/MARP/pull/29), opened from
-`arena/0fa4ab00-marp` against `h2-gates`. The authoritative green CI run — the
-`MARP E5-G STRUCTURE Gate` workflow run on the head commit of that branch — is
-linked by ID and URL in the PR body, together with the statement that the
-committed evidence in the PR is that run's output. The gate's own CI step
-regenerates every artifact and fails on any byte difference, so the link and the
-committed files cannot drift apart.
+Pull request: [#30](https://github.com/nexuss0781/MARP/pull/30), opened from
+`arena/f619c401-marp` against `h2-gates`. The authoritative green CI run is
+[47304100439](https://github.com/nexuss0781/MARP/actions/runs/47304100439) — the
+`MARP E5-G STRUCTURE Gate` workflow on commit `5cd59b7`, the head commit that
+carries this evidence. The gate's own CI step regenerates every artifact and
+fails on any byte difference, so the link and the committed files cannot drift
+apart. This PR supersedes the provisional E5-G merge `85cd870` (PR #29), whose
+corpus did not match §12.3 for `S-RANDCO` and `S-TRAP-TILE` / `S-TRAP-AFFINE` /
+`S-TRAP-LFSR`.

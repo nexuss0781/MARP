@@ -1,6 +1,8 @@
 # E5-G Gate Status
 
 - **Status:** **PASS / FROZEN**
+- **Pull request:** [#30](https://github.com/nexuss0781/MARP/pull/30), `arena/f619c401-marp` → `h2-gates`.
+- **Authoritative CI:** run [47304100439](https://github.com/nexuss0781/MARP/actions/runs/47304100439) on `5cd59b7` — full build, two byte-identical generations, earlier manifests, committed evidence.
 - **Supersedes:** Provisional E5-G merge `85cd870` (PR #29), whose corpus did not match §12.3 for `S-RANDCO` and `S-TRAP-TILE` / `S-TRAP-AFFINE` / `S-TRAP-LFSR`.
 - **Corpus:** 38 fixtures, `54 546 639` bytes (`specs_and_reports/v2/corpus/E5/corpus.tsv`).
 - **Corrected §12.3 SHAs:**
