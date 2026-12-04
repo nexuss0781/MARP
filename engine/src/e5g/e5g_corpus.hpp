@@ -6,14 +6,9 @@
 // recorded in `specs_and_reports/v2/corpus/E5/corpus.tsv` (id, length, SHA-256).
 //
 // Corpus identities and their construction are recorded for the report in
-// REPORT/E5/E5-GATE-REPORT.md §4.  Two readings of §12.3 are applied and named
+// REPORT/E5/E5-GATE-REPORT.md §3.  One reading of §12.3 is applied and named
 // there:
 //
-//   C1  `S-RANDCO` exists to exercise the *index* (a repeated quarter next to a
-//       random quarter).  Its repeated quarters are a zero quarter, a gradient
-//       quarter, a counter quarter, and a deterministic random quarter; the
-//       random quarter is generated from a pinned seed, so the fixture is still
-//       a fixed byte string.
 //   C2  Every fixture is also *measured*: it is segmented by the frozen E4
 //       implementation and the segment tree's 1 MiB-scale frontier becomes the
 //       region list `discover()` searches.  That is how ≥ 99.9 % structural
@@ -23,6 +18,12 @@
 //       offsets.  A tree that reaches no 1 MiB node (the degenerate fixtures)
 //       falls back to the finest 64 KiB-or-smaller frontier, and `S-EDGE` searches
 //       the whole (few-byte) fixture as one region.
+//
+// The corpus itself is §12.3-conformant by construction and the gate proves it
+// (`check_corpus_conformance` below): `S-RANDCO` is zero/text/gradient/random
+// quarters and `S-TRAP` is five 1 MiB fixtures.  The earlier C1 reading
+// (zero/gradient/counter/random) was superseded by the E5-G-CORRECTION: the
+// §12.3 table is normative and the corpus now matches it exactly.
 #ifndef MARP_V2_E5G_CORPUS_HPP
 #define MARP_V2_E5G_CORPUS_HPP
 
@@ -67,6 +68,15 @@ struct Fixture {
 // families are S-ZERO, S-TEXT, S-TILE, S-GRAD, S-COUNT, S-LFSR, S-GRAM,
 // S-MIX").
 [[nodiscard]] bool requires_coverage(const Fixture& fixture) noexcept;
+
+// §12.3 corpus conformance checks (E5-G-CORRECTION): emits `corpus.size`,
+// `corpus.randco.quarters`, `corpus.trap.sizes`, and `corpus.trap.defects`
+// rows into `evidence`.
+[[nodiscard]] bool check_corpus_conformance(
+    const std::vector<Fixture>& corpus,
+    const std::vector<Fixture>& budget_fixtures,
+    Evidence& evidence,
+    GateLog& log);
 
 }  // namespace marp::v2::e5g
 

@@ -22,6 +22,13 @@ constexpr std::size_t kKiB = 1u << 10u;
 constexpr u64 kSpecConn = 0xB8u;   // SPECS-V2 §3.5 polynomial x^8+x^6+x^5+x^4+1
 constexpr u64 kSpecInit = 0xA5u;
 
+// S-RANDCO construction constants (§12.3: zero/text/gradient/random quarters).
+// Recorded here and in the report; the conformance check below re-derives the
+// quarters from them, so a drift in either place fails the gate.
+constexpr u64 kRandcoTextSeed = 0xE5D4u;
+constexpr u8 kRandcoGradStart = 5u;
+constexpr u64 kRandcoRandomSeed = 0xE5D3u;
+
 // --- S-ZERO / S-TEXT / S-TILE / S-GRAD / S-COUNT / S-LFSR / S-GRAM / S-MIX ----
 
 std::vector<u8> make_zero() { return zeros(4u * kMiB); }
@@ -117,16 +124,16 @@ std::vector<u8> make_coded() {
     return coded;
 }
 
-// Zero / gradient / counter / random quarters (§12.3 `S-RANDCO`), reading C1.
+// Zero / text / gradient / random quarters (§12.3 `S-RANDCO`).
 std::vector<u8> make_randco() {
     std::vector<u8> out;
     out.reserve(4u * kMiB);
-    const std::vector<u8> grad = ramp(kMiB, 5u, 1u);
-    const std::vector<u8> counter = ramp(kMiB, 9u, 11u);
-    const std::vector<u8> random = splitmix_bytes(kMiB, 0xE5D3u);
+    const std::vector<u8> text = printable_text(kMiB, kRandcoTextSeed);
+    const std::vector<u8> grad = ramp(kMiB, kRandcoGradStart, 1u);
+    const std::vector<u8> random = splitmix_bytes(kMiB, kRandcoRandomSeed);
     out.insert(out.end(), kMiB, 0u);
+    out.insert(out.end(), text.begin(), text.end());
     out.insert(out.end(), grad.begin(), grad.end());
-    out.insert(out.end(), counter.begin(), counter.end());
     out.insert(out.end(), random.begin(), random.end());
     return out;
 }
@@ -159,21 +166,25 @@ std::vector<std::pair<std::string, std::vector<u8>>> make_edge() {
 std::vector<std::pair<std::string, std::vector<u8>>> make_traps() {
     std::vector<std::pair<std::string, std::vector<u8>>> out;
 
-    // 1. Periodic with one mismatch (the 4 KiB tile of S-TILE).
+    // 1. Periodic with one mismatch: the 1 MiB prefix of the S-TILE shape (the
+    //    4 KiB tile repeated 256 times), one byte flipped inside 1 MiB.
     {
         std::vector<u8> trap = make_tile();
-        trap.at(999u * 1024u + 17u) = static_cast<u8>(trap.at(999u * 1024u + 17u) ^ 0x80u);
+        trap.resize(kMiB);
+        trap.at(500u * 1024u + 17u) = static_cast<u8>(trap.at(500u * 1024u + 17u) ^ 0x80u);
         out.emplace_back("S-TRAP-TILE", std::move(trap));
     }
-    // 2. Affine with one bad byte (the step-3 counter of S-COUNT).
+    // 2. Affine with one bad byte: the 1 MiB prefix of the step-3 counter.
     {
         std::vector<u8> trap = make_count();
+        trap.resize(kMiB);
         trap.at(513u * 1024u + 7u) = static_cast<u8>(trap.at(513u * 1024u + 7u) ^ 0x01u);
         out.emplace_back("S-TRAP-AFFINE", std::move(trap));
     }
-    // 3. LFSR prefix plus mutation (the pinned stream).
+    // 3. LFSR prefix plus mutation: the 1 MiB prefix of the pinned stream.
     {
         std::vector<u8> trap = make_lfsr();
+        trap.resize(kMiB);
         trap.at(700u * 1024u + 123u) = static_cast<u8>(trap.at(700u * 1024u + 123u) ^ 0x10u);
         out.emplace_back("S-TRAP-LFSR", std::move(trap));
     }
@@ -274,6 +285,64 @@ std::vector<Segment> make_regions(std::span<const u8> bytes, u8& level_out) {
     return regions;
 }
 
+// --- §12.3 conformance helpers (E5-G-CORRECTION) ----------------------------
+//
+// The expected sizes below are the normative §12.3 table, stated independently
+// of the construction functions, so a construction that drifts from the table
+// fails the gate instead of redefining it.
+
+std::optional<u64> expected_fixture_size(const std::string& id) {
+    if (id == "S-ZERO" || id == "S-TEXT" || id == "S-TILE" || id == "S-GRAD" ||
+        id == "S-COUNT" || id == "S-LFSR" || id == "S-GRAM" || id == "S-MIX" ||
+        id == "S-RANDCO" || id == "S-BUDGET-TILE" || id == "S-BUDGET-GRAM") {
+        return 4u * kMiB;
+    }
+    if (id == "S-CODED" || id.rfind("S-RAND-", 0u) == 0u ||
+        id.rfind("S-TRAP-", 0u) == 0u) {
+        return kMiB;
+    }
+    if (id == "S-EDGE-FF" || id == "S-EDGE-ALT") return 4097u;
+    if (id.rfind("S-EDGE-", 0u) == 0u) {
+        u64 value = 0u;
+        for (std::size_t i = 7u; i < id.size(); ++i) {
+            const char c = id[i];
+            if (c < '0' || c > '9') return std::nullopt;
+            value = value * 10u + static_cast<u64>(c - '0');
+        }
+        return value;
+    }
+    return std::nullopt;
+}
+
+const Fixture* find_fixture(const std::vector<Fixture>& corpus, const std::string& id) {
+    for (const Fixture& fixture : corpus) {
+        if (fixture.id == id) return &fixture;
+    }
+    return nullptr;
+}
+
+// Count the bytes at which two spans differ; `first` receives the first
+// differing offset, or the span length when there is none.
+std::size_t count_diffs(std::span<const u8> a, std::span<const u8> b, std::size_t& first) {
+    first = a.size();
+    std::size_t count = 0u;
+    const std::size_t n = std::min(a.size(), b.size());
+    for (std::size_t i = 0; i < n; ++i) {
+        if (a[i] != b[i]) {
+            if (count == 0u) first = i;
+            ++count;
+        }
+    }
+    return count;
+}
+
+bool all_printable(std::span<const u8> bytes) {
+    for (const u8 byte : bytes) {
+        if (byte < 0x20u || byte > 0x7Eu) return false;
+    }
+    return true;
+}
+
 }  // namespace
 
 const char* fixture_kind_name(FixtureKind kind) noexcept {
@@ -329,7 +398,7 @@ std::vector<Fixture> build_corpus() {
         "1 MiB already entropy-coded: a seeded 256-value permutation per KiB, "
         "one perturbation per KiB (reading C3)");
     add("S-RANDCO", "S-RANDCO", FixtureKind::Uncovered, make_randco(),
-        "4 MiB: zero / gradient / counter / seeded-random quarters (reading C1)");
+        "4 MiB: zero / text / gradient / seeded-random quarters (§12.3)");
 
     for (auto& [id, bytes] : make_edge()) {
         add(id, "S-EDGE", FixtureKind::Edge, std::move(bytes),
@@ -350,6 +419,217 @@ std::vector<Fixture> build_corpus() {
         fixture.frontier_level = level;
     }
     return corpus;
+}
+
+bool check_corpus_conformance(const std::vector<Fixture>& corpus,
+                              const std::vector<Fixture>& budget_fixtures,
+                              Evidence& evidence, GateLog& log) {
+    bool ok = true;
+
+    // corpus.size: every fixture at its §12.3 size.
+    for (const std::vector<Fixture>* group : {&corpus, &budget_fixtures}) {
+        for (const Fixture& fixture : *group) {
+            const std::optional<u64> expected = expected_fixture_size(fixture.id);
+            const u64 actual = static_cast<u64>(fixture.bytes.size());
+            const bool pass = expected.has_value() && actual == *expected;
+            ok = ok && pass;
+            evidence.either(pass, "corpus.size", "E5", fixture.id,
+                            sha256_hex(fixture.bytes),
+                            expected.has_value() ? u64_dec(*expected) + " bytes (§12.3)"
+                                                 : "unknown fixture id",
+                            u64_dec(actual) + " bytes", "§12.3 required size");
+        }
+    }
+    log.line("corpus.conformance sizes checked");
+
+    // corpus.randco.quarters: S-RANDCO is zero/text/gradient/random, in order.
+    // The quarters are checked structurally where possible (all zero, all
+    // printable, step 1) and against the recorded construction constants, so
+    // the row proves both the shape and the exact bytes.
+    const Fixture* randco = find_fixture(corpus, "S-RANDCO");
+    if (randco == nullptr || randco->bytes.size() != 4u * kMiB) {
+        ok = false;
+        evidence.either(false, "corpus.randco.quarters", "E5", "S-RANDCO", "-",
+                        "zero/text/gradient/random quarters, 4 MiB",
+                        randco == nullptr
+                            ? "missing"
+                            : u64_dec(static_cast<u64>(randco->bytes.size())) + " bytes",
+                        "S-RANDCO is absent or not 4 MiB");
+        log.line("corpus.conformance randco quarters FAIL");
+    } else {
+        const std::span<const u8> bytes(randco->bytes.data(), randco->bytes.size());
+        const std::span<const u8> q0 = bytes.subspan(0u, kMiB);
+        const std::span<const u8> q1 = bytes.subspan(kMiB, kMiB);
+        const std::span<const u8> q2 = bytes.subspan(2u * kMiB, kMiB);
+        const std::span<const u8> q3 = bytes.subspan(3u * kMiB, kMiB);
+
+        const bool q0_zero =
+            std::all_of(q0.begin(), q0.end(), [](u8 byte) { return byte == 0u; });
+        const bool q1_printable = all_printable(q1);
+        const std::vector<u8> text = printable_text(kMiB, kRandcoTextSeed);
+        const bool q1_text = std::equal(q1.begin(), q1.end(), text.begin(), text.end());
+        bool q2_step1 = true;
+        for (std::size_t i = 0; i + 1u < q2.size(); ++i) {
+            if (q2[i + 1u] != static_cast<u8>(q2[i] + 1u)) {
+                q2_step1 = false;
+                break;
+            }
+        }
+        const std::vector<u8> grad = ramp(kMiB, kRandcoGradStart, 1u);
+        const bool q2_grad = std::equal(q2.begin(), q2.end(), grad.begin(), grad.end());
+        const std::vector<u8> random = splitmix_bytes(kMiB, kRandcoRandomSeed);
+        const bool q3_random = std::equal(q3.begin(), q3.end(), random.begin(), random.end());
+        const bool q3_distinct =
+            !std::equal(q3.begin(), q3.end(), q0.begin(), q0.end()) &&
+            !std::equal(q3.begin(), q3.end(), q1.begin(), q1.end()) &&
+            !std::equal(q3.begin(), q3.end(), q2.begin(), q2.end());
+
+        const bool pass = q0_zero && q1_printable && q1_text && q2_step1 && q2_grad &&
+                          q3_random && q3_distinct;
+        ok = ok && pass;
+        const std::string actual = "q0=" + sha256_hex(q0) + " q1=" + sha256_hex(q1) +
+                                   " q2=" + sha256_hex(q2) + " q3=" + sha256_hex(q3);
+        evidence.either(pass, "corpus.randco.quarters", "E5", "S-RANDCO",
+                        sha256_hex(randco->bytes),
+                        "zero/text/gradient/random quarters in order", actual,
+                        "q0 all zero; q1 printable and equals printable_text(1 MiB, "
+                        "0xE5D4); q2 step 1 and equals ramp(1 MiB, 5, 1); q3 equals "
+                        "splitmix(1 MiB, 0xE5D3) and differs from q0-q2");
+        log.line("corpus.conformance randco quarters " + std::string(pass ? "PASS" : "FAIL"));
+    }
+
+    // corpus.trap.sizes: all five traps exactly 1 MiB.
+    std::vector<const Fixture*> traps;
+    for (const Fixture& fixture : corpus) {
+        if (fixture.kind == FixtureKind::Trap) traps.push_back(&fixture);
+    }
+    bool sizes_pass = traps.size() == 5u;
+    std::string sizes_actual;
+    for (const Fixture* trap : traps) {
+        if (!sizes_actual.empty()) sizes_actual += " ";
+        sizes_actual += trap->id + "=" + u64_dec(static_cast<u64>(trap->bytes.size()));
+        sizes_pass = sizes_pass && trap->bytes.size() == kMiB;
+    }
+    ok = ok && sizes_pass;
+    evidence.either(sizes_pass, "corpus.trap.sizes", "E5", "S-TRAP", "-",
+                    "5 x 1048576 bytes", sizes_actual, "§12.3: S-TRAP is 5 x 1 MiB");
+    log.line("corpus.conformance trap sizes " + std::string(sizes_pass ? "PASS" : "FAIL"));
+
+    // corpus.trap.defects: traps 1-3 differ from their 1 MiB base in exactly
+    // one byte; traps 4-5 keep their single-defect shape.  The bases are
+    // re-derived from the structured constructions and checked structurally
+    // (tile period 4096, counter step 3, pinned LFSR stream), so the row
+    // proves the defect is the only difference from a well-formed shape.
+    const Fixture* tile_trap = find_fixture(corpus, "S-TRAP-TILE");
+    const Fixture* affine_trap = find_fixture(corpus, "S-TRAP-AFFINE");
+    const Fixture* lfsr_trap = find_fixture(corpus, "S-TRAP-LFSR");
+    const Fixture* shift_trap = find_fixture(corpus, "S-TRAP-SHIFT");
+    const Fixture* block_trap = find_fixture(corpus, "S-TRAP-BLOCK16");
+
+    std::vector<u8> tile_base = make_tile();
+    tile_base.resize(kMiB);
+    std::vector<u8> count_base = make_count();
+    count_base.resize(kMiB);
+    std::vector<u8> lfsr_base = make_lfsr();
+    lfsr_base.resize(kMiB);
+
+    bool tile_periodic = true;
+    for (std::size_t i = 4096u; i < tile_base.size(); ++i) {
+        if (tile_base[i] != tile_base[i % 4096u]) {
+            tile_periodic = false;
+            break;
+        }
+    }
+    bool count_affine = true;
+    for (std::size_t i = 0; i + 1u < count_base.size(); ++i) {
+        if (count_base[i + 1u] != static_cast<u8>(count_base[i] + 3u)) {
+            count_affine = false;
+            break;
+        }
+    }
+    const std::vector<u8> lfsr_fresh = lfsr_bytes(kMiB, kSpecConn, kSpecInit);
+    const bool lfsr_pinned = lfsr_base == lfsr_fresh;
+
+    struct DefectResult {
+        std::size_t diffs = 0u;
+        std::size_t at = 0u;
+        bool present = false;
+    };
+    const auto defect = [](const Fixture* trap, const std::vector<u8>& base) {
+        DefectResult result;
+        result.present = trap != nullptr;
+        if (trap == nullptr) return result;
+        result.diffs = count_diffs(
+            std::span<const u8>(trap->bytes.data(), trap->bytes.size()),
+            std::span<const u8>(base.data(), base.size()), result.at);
+        return result;
+    };
+    const DefectResult tile_defect = defect(tile_trap, tile_base);
+    const DefectResult affine_defect = defect(affine_trap, count_base);
+    const DefectResult lfsr_defect = defect(lfsr_trap, lfsr_base);
+
+    // Trap 4: the second half is the first half shifted by one byte.
+    bool shift_ok = false;
+    if (shift_trap != nullptr && shift_trap->bytes.size() == kMiB) {
+        const std::span<const u8> trap(shift_trap->bytes.data(), shift_trap->bytes.size());
+        const std::vector<u8> body = printable_text(kMiB / 2u + 1u, 0xE5F4u);
+        const bool printable = all_printable(trap);
+        bool shifted = true;
+        for (std::size_t i = 0; i + 1u < kMiB / 2u; ++i) {
+            if (trap[kMiB / 2u + i] != trap[i + 1u]) {
+                shifted = false;
+                break;
+            }
+        }
+        bool regenerated = true;
+        for (std::size_t i = 0; i < kMiB / 2u; ++i) {
+            if (trap[i] != body[i] || trap[kMiB / 2u + i] != body[i + 1u]) {
+                regenerated = false;
+                break;
+            }
+        }
+        shift_ok = printable && shifted && regenerated;
+    }
+
+    // Trap 5: the 16-byte block repeated with a single break.
+    bool block_ok = false;
+    DefectResult block_defect;
+    if (block_trap != nullptr && block_trap->bytes.size() == kMiB) {
+        const std::vector<u8> block = splitmix_bytes(16u, 0xE5F5u);
+        const std::vector<u8> base = repeat_block(block, kMiB);
+        block_defect = defect(block_trap, base);
+        block_ok = block_defect.diffs == 1u && block_defect.at == 500u * 1024u;
+    }
+
+    const bool defects_pass = tile_periodic && count_affine && lfsr_pinned &&
+                              tile_trap != nullptr && tile_trap->bytes.size() == kMiB &&
+                              tile_defect.diffs == 1u && tile_defect.at == 500u * 1024u + 17u &&
+                              affine_trap != nullptr && affine_trap->bytes.size() == kMiB &&
+                              affine_defect.diffs == 1u &&
+                              affine_defect.at == 513u * 1024u + 7u &&
+                              lfsr_trap != nullptr && lfsr_trap->bytes.size() == kMiB &&
+                              lfsr_defect.diffs == 1u && lfsr_defect.at == 700u * 1024u + 123u &&
+                              shift_ok && block_ok;
+    ok = ok && defects_pass;
+    const std::string defects_actual =
+        "TILE " + u64_dec(static_cast<u64>(tile_defect.diffs)) + "@" +
+        u64_dec(static_cast<u64>(tile_defect.at)) + " AFFINE " +
+        u64_dec(static_cast<u64>(affine_defect.diffs)) + "@" +
+        u64_dec(static_cast<u64>(affine_defect.at)) + " LFSR " +
+        u64_dec(static_cast<u64>(lfsr_defect.diffs)) + "@" +
+        u64_dec(static_cast<u64>(lfsr_defect.at)) + " SHIFT " +
+        (shift_ok ? "shifted" : "broken") + " BLOCK16 " +
+        u64_dec(static_cast<u64>(block_defect.diffs)) + "@" +
+        u64_dec(static_cast<u64>(block_defect.at));
+    evidence.either(defects_pass, "corpus.trap.defects", "E5", "S-TRAP", "-",
+                    "traps 1-3: one byte differs from the 1 MiB base; traps 4-5: "
+                    "single-defect shape",
+                    defects_actual,
+                    "bases: tile period 4096, counter step 3, pinned LFSR stream; SHIFT "
+                    "second half is the first half shifted by one byte; BLOCK16 16-byte "
+                    "block, one break");
+    log.line("corpus.conformance trap defects " + std::string(defects_pass ? "PASS" : "FAIL"));
+    return ok;
 }
 
 }  // namespace marp::v2::e5g

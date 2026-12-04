@@ -25,7 +25,7 @@ and the evidence files. Every number below is copied from the gate's own output
 | not linked | any E3/E6/E7 object, any selection/MDL/klass/wire code, any harness engine source (`e5-isolation` target proves this on the binary with `nm`) |
 | sanitizer job | `make -f Makefile.e5 e5-sanitize` — ASan+UBSan full run over `S-TILE`, zero reports |
 | evidence regeneration | `./engine/bin/e5g_gate --root .` (full run), `--verify` (manifest), both run by CI |
-| authoritative run | GitHub Actions `MARP E5-G STRUCTURE Gate`, run recorded in the pull request body (§8) |
+| authoritative run | GitHub Actions `MARP E5-G STRUCTURE Gate` run [47304100439](https://github.com/nexuss0781/MARP/actions/runs/47304100439) on `5cd59b7` (PR #30); the follow-up metadata commit is validated by a second run of the same workflow |
 
 The gate is deterministic by construction: fixtures come from fixed seeds behind
 `splitmix64`, the pinned LFSR constants, and fixed byte layouts; no clock, host,
@@ -60,7 +60,9 @@ precondition rows are `PASS`, so the gate is allowed to reach a verdict.
 ## 3. Corpus identities (§12.3)
 
 `specs_and_reports/v2/corpus/E5/corpus.tsv` is the authority; the SHA-256 column
-is the frozen E1 hash of the exact bytes searched. 38 rows, 63 983 823 bytes.
+is the frozen E1 hash of the exact bytes searched. 38 rows, 54 546 639 bytes.
+(This supersedes the provisional E5-G evidence merged in `85cd870`, whose
+corpus did not match §12.3 for `S-RANDCO` and `S-TRAP-TILE`/`AFFINE`/`LFSR`.)
 `regions` is the number of search regions the gate hands to `discover` (reading
 C2 in §6), and `frontier_level` the E4 leaf level they refine.
 
@@ -76,9 +78,9 @@ C2 in §6), and `frontier_level` the E4 leaf level they refine.
 | S-MIX | 4 194 304 | `36609f971b4b05bd86c80d9145ed8af440a739b95921ab9232cd35a1a1756e9a` | S-MIX |
 | S-RAND-0 … S-RAND-9 | 1 048 576 each | 10 rows in `corpus.tsv` | S-RAND |
 | S-CODED | 1 048 576 | `032a8797753df38fa6359f7238ac53950db969ae7bf642d926ee02dce7a59176` | S-CODED |
-| S-RANDCO | 4 194 304 | `4d4ff6794e3d14e93adc29a0fe281c97b27eb9d6326ba1d173baedf09770314e` | S-RANDCO |
+| S-RANDCO | 4 194 304 | `f16455153c84c71502fda7e0d35ccb926e0b45e623f9a53c4c75842eab76c626` | S-RANDCO |
 | S-EDGE-0,1,2,3,7,63,64,65,4095,4096,4097, FF, ALT | 0…4 097 | 13 rows in `corpus.tsv` | S-EDGE |
-| S-TRAP-TILE, AFFINE, LFSR, SHIFT, BLOCK16 | 4 MiB ×3, 1 MiB ×2 | 5 rows in `corpus.tsv` | S-TRAP |
+| S-TRAP-TILE, AFFINE, LFSR, SHIFT, BLOCK16 | 1 MiB ×5 | 5 rows in `corpus.tsv` | S-TRAP |
 | S-BUDGET-TILE, S-BUDGET-GRAM | 4 MiB each | same bytes as `S-TILE` / `S-GRAM` | S-BUDGET |
 
 Construction (all deterministic):
@@ -91,7 +93,7 @@ Construction (all deterministic):
 * `S-RAND-n` ten 1 MiB splitmix64 fixtures with distinct seeds.
 * `S-CODED` a seeded 256-value permutation per KiB with one perturbation per KiB
   (reading C3 in §6).
-* `S-RANDCO` zero/gradient/counter/seeded-random quarters (reading C1 in §6).
+* `S-RANDCO` zero / printable text (`0xE5D4`) / gradient (`ramp(5, 1)`) / seeded-random (`0xE5D3`) quarters (§12.3).
 * `S-EDGE` the eleven lengths the spec lists, plus all-`0xFF` and alternating,
   each carrying printable-text body at that length so a sized case is not
   silently a structured family.
@@ -132,7 +134,7 @@ Construction (all deterministic):
 9. Coverage counters: one `counter` row per named family (§7) plus one
    `isolation` row set for the authority boundary.
 10. One row per check in `E5-G.tsv`; the gate prints `PASS` only when every row
-    is `PASS` (247 rows, 247 `PASS`).
+    is `PASS` (290 rows, 290 `PASS`, including `corpus.size`, `corpus.randco.quarters`, `corpus.trap.sizes`, and `corpus.trap.defects`).
 
 ## 5. Structural coverage (exact numerators) — §12.2, §12.4 step 6
 
@@ -222,12 +224,12 @@ deliberate narrowing of "run at the defaults" and the only place E5-G's numbers
 depend on a knob the spec does not fix; §7 shows what it costs in coverage
 (nothing) and §9 states what it does not prove.
 
-**C1 — `S-RANDCO` is zero/gradient/counter/random quarters.** §12.3 writes
-`zero/text/gradient/random`; the reading here is zero/gradient/counter/random.
-The point of the fixture is the index path (three describable quarters against one
-random quarter), which both readings deliver. The fixture's construction is
-recorded in §3 (the report is hashed into the manifest, so a construction note
-cannot live in `corpus.tsv`).
+**C1 — §12.3 conformance (`S-RANDCO` and `S-TRAP`).** `S-RANDCO` now matches §12.3
+exactly: four 1 MiB quarters in order — zero (`0x00`), printable text
+(`printable_text(1 MiB, 0xE5D4)`), gradient (`ramp(1 MiB, 5, 1)`), and seeded
+random (`splitmix_bytes(1 MiB, 0xE5D3)`). All five `S-TRAP` fixtures are now
+1 MiB (`1 048 576` bytes), with `corpus.size`, `corpus.randco.quarters`,
+`corpus.trap.sizes`, and `corpus.trap.defects` proving conformance in `E5-G.tsv`.
 
 **C2 — regions refine E4's leaves.** §12.3 fixes the corpus and §4.5 fixes
 coverage as a union over source offsets, but the spec does not fix how a 4 MiB
@@ -271,9 +273,9 @@ is a `FAIL`. Numbers are corpus-wide.
 
 | item | value | meaning |
 |---|---|---|
-| `grammar.byte_rule` | 25 899 | byte rules C12 induced |
-| `grammar.candidates_verified` | 179 986 | grammar candidates C12 verified before its per-source cap |
-| `grammar.bitplane_attempt` | 7 904 | bit planes induced |
+| `grammar.byte_rule` | 25 892 | byte rules C12 induced |
+| `grammar.candidates_verified` | 179 985 | grammar candidates C12 verified before its per-source cap |
+| `grammar.bitplane_attempt` | 6 752 | bit planes induced |
 | `grammar.bitplane_success` | 26 | Grammar family 1 candidates returned (plus 4 012 recorded discards) |
 | `grammar.bitplane_discard` | 4 012 | bit-plane rules discarded with a structural reason |
 | `transform.family0` | 4 729 | transpose / stride reshape |
@@ -289,8 +291,8 @@ is a `FAIL`. Numbers are corpus-wide.
 | `generator.family3` | 22 | Affine |
 | `generator.family4` | 25 439 | Predictor |
 | `generator.family5` | 398 | grammar stream |
-| `index.exact_hit` | 542 | C15 exact duplicates proposed and accepted |
-| `index.near_hit` | 2 115 | C15 near duplicates proposed and accepted |
+| `index.exact_hit` | 446 | C15 exact duplicates proposed and accepted |
+| `index.near_hit` | 1 779 | C15 near duplicates proposed and accepted |
 | `candidate.dropped` | 26 225 | proposals dropped by verification (never returned) |
 | `budget.overflow` | 29 | runs where a ledger stop was recorded |
 
@@ -309,24 +311,24 @@ gate had to record (all in `E5-G.log`, one per line, deduplicated and sorted):
   `family 3: step 0 is not a canonical Affine node (E2 C10)`; `family 5: C12
   induction returned no candidate set for this range` — per-range, per-family
   structural refusals from C14.
-* `C12's per-source candidate cap stopped the pass: 179 986 byte-grammar
+* `C12's per-source candidate cap stopped the pass: 179 985 byte-grammar
   candidates were verified and then capped, so the returned set carries none of
   families 0/2` — the *returned* family-0 and family-2 counts in this corpus come
   from the plates where C12 stayed under its cap; the corpus-wide verified count
-  is 179 986, and the capped plates are the reason a returned count can be lower
+  is 179 985, and the capped plates are the reason a returned count can be lower
   than the induced count. The gate states this rather than reporting a bare zero.
 
-`candidates.tsv` distribution, 91 625 candidate rows (39 fixture ids, all `PASS`):
+`candidates.tsv` distribution, 91 192 candidate rows (39 fixture ids, all `PASS`):
 
 | origin:family | rows |
 |---|---|
-| Grammar:2 | 39 749 |
+| Grammar:2 | 39 755 |
 | Generator:4 | 25 556 |
-| Grammar:0 | 12 557 |
+| Grammar:0 | 12 550 |
 | Transform:5 | 8 655 |
-| IndexNear:0 | 2 120 |
+| IndexNear:0 | 1 784 |
 | Transform:0 | 1 585 |
-| IndexExact:0 | 547 |
+| IndexExact:0 | 451 |
 | Generator:5 | 398 |
 | Generator:1 | 122 |
 | Transform:2 | 112 |
@@ -358,7 +360,7 @@ candidate set at 1 and 4 threads — all four `budget.fixture` rows and both
 ## 9. What E5-G proves and what it does not
 
 It proves: on this corpus, at effort 5, at 1 and 4 threads, over two runs each,
-every one of the 91 625 returned candidates expands byte-exactly to its declared
+every one of the 91 192 returned candidates expands byte-exactly to its declared
 source range under the independent H3 oracle; no candidate fails
 well-formedness, canonicality, length equality, containment, or the `verified`
 flag; all five adversarial traps yield zero false candidates; all eight structured
@@ -380,11 +382,11 @@ the memory cost, but E6 must choose its own ledger.
 
 | file | contents |
 |---|---|
-| `specs_and_reports/v2/gates/E5-G.tsv` | 247 checks: `check corpus item_id input_sha256 expected actual verdict log`, every verdict `PASS` |
+| `specs_and_reports/v2/gates/E5-G.tsv` | 290 checks: `check corpus item_id input_sha256 expected actual verdict log`, every verdict `PASS` |
 | `specs_and_reports/v2/logs/E5-G.log` | deterministic per-check log, ledger, per-fixture numbers, result line |
 | `specs_and_reports/v2/logs/E5-G-verify.log` | verification summary: ledger, coverage numerators, counters, notes, result |
 | `specs_and_reports/v2/corpus/E5/corpus.tsv` | 38 fixture identities (id, length, SHA-256, family, kind, regions, leaf level) |
-| `specs_and_reports/v2/corpus/E5/candidates.tsv` | 91 625 candidate rows (fixture, where, length, origin, family, root kind, fragment SHA-256, witness SHA-256, verdict) |
+| `specs_and_reports/v2/corpus/E5/candidates.tsv` | 91 192 candidate rows (fixture, where, length, origin, family, root kind, fragment SHA-256, witness SHA-256, verdict) |
 | `specs_and_reports/v2/corpus/E5/coverage.tsv` | covered bytes, total bytes, Q24.24, structural candidates per structured family |
 | `specs_and_reports/v2/evidence/E5/SHA256SUMS` | SHA-256 of every E5-G source, workflow, evidence file and this report |
 
@@ -397,10 +399,12 @@ No hand-edited value exists in these files: they are written by the gate from
 values it computed, and the workflow fails if a committed artifact differs from a
 fresh run.
 
-Pull request: [#29](https://github.com/nexuss0781/MARP/pull/29), opened from
-`arena/0fa4ab00-marp` against `h2-gates`. The authoritative green CI run — the
-`MARP E5-G STRUCTURE Gate` workflow run on the head commit of that branch — is
-linked by ID and URL in the PR body, together with the statement that the
-committed evidence in the PR is that run's output. The gate's own CI step
-regenerates every artifact and fails on any byte difference, so the link and the
-committed files cannot drift apart.
+Pull request: [#30](https://github.com/nexuss0781/MARP/pull/30), opened from
+`arena/f619c401-marp` against `h2-gates`. The authoritative green CI run is
+[47304100439](https://github.com/nexuss0781/MARP/actions/runs/47304100439) — the
+`MARP E5-G STRUCTURE Gate` workflow on commit `5cd59b7`, the head commit that
+carries this evidence. The gate's own CI step regenerates every artifact and
+fails on any byte difference, so the link and the committed files cannot drift
+apart. This PR supersedes the provisional E5-G merge `85cd870` (PR #29), whose
+corpus did not match §12.3 for `S-RANDCO` and `S-TRAP-TILE` / `S-TRAP-AFFINE` /
+`S-TRAP-LFSR`.
