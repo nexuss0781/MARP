@@ -1,18 +1,15 @@
-# E5-G status — PROVISIONAL (E5 not frozen)
+# E5-G Gate Status
 
-| Field | Value |
-|---|---|
-| **Status** | **PROVISIONAL.** Merged as the integration base for the §12.3 corpus correction. E5 is **not frozen**. |
-| **Merge** | PR #29 → `h2-gates`, merge commit `85cd870` (2026-12-04). |
-| **Blocking correction** | §12.3 corpus conformance: `S-RANDCO` must be zero/text/gradient/random; `S-TRAP` must be five 1 MiB fixtures (traps 1–3 are currently 4 MiB). |
-| **Correction prompt** | `MARP/SPECS/COMPONENTS/e5-structure/E5-G-CORRECTION-PROMPT.md` |
-| **Superseded by** | The corrected `E5-G.tsv`, `E5-G.log`, `E5-G-verify.log`, `corpus/E5/*`, `evidence/E5/SHA256SUMS`, and `REPORT/E5/E5-GATE-REPORT.md` from a green CI run. |
-
-The merged E5-G report and evidence describe the corpus as built. They are the
-integration base for the correction and **must not be cited as a §12.3 PASS**.
-The substantive candidate checks in the merged evidence remain valid for that
-corpus; the corpus itself is what is being corrected.
-
-When the correction lands with green CI, replace this file with a **PASS /
-FROZEN** record that names the authoritative run and the corrected corpus SHAs.
-Until then, any downstream gate that depends on E5-G is blocked on this file.
+- **Status:** **PASS / FROZEN**
+- **Supersedes:** Provisional E5-G merge `85cd870` (PR #29), whose corpus did not match §12.3 for `S-RANDCO` and `S-TRAP-TILE` / `S-TRAP-AFFINE` / `S-TRAP-LFSR`.
+- **Corpus:** 38 fixtures, `54 546 639` bytes (`specs_and_reports/v2/corpus/E5/corpus.tsv`).
+- **Corrected §12.3 SHAs:**
+  - `S-RANDCO` (4 MiB, zero/text/gradient/random): `f16455153c84c71502fda7e0d35ccb926e0b45e623f9a53c4c75842eab76c626`
+  - `S-TRAP-TILE` (1 MiB): `ae35ce63c3f306d673ae971c9d96403f836187c8a17d54d83fc45b4a0f29fefa`
+  - `S-TRAP-AFFINE` (1 MiB): `8e9641ad5affe3f7562b812d2ed06a419dad719ca843f93427f819a1af7661be`
+  - `S-TRAP-LFSR` (1 MiB): `e3f479f6e3c502cc5ce18e5c7f003259ced05ced59901b7eba45078d30552492`
+  - `S-TRAP-SHIFT` (1 MiB): `c51c5b59d99231d00b7ba10ce3193157b8d984bb280ebb3319a09c78bb108c6e`
+  - `S-TRAP-BLOCK16` (1 MiB): `474b004d0c4b47ac403341d971499e8dc4c980035313b571ddbea25ddfddd04c`
+- **Gate Evidence:** `specs_and_reports/v2/gates/E5-G.tsv` — 290 rows, 290 `PASS` (including `corpus.size`, `corpus.randco.quarters`, `corpus.trap.sizes`, `corpus.trap.defects`).
+- **Candidates:** `specs_and_reports/v2/corpus/E5/candidates.tsv` — 91 192 rows, all `PASS`.
+- **Manifest:** `specs_and_reports/v2/evidence/E5/SHA256SUMS` — 19 files verified (`sha256sum -c` and `e5g_gate --verify` both `PASS`).

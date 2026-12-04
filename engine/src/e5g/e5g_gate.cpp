@@ -605,6 +605,16 @@ int run_gate(const Options& options) {
                         "the corpus has no S-TILE/S-GRAM row to build S-BUDGET from");
     }
 
+    // §12.3 corpus conformance (E5-G-CORRECTION): the gate proves the corpus
+    // matches the normative table with harness-generated rows.  A whole-corpus
+    // property can only be proved by a full run, so a `--only` subset skips it.
+    if (options.only.empty()) {
+        corpus_ok = corpus_ok &&
+                    check_corpus_conformance(corpus, budget_fixtures, evidence, log);
+    } else {
+        log.line("corpus.conformance skipped (subset run)");
+    }
+
     for (const Fixture& fixture : budget_fixtures) {
         const std::string digest = sha256_hex(fixture.bytes);
         corpus_rows.push_back({fixture.id, u64_dec(static_cast<u64>(fixture.bytes.size())),
