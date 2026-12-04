@@ -92,7 +92,7 @@ struct SelectionInput {
 };
 ```
 
-The tree is the E4 segment tree. A candidate is **selectable at** a node iff `candidate.where` equals that node's interval exactly. Candidates that do not align with a node are not selectable; E5 emits per-leaf candidates, which align.
+The tree is the E4 segment tree. The E4 tree may have leaves at `base(L) > 0` for large inputs, and E6 treats `Segment::level` as the absolute scale index; E6 must not assume leaves are level 0. A candidate is **selectable at** a node iff `candidate.where` equals that node's interval exactly. Candidates that do not align with a node are not selectable; E5 emits per-leaf candidates, which align.
 
 ### 4.2 Alternatives
 

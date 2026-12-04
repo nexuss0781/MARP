@@ -247,6 +247,22 @@ struct ChangeEvidence {
 inline constexpr u64 kMaxBoundaries = 1ull << 22;   // 4 Mi positions per scale
 inline constexpr u64 kMaxTreeNodes = 1ull << 23;    // 8 Mi nodes across the tree
 
+// Adaptive finest scale for large inputs (E4 §4.4, §4.6, §4.10): resource
+// bounds that omit finer scales when `L > kLargeInputThreshold`, without
+// changing the §4.5 boundary rule at any active scale.
+inline constexpr u64 kLargeInputThreshold = 64ull << 20;  // 64 MiB
+inline constexpr u64 kMaxLeaves = 4096;                   // large-input leaf cap
+
+// Adaptive finest scale `base(L)` for an input of length `L` at `effort`.
+// For `L <= kLargeInputThreshold`, returns 0 (every active scale is used).
+// Otherwise returns the smallest `k` in `kScales` satisfying the three
+// worst-case resource bounds (`leaves <= kMaxLeaves`,
+// `boundaries <= kMaxBoundaries`, `nodes <= kMaxTreeNodes`), clamped to the
+// coarsest active scale when `k` is coarser than every active scale for
+// `effort`.  Returns `Limit` if no scale in `kScales` satisfies the bounds, or
+// `Invalid` if `effort` is out of domain.
+[[nodiscard]] MeasureResult<u8> base_level(u64 length, u8 effort) noexcept;
+
 // ---------------------------------------------------------------------------
 // Rendering (evidence only; pure functions of their argument)
 // ---------------------------------------------------------------------------
@@ -268,9 +284,10 @@ inline constexpr u64 kMaxTreeNodes = 1ull << 23;    // 8 Mi nodes across the tre
 //
 // Precondition: `prov` matches `source` (`Mismatch` otherwise, `Io` if the
 // source cannot be re-read).  Postcondition: the returned vector is the leaf
-// level, `level = 0`, sorted, contiguous, partitioning `[0, L)` exactly (S1);
-// `*tree`, when non-null, holds every node in pre-order from the coarsest
-// scale (S2, S3).  The empty input has exactly one zero-length leaf `[0, 0)`.
+// level, `level = base(L)` (`0` when `L <= kLargeInputThreshold`), sorted,
+// contiguous, partitioning `[0, L)` exactly (S1); `*tree`, when non-null, holds
+// every node in pre-order from the coarsest active scale (S2, S3).  The empty
+// input has exactly one zero-length leaf `[0, 0)`.
 [[nodiscard]] MeasureResult<std::vector<Segment>> segment(
     Source& source, const Provenance& prov, const Policy& policy,
     std::vector<Segment>* tree = nullptr);

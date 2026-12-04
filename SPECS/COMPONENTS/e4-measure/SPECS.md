@@ -155,6 +155,13 @@ max_chunk(T) = 4·T
 
 For `L <= 64`, both boundary sets are `{0, L}` and the tree is a single leaf.
 
+Large-input resource bounds (format constants of the measurement layer; resource bounds only, not boundary-rule changes):
+
+```
+kLargeInputThreshold = 64 MiB  (64 << 20)
+kMaxLeaves           = 4096
+```
+
 ### 4.5 Content-defined boundaries
 
 For each `T ∈ SCALES`, `B_T` is built left to right:
@@ -214,7 +221,28 @@ build(a, b, k, depth):
             build(x, y, k-1, depth+1)
 ```
 
-If a node has no finer boundary inside, it gets one child with the same interval at the next level. The recursion stops at `k = 0`, where the node is a leaf. This guarantees a tree even when coarse and fine boundary sets disagree.
+If a node has no finer boundary inside, it gets one child with the same interval at the next level. The recursion stops at the finest active level `base(L)` (`k = 0` for `L <= kLargeInputThreshold`), where the node is a leaf. This guarantees a tree even when coarse and fine boundary sets disagree.
+
+#### 4.6.1 Base level for large inputs
+
+For an input of length `L` and an effort whose active scales are `A` (ascending `SCALES` indices):
+
+1. If `L <= kLargeInputThreshold`, `base(L) = 0` and every active scale in `A` is used.
+2. Otherwise choose the smallest `k` in `A` such that all three bounds hold:
+
+```
+leaves(L, k)     = 4 * ceil(L / SCALES[k])                 // min_chunk = T/4
+boundaries(L, k) = leaves(L, k) + floor(L / 2048) + 18     // + change-point worst case
+nodes(L, k)      = sum over j in A with j >= k of (leaves(L, j) + 2)
+
+leaves(L, k)     <= kMaxLeaves
+boundaries(L, k) <= kMaxBoundaries
+nodes(L, k)      <= kMaxTreeNodes
+```
+
+3. If no `k` in `A` satisfies the bounds, check coarser scales in `SCALES`: if a coarser scale satisfies them, clamp to the coarsest active scale in `A` (the tree is then a single leaf covering `[0, L)` at that scale); if no scale in `SCALES` satisfies the bounds, return `Limit` (never a partial tree).
+
+The §4.5 boundary rule at every active scale is unchanged; only finer scales that cannot fit the resource caps are omitted. `Segment::level` remains the absolute index into `SCALES` (not renumbered), and leaves carry `level = base(L)`. Because §4.5 change points are defined only for `B_64` (level 0), large inputs with `base(L) > 0` skip the change-point scan.
 
 Invariants:
 
@@ -415,6 +443,7 @@ struct Observation {
 Result<Provenance> provenance(Source&, const Policy&);
 Result<std::vector<Segment>> segment(Source&, const Provenance&, const Policy&,
                                      std::vector<Segment>* tree = nullptr);
+Result<u8> base_level(u64 length, u8 effort) noexcept;
 Result<std::vector<Observation>> probe(Source&, const Segment&, const Policy&);
 Result<bool> verify_period(Source&, const Observation&);
 
@@ -422,6 +451,8 @@ u64 ilog2_q24(u64 x);                       // integer only
 
 } // namespace marp::v2
 ```
+
+`segment()` postcondition: the returned vector is the leaf level, `level = base(L)` (`base(L) = 0` when `L <= kLargeInputThreshold`), sorted, contiguous, partitioning `[0, L)` exactly.
 
 ---
 
@@ -538,10 +569,13 @@ The corpus is generated from a fixed seed; every fixture's SHA-256 is recorded. 
 ```
 specs_and_reports/v2/gates/E4-G.tsv
 specs_and_reports/v2/logs/E4-G.log
+specs_and_reports/v2/logs/E4-G-large.log
 specs_and_reports/v2/corpus/E4/corpus.tsv
 specs_and_reports/v2/corpus/E4/segments.tsv
 specs_and_reports/v2/corpus/E4/observations.tsv
 ```
+
+The E4-G corpus is ≤20 MiB and exercises `base(L) = 0` only. `E4-G-large.log` proves the adaptive base-level rule on a streaming 1 GiB zero source (`base = 7`, 1 MiB) and the derived rule at 4 GiB (`base = 8`, 4 MiB); E6-G exercises the real 1–4 GiB fixtures.
 
 `segments.tsv` records, per fixture, every segment `(begin, end, depth, level)` and the SHA-256 of the serialised tree. `observations.tsv` records every observation's full fields. `E4-G.tsv` columns:
 
@@ -606,4 +640,4 @@ When E4-G passes:
 
 ---
 
-*End of MARP2-E4.*
+**Large-input correction (E4-G-LARGE-INPUT-CORRECTION).** E6-G §12.3 requires 1 GiB and 4 GiB fixtures (`F02`, `F04`). Because `G[0] = 0`, a zero run cuts every `min_chunk(64) = 16` bytes at level 0, exceeding `kMaxBoundaries = 2^22` above 64 MiB (measured `Limit` at 65 MiB and 1024 MiB). §4.6.1 adds the deterministic adaptive base-level rule so E4 returns a bounded, sound tree for 1–4 GiB inputs without changing any `L <= 64 MiB` measurement.

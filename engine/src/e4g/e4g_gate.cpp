@@ -155,6 +155,7 @@ std::vector<std::string> manifest_files() {
         "engine/src/e4g/e4g_segment.cpp",
         "engine/src/e4g/e4g_probe.cpp",
         "engine/src/e4g/e4g_gate.cpp",
+        "engine/src/e4g/e4g_large.cpp",
         ".github/workflows/e4-gate.yml",
         "include/mapr/e4/e4_measure.hpp",
         "include/mapr/e4/e4_segment.hpp",
@@ -164,6 +165,7 @@ std::vector<std::string> manifest_files() {
         "engine/src/e4/e4_probe.cpp",
         "specs_and_reports/v2/gates/E4-G.tsv",
         "specs_and_reports/v2/logs/E4-G.log",
+        "specs_and_reports/v2/logs/E4-G-large.log",
         "specs_and_reports/v2/corpus/E4/corpus.tsv",
         "specs_and_reports/v2/corpus/E4/segments.tsv",
         "specs_and_reports/v2/corpus/E4/observations.tsv",
@@ -308,8 +310,11 @@ int main(int argc, char** argv) {
     const auto log_path = options.out_root / "specs_and_reports/v2/logs/E4-G.log";
     const bool gate_written = write_tsv(gate_path, evidence.rows());
     const bool log_written = log.write(log_path);
-    const std::string report = report_text(pass, evidence.size(), log.lines().size());
-    const bool report_written = write_text_file(options.out_root / "REPORT/E4/E4-GATE-REPORT.md", report);
+    const auto report_path = options.out_root / "REPORT/E4/E4-GATE-REPORT.md";
+    const bool report_written = std::filesystem::exists(report_path)
+                                    ? true
+                                    : write_text_file(report_path,
+                                                      report_text(pass, evidence.size(), log.lines().size()));
     if (!gate_written || !log_written || !report_written || !corpus_written || !segments_written) {
         std::cerr << "E4-G could not write one or more artifacts\n";
         return 2;

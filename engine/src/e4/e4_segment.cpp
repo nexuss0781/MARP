@@ -605,19 +605,21 @@ void children_of(u64 a, u64 b, const std::vector<u64>& finer,
     if (tree.empty()) return false;
     if (tree.front().begin != BigInt(0u) || tree.front().end != BigInt(length)) return false;
     if (tree.front().depth != 0u) return false;
-    // A single node is the §4.4 "single leaf" tree for `L <= 64`, and it is the
-    // finest level; any larger tree is rooted at the coarsest active level.
+    // A single node is the §4.4 "single leaf" tree (for `L <= 64` or a clamped
+    // single-level tree), and it is at the finest active level; any larger tree
+    // is rooted at the coarsest active level.
+    const u8 finest = levels.level_at(0u);
     if (tree.size() == 1u) {
-        if (tree.front().level != 0u) return false;
+        if (tree.front().level != finest) return false;
     } else if (tree.front().level != levels.level_at(levels.count - 1u)) {
         return false;
     }
 
-    // Leaves: level 0, ascending, contiguous, covering [0, L).
+    // Leaves: finest active level (`base(L)`), ascending, contiguous, covering [0, L).
     u64 expect = 0u;
     bool saw_leaf = false;
     for (const Segment& node : tree) {
-        if (node.level != 0u) continue;
+        if (node.level != finest) continue;
         const std::optional<u64> b = node.begin.to_u64_checked();
         const std::optional<u64> e = node.end.to_u64_checked();
         if (!b.has_value() || !e.has_value()) return false;
@@ -666,12 +668,67 @@ void children_of(u64 a, u64 b, const std::vector<u64>& finer,
     return true;
 }
 
-[[nodiscard]] std::vector<Segment> leaves_of(std::span<const Segment> tree) {
+[[nodiscard]] std::vector<Segment> leaves_of(const Levels& levels, std::span<const Segment> tree) {
+    const u8 finest = levels.level_at(0u);
     std::vector<Segment> leaves;
     for (const Segment& node : tree) {
-        if (node.level == 0u) leaves.push_back(node);
+        if (node.level == finest) leaves.push_back(node);
     }
     return leaves;
+}
+
+struct BaseChoice {
+    u8 level = 0;
+    bool clamped_single_leaf = false;
+};
+
+[[nodiscard]] u128 worst_case_leaves(u64 length, u8 k) noexcept {
+    const u128 scale = static_cast<u128>(kScales[k]);
+    const u128 ceil_div = (static_cast<u128>(length) + (scale - 1u)) / scale;
+    return static_cast<u128>(4u) * ceil_div;
+}
+
+// Adaptive finest scale for large inputs (E4 §4.6, §4.10).
+// Depends only on `length`, the active scale set `active`, and fixed constants.
+[[nodiscard]] MeasureResult<BaseChoice> select_base(u64 length,
+                                                    const ScaleLevels& active) noexcept {
+    if (length <= kLargeInputThreshold) {
+        return BaseChoice{0u, false};
+    }
+    const u8 coarsest = active.levels[active.count - 1u];
+    const u128 cp_worst = static_cast<u128>(length) / static_cast<u128>(kChangeHop) +
+                          static_cast<u128>(kChangeCapSlack + 2u);
+
+    for (u32 idx = 0; idx < active.count; ++idx) {
+        const u8 k = active.levels[idx];
+        const u128 leaves = worst_case_leaves(length, k);
+        const u128 boundaries = leaves + cp_worst;
+        u128 nodes = 0u;
+        for (u32 j = idx; j < active.count; ++j) {
+            nodes += worst_case_leaves(length, active.levels[j]) + 2u;
+        }
+        if (leaves <= kMaxLeaves && boundaries <= kMaxBoundaries && nodes <= kMaxTreeNodes) {
+            return BaseChoice{k, false};
+        }
+    }
+
+    // Low-effort clamping: if a coarser scale in `kScales` satisfies the bounds
+    // than the coarsest active scale for this effort, clamp to the coarsest
+    // active scale as a single-leaf tree covering [0, L).
+    for (u32 k = static_cast<u32>(coarsest) + 1u; k < kScaleCount; ++k) {
+        const u8 ku8 = static_cast<u8>(k);
+        const u128 leaves = worst_case_leaves(length, ku8);
+        const u128 boundaries = leaves + cp_worst;
+        u128 nodes = 0u;
+        for (u32 j = k; j < kScaleCount; ++j) {
+            nodes += worst_case_leaves(length, static_cast<u8>(j)) + 2u;
+        }
+        if (leaves <= kMaxLeaves && boundaries <= kMaxBoundaries && nodes <= kMaxTreeNodes) {
+            return BaseChoice{coarsest, true};
+        }
+    }
+
+    return MeasureCode::Limit;
 }
 
 // §4.5: change points are added to `B_64` before dedup, so the finest set is the
@@ -719,10 +776,6 @@ void children_of(u64 a, u64 b, const std::vector<u64>& finer,
 
     const MeasureResult<ScaleLevels> active = active_scales(policy.effort);
     if (!active.ok()) return active.code();
-    const ScaleLevels levels_active = active.value();
-
-    Levels levels;
-    levels.count = levels_active.count;
 
     if (length <= kSingleLeafMax) {
         // §4.4, read literally: "For L <= 64, both boundary sets are {0, L} and
@@ -734,6 +787,25 @@ void children_of(u64 a, u64 b, const std::vector<u64>& finer,
         if (tree_out != nullptr) *tree_out = only;
         return only;
     }
+
+    const MeasureResult<BaseChoice> base = select_base(length, active.value());
+    if (!base.ok()) return base.code();
+    if (base.value().clamped_single_leaf) {
+        std::vector<Segment> only{Segment{BigInt(0u), BigInt(length), 0u, base.value().level}};
+        if (tree_out != nullptr) *tree_out = only;
+        return only;
+    }
+
+    ScaleLevels levels_active{};
+    for (u32 idx = 0; idx < active.value().count; ++idx) {
+        const u8 k = active.value().levels[idx];
+        if (k >= base.value().level) {
+            levels_active.levels[levels_active.count++] = k;
+        }
+    }
+
+    Levels levels;
+    levels.count = levels_active.count;
     {
         // One read-only pass per active scale; each job writes its own slot and
         // the merge is a serial ordered concatenation.
@@ -795,12 +867,20 @@ void children_of(u64 a, u64 b, const std::vector<u64>& finer,
 
     if (!tree_is_sound(levels, tree, length)) return MeasureCode::Invalid;
 
-    std::vector<Segment> leaves = leaves_of(tree);
+    std::vector<Segment> leaves = leaves_of(levels, tree);
     if (tree_out != nullptr) *tree_out = std::move(tree);
     return leaves;
 }
 
 }  // namespace
+
+MeasureResult<u8> base_level(u64 length, u8 effort) noexcept {
+    const MeasureResult<ScaleLevels> active = active_scales(effort);
+    if (!active.ok()) return active.code();
+    const MeasureResult<BaseChoice> choice = select_base(length, active.value());
+    if (!choice.ok()) return choice.code();
+    return choice.value().level;
+}
 
 MeasureResult<std::vector<Segment>> segment(Source& source, const Provenance& prov,
                                             const Policy& policy, std::vector<Segment>* tree) {
