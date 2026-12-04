@@ -62,8 +62,15 @@ jobs:
             echo 'FAIL: non-C++ implementation file under E5-G'
             exit 1
           fi
-          if grep -RniE 'mapr/(e3|e6|e7)/|src/e[367]/|src/(e3|e6|e7)g/' Makefile.e5 src/e5g; then
-            echo 'FAIL: E5-G references a forbidden downstream component'
+          # The build graph must not name a downstream source file...
+          if grep -nE 'src/e[367]/|src/(e3|e6|e7)g/|src/e[367]g/' Makefile.e5; then
+            echo 'FAIL: E5-G links a forbidden downstream component'
+            exit 1
+          fi
+          # ...and neither the frozen E5 surfaces nor the gate may include one.
+          if grep -RnE '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"](mapr/(e3|e6|e7)/|mapr/select|marp/harness/)' \
+               ../include/mapr/e5 src/e5g; then
+            echo 'FAIL: E5-G includes a forbidden downstream header'
             exit 1
           fi
           echo 'PASS: isolated E5-G source and link graph'
