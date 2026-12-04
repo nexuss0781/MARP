@@ -1,0 +1,51 @@
+MARP v2 E5-G STRUCTURE gate — verification summary
+ledger grammar_rules=1024 grammar_tokens=2097152 transform_trials=1536 generator_trials=1024 index_candidates=256 candidates=8192
+tiny ledger grammar_rules=1024 grammar_tokens=4096 trials=64 candidates=64
+fixtures=38 bytes=63983823 candidates=91625
+coverage S-ZERO covered=4194304 total=4194304 q24=16777216 structural=1791
+coverage S-TEXT covered=4194304 total=4194304 q24=16777216 structural=1354
+coverage S-TILE covered=4194304 total=4194304 q24=16777216 structural=1372
+coverage S-GRAD covered=4194304 total=4194304 q24=16777216 structural=1462
+coverage S-COUNT covered=4194304 total=4194304 q24=16777216 structural=1458
+coverage S-LFSR covered=4194304 total=4194304 q24=16777216 structural=1750
+coverage S-GRAM covered=4194304 total=4194304 q24=16777216 structural=1435
+coverage S-MIX covered=4194304 total=4194304 q24=16777216 structural=1791
+counter grammar.byte_rule=25899
+counter grammar.candidates_verified=179986
+counter grammar.bitplane_attempt=7904
+counter grammar.bitplane_success=26
+counter grammar.bitplane_discard=4012
+counter transform.family0=4729
+counter transform.family1=109
+counter transform.family2=322
+counter transform.family3=24
+counter transform.family4=73
+counter transform.family5=8655
+counter transform.family6=22
+counter generator.family0=21
+counter generator.family1=121
+counter generator.family2=18
+counter generator.family3=22
+counter generator.family4=25439
+counter generator.family5=398
+counter grammar.returned_family0=12557
+counter grammar.returned_family2=39749
+counter index.exact_hit=542
+counter index.near_hit=2115
+counter candidate.dropped=26225
+counter budget.overflow=29
+note bit-plane rule structures differ across planes; the v2 algebra has no bit-plane transpose/selection node
+note empty range: no generator candidate
+note empty segment: no bit-plane token sequence
+note family 0: range is not all zero
+note family 1: minimal period p = n; no periodic candidate
+note family 1: minimal period p exceeds n / 2 (q < 2); E2 C5 forbids Repeat with q < 2, so no periodic candidate
+note family 1: tile is not an LFSR stream of complexity 1..64
+note family 2: the all-zero bit sequence is family 0's Zero(n)
+note family 2: windowed linear complexity above 64; the range is not an LFSR stream of complexity at most 64
+note family 3: range is not affine
+note family 3: step 0 is not a canonical Affine node (E2 C10); the constant run is family 0 or family 1
+note family 5: C12 induction returned no candidate set for this range
+note generator_trials is zero: no trial runs
+note no bit-plane pair reached count >= 3; no byte-level rule to lift
+result=PASS rows=247
