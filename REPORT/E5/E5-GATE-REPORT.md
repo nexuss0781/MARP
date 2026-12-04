@@ -397,6 +397,10 @@ No hand-edited value exists in these files: they are written by the gate from
 values it computed, and the workflow fails if a committed artifact differs from a
 fresh run.
 
-Pull request: opened from `arena/0fa4ab00-marp` against `h2-gates` with this
-report as the body; the authoritative green CI run ID and URL are linked in the
-PR body and are the ones that produced the committed artifacts.
+Pull request: [#29](https://github.com/nexuss0781/MARP/pull/29), opened from
+`arena/0fa4ab00-marp` against `h2-gates`. The authoritative green CI run — the
+`MARP E5-G STRUCTURE Gate` workflow run on the head commit of that branch — is
+linked by ID and URL in the PR body, together with the statement that the
+committed evidence in the PR is that run's output. The gate's own CI step
+regenerates every artifact and fails on any byte difference, so the link and the
+committed files cannot drift apart.
