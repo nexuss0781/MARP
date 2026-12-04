@@ -34,7 +34,15 @@ jobs:
             sha256sum --check --quiet "specs_and_reports/v2/evidence/$gate/SHA256SUMS"
           done
       - name: Build, test and check isolation
-        run: make -C engine -f Makefile.e6 -j2 all test isolation
+        shell: bash
+        run: |
+          if ! make -C engine -f Makefile.e6 -j2 all test isolation > "$RUNNER_TEMP/e6-build.log" 2>&1; then
+            tail -n 30 "$RUNNER_TEMP/e6-build.log"
+            grep -m 5 -Ei 'error:|error [0-9]|returned|undefined reference' "$RUNNER_TEMP/e6-build.log" | \
+              while IFS= read -r line; do printf '::error::%s\n' "$line"; done
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/e6-build.log"
       - name: ASan and UBSan
         run: make -C engine -f Makefile.e6 sanitize
       - name: Verify committed BLOCKED evidence and reproduce it

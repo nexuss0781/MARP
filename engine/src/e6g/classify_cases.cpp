@@ -75,12 +75,14 @@ std::vector<std::uint8_t> signature(unsigned klass) {
 std::vector<std::uint8_t> extended_signature(unsigned klass) {
     if (klass != 3 && klass != 7) throw std::invalid_argument("not a blocked class");
     const auto cycle = triples_cycle();
-    Bytes out = cycle;
-    const auto count = klass == 3 ? 330'000 : 100'000;
+    const std::size_t count = klass == 3 ? 330'000 : 100'000;
+    Bytes out;
+    out.reserve(cycle.size() + count);
+    for (const auto b : cycle) out.push_back(b);
     // Both get sufficient Repeat16; only class 3 gets >= 25%. Start the
     // appended slice at a nonzero offset and end at a different symbol from
     // the beginning to rule out finite-string border periods for class 3.
-    out.insert(out.end(), cycle.begin() + 200, cycle.begin() + 200 + count);
+    for (std::size_t i = 0; i < count; ++i) out.push_back(cycle[200 + i]);
     if (out.back() == out.front()) out.back() ^= 1;
     return out;
 }
