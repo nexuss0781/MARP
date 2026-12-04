@@ -1,0 +1,4 @@
+preflight: E4 Q24.24 H2 upper bound below 6 for every 4096-byte input
+preflight: CODE_LIKE masks classes 3 and 7 on all 4096-byte inputs
+integrated fixture suite: not run
+RESULT: BLOCKED

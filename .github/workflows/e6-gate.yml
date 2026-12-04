@@ -1,0 +1,60 @@
+name: MARP E6-G SELECT preflight
+
+on:
+  push:
+    paths:
+      - '.github/workflows/e6-gate.yml'
+      - 'SPECS/**'
+      - 'include/mapr/e*/**'
+      - 'include/mapr/e1_*.hpp'
+      - 'engine/Makefile.e6'
+      - 'engine/src/e*/**'
+      - 'engine/src/e1_*.cpp'
+      - 'engine/tests/e6/**'
+      - 'specs_and_reports/v2/**/E6*/**'
+      - 'specs_and_reports/v2/gates/E6-G.tsv'
+      - 'specs_and_reports/v2/logs/E6-G*.log'
+      - 'REPORT/E6/**'
+  pull_request:
+    branches: [h2-gates]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify inherited gate evidence
+        run: |
+          for gate in E1 E2G E3 E4 E5 H3; do
+            sha256sum --check --quiet "specs_and_reports/v2/evidence/$gate/SHA256SUMS"
+          done
+      - name: Build, test and check isolation
+        run: make -C engine -f Makefile.e6 -j2 all test isolation
+      - name: ASan and UBSan
+        run: make -C engine -f Makefile.e6 sanitize
+      - name: Verify committed BLOCKED evidence and reproduce it
+        shell: bash
+        run: |
+          set -euo pipefail
+          engine/bin/e6g_preflight --verify
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          rc=0
+          engine/bin/e6g_preflight --out-root "$scratch" || rc=$?
+          test "$rc" -eq 7
+          diff -r specs_and_reports/v2/evidence/E6 "$scratch/specs_and_reports/v2/evidence/E6"
+          while read -r digest path; do
+            if [[ -f "$scratch/$path" ]]; then
+              diff -- "$path" "$scratch/$path"
+            fi
+          done < specs_and_reports/v2/evidence/E6/SHA256SUMS
+          sha256sum --check specs_and_reports/v2/evidence/E6/SHA256SUMS
+      - name: E6-G status (fail closed)
+        run: |
+          echo '::error::E6-G BLOCKED: normative 4 KiB KAT cannot exercise classes 3 and 7'
+          exit 1

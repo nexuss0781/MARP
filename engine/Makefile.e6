@@ -1,0 +1,45 @@
+# E6 classification and specification preflight. No integrated gate yet.
+CXX ?= g++
+CPPFLAGS += -I../include -Isrc/e6g
+WARN := -std=c++20 -pedantic -Wall -Wextra -Werror
+FLAGS := $(WARN) -O2
+SAN := $(WARN) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+E1 := src/e1_bigint.cpp src/e1_length.cpp src/e1_gear.cpp src/e1_sha256.cpp
+E4 := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
+COMPONENT := src/e6/e6_classify.cpp
+CASES := src/e6g/classify_cases.cpp
+TEST := tests/e6/classify_test.cpp
+PREFLIGHT := src/e6g/preflight.cpp
+HEADERS := $(wildcard ../include/mapr/e1_*.hpp ../include/mapr/e2/*.hpp ../include/mapr/e4/*.hpp \
+                    ../include/mapr/e5/*.hpp ../include/mapr/e6/*.hpp src/e6g/*.hpp)
+
+.PHONY: all test sanitize isolation
+all: bin/e6g_preflight bin/e6_test
+
+bin/e6g_preflight: $(E1) $(E4) $(CASES) $(PREFLIGHT) obj/e6/e6_classify.o $(HEADERS)
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(FLAGS) -o $@ $(filter %.cpp %.o,$^) -pthread
+
+bin/e6_test: $(E1) $(E4) $(CASES) $(TEST) obj/e6/e6_classify.o $(HEADERS)
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(FLAGS) -o $@ $(filter %.cpp %.o,$^) -pthread
+
+bin/e6_test_san: $(E1) $(E4) $(COMPONENT) $(CASES) $(TEST) $(HEADERS)
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(SAN) -o $@ $(filter %.cpp,$^) -pthread
+
+obj/e6/e6_classify.o: $(COMPONENT) $(HEADERS)
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(FLAGS) -c -o $@ $<
+
+test: bin/e6_test
+	./bin/e6_test
+
+sanitize: bin/e6_test_san
+	./bin/e6_test_san
+
+isolation: bin/e6g_preflight obj/e6/e6_classify.o
+	nm -C --undefined-only obj/e6/e6_classify.o > obj/e6/component.undefined
+	! grep -E 'marp::v2::(encode|decode|validate|plan|Wire|Arena|HeapArena)' obj/e6/component.undefined
+	nm -C bin/e6g_preflight > obj/e6/preflight.symbols
+	! grep -E 'marp::v2::(e7::|Plugin)|\bdlopen(@|$$)' obj/e6/preflight.symbols
