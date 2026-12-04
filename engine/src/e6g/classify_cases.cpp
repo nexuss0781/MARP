@@ -92,7 +92,7 @@ bool kat_h2_bound() {
     // the same quarter-bit bin as log2(c), using c^4 <= 2^48 exactly.
     constexpr auto q = std::uint64_t{1} << 24;
     for (std::uint64_t c = 1; c <= kat_size; ++c) {
-        const auto expected = std::bit_width(c * c * c * c) - 1;
+        const auto expected = static_cast<std::uint64_t>(std::bit_width(c * c * c * c) - 1);
         if (marp::v2::ilog2_q24(c) / (q / 4) != expected) return false;
     }
     // Each log error has magnitude < 1/4; allow both sums a quarter bit.
