@@ -64,5 +64,5 @@ jobs:
           sha256sum --check specs_and_reports/v2/evidence/E6/SHA256SUMS
       - name: E6-G status (fail closed)
         run: |
-          echo '::error::E6-G BLOCKED: normative 4 KiB KAT cannot exercise classes 3 and 7'
+          echo '::error::E6-G BLOCKED: corrected KAT passes; integrated fixture suite not run'
           exit 1

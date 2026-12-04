@@ -1,2 +1,3 @@
 fixture	input_bytes	wire_bytes	ratio	sha_match	covered_bytes	coverage_q24	atom_bytes	threads	run	verdict	log
-C-KAT	-	-	-	-	-	-	-	-	preflight	BLOCKED	logs/E6-G-classify.log
+C-KAT	-	-	-	-	-	-	-	-	preflight	PASS	logs/E6-G-classify.log
+integrated	-	-	-	-	-	-	-	-	preflight	BLOCKED	logs/E6-G.log

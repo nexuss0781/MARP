@@ -121,7 +121,7 @@ Generate deterministically from fixed seeds and pinned constants; record `id`, e
 | `F12` | supplied entropy-coded bytes | any |
 | `F15` | mixed 4 GiB | 4 GiB |
 
-F13/F14 virtual probes are E7-G, not E6-G.
+F13/F14 virtual probes are E7-G, not E6-G. The separate classification corpus follows the §12.3 C-KAT length amendment (see §7); its defect attempts are never fixture PASS rows.
 
 For F02–F08, F10, F15, implement a deterministic **random-access `Source`** that generates the fixture bytes at the requested offset (tile, counter, LFSR, affine, nested, splitmix64 random, mixed concatenation). Provenance and the gate hash the stream without materialising it. F00/F01/F09 may be materialised. A sparse file is acceptable only if it is deterministic and its SHA-256 is recorded.
 
@@ -261,7 +261,7 @@ Class numbering is exactly parent §6.9: `OPAQUE=0`, `SPARSE=1`, `LOW_ENTROPY=2`
 
 Classification runs **after** final canonicalisation, on final atom payloads. It is advisory to NEZITOR and never changes denotation or atom boundaries. Classification is a pure function of payload bytes; a second run must produce identical labels.
 
-**KAT (§12.3):** `C-KAT` is eight 4 KiB payloads, one per intended class, built from that class's signature. Pin each payload by SHA-256 in `corpus/E6/classify.tsv`. The gate records the actual label; an intended label that disagrees with the implemented decision list is a **specification defect to resolve before the gate run**, never by changing the verdict. Require all eight classes present across the KAT set.
+**KAT (§12.3, amended):** `C-KAT` has eight payloads pinned by exact length and SHA-256 in `corpus/E6/classify.tsv`. Six are exactly 4 KiB. For classes 3 and 7, use the smallest established deterministic witness, at most `kAtomMax`. The 4 KiB entropy bound makes them unreachable; preserve the old attempts in a separate `4KiB-defect` log with actual labels and `BLOCKED` verdicts. Require all eight intended labels in the official set with no change to the classifier.
 
 ---
 
@@ -312,7 +312,7 @@ The gate binary MUST NOT load a plugin. Do not implement, register, `dlopen`, or
 8. Coverage: compute §4.5 on the canonical decoded `Ir` for F02–F08. Require `covered · 1000 >= 999 · L` for each. Record `covered`, `L`, `coverage_q24`, `stored_atom_bytes`, `uncovered_output_bytes`.
 9. Corrupted-candidate injection: construct a `CandidateSet` with one fragment whose denotation differs from its declared range; call `select`; require `Invalid` and no root term.
 10. Tie-break: construct equal-cost alternatives in both input orders; require the §7.4 winner. Repeat with permuted child order where semantics allow.
-11. Classification: run `classify_atom` on the eight KAT payloads and on every final atom; require deterministic labels, all eight classes present across the KAT set, and no label change on a second run.
+11. Classification: run `classify_atom` on the eight amended KAT payloads (six 4 KiB and two atom-sized witnesses) and on every final atom; require deterministic labels, all eight classes present across the KAT set, and no label change on a second run.
 12. Plugin check: verify the gate binary has no plugin loaded and that the default `run` path uses none.
 13. Record memory and throughput as report rows. They do not decide the gate.
 14. Write one row per fixture and check; PASS only if every row is `PASS`.
@@ -443,7 +443,7 @@ Include:
 2. Preconditions and component state (E0–E5, H3); no E7; E6-only `encoded_size` check.
 3. Files changed/added; boundary confirmations; no regressions.
 4. Fixture identities and counts; F11/F12 provenance and exact SHA-256; what they are and are not.
-5. Results: exact round-trip for every fixture; four-wire identity; F10 ratio; F02/F03/F04 size bounds; coverage with exact numerators; corrupted-candidate abort; tie-break winner; classification KAT/all classes/purity; plugin absence; RSS/throughput report rows.
+5. Results: exact round-trip for every fixture; four-wire identity; F10 ratio; F02/F03/F04 size bounds; coverage with exact numerators; corrupted-candidate abort; tie-break winner; classification KAT lengths, hashes, all classes and purity; the separate 4 KiB defect proof and verdicts; plugin absence; RSS/throughput report rows.
 6. Spec readings/decisions/limitations: tree indexing with `base(L) > 0`, discovery frontier, provisional class, cost double count, atom spill, large-fixture streaming, any BLOCKED row.
 7. Evidence summary/manifest.
 8. Clear **E6-G PASS** (all rows PASS) or **BLOCKED/FAIL** with reasons. Never claim PASS with a BLOCKED row.

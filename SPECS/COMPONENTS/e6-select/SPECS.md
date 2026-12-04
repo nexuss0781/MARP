@@ -478,7 +478,11 @@ Exactly parent §12.3, with the measured sizes:
 
 `F13`/`F14` virtual probes are E7-G.
 
-Classification KAT (`C-KAT`, 8 payloads, pinned by SHA-256 in `classify.tsv`): one payload per intended class, built from that class's signature in §4.7 — zeros for `SPARSE`, high-entropy random for `OPAQUE`, printable text for `TEXTUAL`, a skewed bit-plane pattern with stride correlation for `NUMERIC_PLANE`, a two-symbol alphabet for `LOW_ENTROPY`, an order-2-predictable cyclic pattern for `CODE_LIKE`, a repeated-16-byte-block pattern with no global period for `PERIODIC_RESIDUAL`, and a low-order-1 token stream for `TOKEN_STREAM`. Each payload is 4 KiB. The gate records the actual label; an intended label that disagrees with the implemented decision list is a specification defect to be resolved before the gate run, never by changing the verdict.
+Classification KAT (`C-KAT`, 8 payloads, pinned by SHA-256 in `classify.tsv`): one payload per intended class, built from that class's signature in §4.7 — zeros for `SPARSE`, high-entropy random for `OPAQUE`, printable text for `TEXTUAL`, a skewed bit-plane pattern with stride correlation for `NUMERIC_PLANE`, a two-symbol alphabet for `LOW_ENTROPY`, an order-2-predictable cyclic pattern for `CODE_LIKE`, a repeated-16-byte-block pattern with no global period for `PERIODIC_RESIDUAL`, and a low-order-1 token stream for `TOKEN_STREAM`. Six payloads are exactly 4 KiB. For `PERIODIC_RESIDUAL` and `TOKEN_STREAM`, use the smallest deterministic witness established for the intended class, capped at `kAtomMax` (1 MiB). Record the exact length, SHA-256, intended label, actual label and verdict for each of the eight official payloads. Require every label to match on two runs. See the amendment below.
+
+#### §12.3 amendment — C-KAT payload lengths
+
+For a 4096-byte string, cyclic trigrams have stationary adjacent marginals. The chain rule gives `3 · H(X3 | X1,X2) ≤ H(X1,X2,X3) ≤ log2(4096) = 12`. The linear estimator omits two observations; its unnormalised conditional entropy cannot increase, so `H2 ≤ 4 · 4096 / 4094`. E4’s Q24.24 arithmetic remains strictly below the 6-bit cutoff. Both classes 3 and 7 require more repeats than the earlier `CODE_LIKE` rule, so neither can occur at this size. Retain their 4 KiB attempts with their actual labels and a `BLOCKED` verdict in a separate defect log; they are not official KAT rows or gate verdicts. This amendment affects only the fixture lengths, not thresholds, precedence, numbering or the decision list.
 
 ### 12.4 Procedure
 
