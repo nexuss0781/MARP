@@ -17,6 +17,7 @@ E4_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_gear.cpp
 E4_PROVIDER_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
 E4_GATE_SRCS := src/e4g/e4g_provenance.cpp src/e4g/e4g_segment.cpp \
                 src/e4g/e4g_probe.cpp src/e4g/e4g_gate.cpp
+E4_LARGE_SRCS := $(E4_E1_SRCS) $(E4_PROVIDER_SRCS) src/e4g/e4g_large.cpp
 E4_ORACLE_SRC := ../harness/oracle/src/sha256.cpp
 E4_SRCS := $(E4_E1_SRCS) $(E4_PROVIDER_SRCS) $(E4_GATE_SRCS) $(E4_ORACLE_SRC)
 E4_HEADERS := ../include/mapr/e4/e4_measure.hpp ../include/mapr/e4/e4_segment.hpp \
@@ -26,15 +27,22 @@ E4_HEADERS := ../include/mapr/e4/e4_measure.hpp ../include/mapr/e4/e4_segment.hp
               src/e4g/e4g_segment.hpp src/e4g/e4g_probe.hpp \
               src/e4g/e4g_provenance.hpp ../harness/oracle/include/marp/oracle/oracle.hpp
 
-.PHONY: e4-all e4-gate e4-evidence e4-verify-evidence e4-isolation e4-check e4-clean
+.PHONY: e4-all e4-gate e4-evidence e4-verify-evidence e4-isolation e4-large-check e4-check e4-clean
 
-e4-all: bin/e4g_gate
+e4-all: bin/e4g_gate bin/e4g_large
 
 e4-gate: bin/e4g_gate
 
 bin/e4g_gate: $(E4_SRCS) $(E4_HEADERS)
 	@mkdir -p bin
 	$(CXX) $(E4_CXXFLAGS) -o $@ $(E4_SRCS) -pthread
+
+bin/e4g_large: $(E4_LARGE_SRCS) $(E4_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(E4_CXXFLAGS) -o $@ $(E4_LARGE_SRCS) -pthread
+
+e4-large-check: bin/e4g_large
+	./bin/e4g_large --root ..
 
 e4-evidence: bin/e4g_gate
 	./bin/e4g_gate --root ..
@@ -64,4 +72,4 @@ e4-isolation:
 e4-check: e4-all e4-isolation e4-verify-evidence
 
 e4-clean:
-	rm -f bin/e4g_gate bin/e4g_gate_san
+	rm -f bin/e4g_gate bin/e4g_gate_san bin/e4g_large

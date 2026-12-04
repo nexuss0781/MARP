@@ -1,0 +1,16 @@
+MARP v2 E4-G-large adaptive finest scale proof; format=1; deterministic
+base.64MiB.e5 verdict=PASS length=67108864 base=0 scale=64
+base.65MiB.e5 verdict=PASS length=68157440 base=6 scale=262144
+base.1GiB.e5 verdict=PASS length=1073741824 base=7 scale=1048576
+base.4GiB.e5 verdict=PASS length=4294967296 base=8 scale=4194304
+base.1GiB.e0.clamp verdict=PASS length=1073741824 base=6 scale=262144
+base.100GiB.e5.limit verdict=PASS length=107374182400 code=Limit
+provenance.1GiB.e5 verdict=PASS length=1073741824
+segment.1GiB.e5.t1 verdict=PASS leaves=4096 nodes=5377
+segment.1GiB.e5.t4 verdict=PASS leaves=4096 nodes=5377
+determinism.1GiB.e5.t1_vs_t4 verdict=PASS tree_identical=true leaves_identical=true
+partition.1GiB.e5 verdict=PASS level=7 leaves=4096
+leaf_cap.1GiB.e5 verdict=PASS leaves=4096 max_leaves=4096
+boundaries.1GiB.scale7 verdict=PASS scale=1048576 boundaries=4097
+segment.1GiB.e0.clamp verdict=PASS level=6 leaves=1 nodes=1
+result=PASS
