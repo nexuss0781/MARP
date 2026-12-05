@@ -4,9 +4,9 @@
 
 Environment: C++20; strict -O2 -Wall -Wextra -Werror
 Base branch: h2-gates
-Head SHA: c27bf738f1d4a2f8b5a7d43c0344cecc8891ef4b
-Authoritative CI run ID: 47493802739
-Authoritative CI run URL: https://github.com/nexuss0781/MARP/actions/runs/47493802739
+Head SHA: c0209da49e3685307dea908fc13b892d3fa8d3cf
+Authoritative CI run ID: 47495023716
+Authoritative CI run URL: https://github.com/nexuss0781/MARP/actions/runs/47495023716
 Pull request URL: https://github.com/nexuss0781/MARP/pull/33
 
 C17 is the classification component only. It does not claim E6-G.
