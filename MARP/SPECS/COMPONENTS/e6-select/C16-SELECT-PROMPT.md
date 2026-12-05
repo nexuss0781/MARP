@@ -123,21 +123,17 @@ Rank by `(cost_bits, tie_key)` and keep the first `beam_width` distinct canonica
 
 ## 7. The §7.4 tie-break — the blocker
 
-`tie_key` is exactly parent §7.4:
+`tie_key` implements the amended parent §7.4 tuple:
 
 ```text
-(kind, argc, canonical child ids, a, b, morph, predictor_id, lexicographic wire bytes)
+(kind, argc, canonical child ids, a, b, morph, predictor_id,
+ morph_k, lfsr_conn, lfsr_init, affine_start, affine_step,
+ predictor_param, lexicographic wire bytes)
 ```
 
-Implement the full seven structural fields **in order**:
+Compare in that order: `kind` by numeric value; `argc` exact; canonical child ids as exact interned structural identities (not Dag indices); `a`, `b` exact; then `morph`, `predictor_id`, `morph_k`, `lfsr_conn`, `lfsr_init`, `affine_start`, `affine_step`, and `predictor_param`. Only the fields relevant to a kind participate; irrelevant fields are zero. An Atom's content-addressed identity is `(length, SHA-256)`, never the atom-table index.
 
-- `kind` by numeric value;
-- `argc` exact;
-- `canonical child ids` as content-addressed canonical identities (not Dag indices);
-- `a`, `b` as exact integers;
-- `morph`, `predictor_id` exact.
-
-Every node parameter that affects denotation must appear in this tuple: LFSR init/taps, affine coefficients, morph, predictor id, and any other kind-specific field. If a parameter is missing, two distinct terms can tie falsely.
+The original parent tuple omitted `morph_k`, LFSR connection/init, affine start/step, and predictor parameter. This amendment appends those E2 denotation-affecting slots before the wire-byte component. The final wire-byte component is unreachable for distinct terms under exact structural identity: agreement on all preceding fields means the terms are identical and collapsed as duplicates. Do not call E3 `encode` to obtain wire bytes.
 
 The prototype returns `Limit` at the beam boundary when a tied pair reaches the final comparison. That is not a §7.4 resolution. The prototype's tie-break log demonstrates an equal-cost LFSR pair (`init 256` vs `init 257`) whose winner was computed harness-side. **Resolve this in C16:**
 

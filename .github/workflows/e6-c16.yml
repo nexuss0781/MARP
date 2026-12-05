@@ -1,0 +1,125 @@
+name: MARP E6 C16 SELECT CI
+
+# C16 closes the isolated selector API and estimator only. It does not claim
+# E6-G integration, E7, plugins, or C18 run/pipeline behavior.
+
+on:
+  push:
+    branches: [h2-gates, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  c16-isolation:
+    name: C16 source and size-worker isolation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build isolated component and inspect boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c16 c16-isolation
+
+  c16-gate:
+    name: C16 strict build, tests, evidence, repeat, and sanitizers
+    runs-on: ubuntu-latest
+    needs: [c16-isolation]
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build strict C++20 binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c16 c16-clean c16-all
+
+      - name: Run standalone selector tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c16_test
+
+      - name: Generate gate evidence in a clean root
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/c16" "$RUNNER_TEMP/c16-repeat"
+          ./engine/bin/c16_gate --root . --out-root "$RUNNER_TEMP/c16"
+          gate="$RUNNER_TEMP/c16/specs_and_reports/v2/gates/C16-SELECT.tsv"
+          test "$(head -1 "$gate")" = $'case\tinput_bytes\ttree_nodes\tcandidates\tbeam_width\tselected_kind\tselected_length\testimate_bits\tverdict\tlog'
+          awk -F '\t' 'NR > 1 { if (NF != 10 || $9 != "PASS") exit 1; rows++ } END { exit rows == 15 ? 0 : 1 }' "$gate"
+          grep -q '^lfsr_tie=PASS$' "$RUNNER_TEMP/c16/specs_and_reports/v2/logs/C16-SELECT.log"
+          grep -q '^canonical_key_truncation_collision=PASS$' "$RUNNER_TEMP/c16/specs_and_reports/v2/logs/C16-SELECT.log"
+          echo 'PASS: 15 C16 rows (14 cases plus large-leaf proof) and exact-identity checks'
+
+      - name: Verify committed C16 evidence and earlier manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c16_gate --root . --verify
+          sha256sum -c specs_and_reports/v2/evidence/C16/SHA256SUMS
+          count=0
+          for sums in specs_and_reports/v2/evidence/*/SHA256SUMS; do
+            case "$sums" in
+              specs_and_reports/v2/evidence/C16/SHA256SUMS) continue ;;
+            esac
+            sha256sum -c "$sums"
+            count=$((count + 1))
+          done
+          test "$count" -ge 20
+          echo "PASS: $count earlier evidence manifests verify"
+
+      - name: Repeat gate and require byte identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c16_gate --root . --out-root "$RUNNER_TEMP/c16-repeat"
+          diff -ru "$RUNNER_TEMP/c16" "$RUNNER_TEMP/c16-repeat"
+          echo 'PASS: independent C16 evidence roots are byte-identical'
+
+      - name: ASan and UBSan
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c16 c16-test-san
+          echo 'PASS: C16 sanitizer suite'
+
+      - name: Confirm clean-root generation did not rewrite committed evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- \
+            .github/workflows/e6-c16.yml \
+            engine/Makefile.c16 \
+            include/mapr/e6/e6_select.hpp \
+            engine/src/e6/e6_select.cpp \
+            engine/src/e6/size_boundary.hpp \
+            engine/src/e6g/c16_cases.cpp \
+            engine/src/e6g/c16_cases.hpp \
+            engine/src/e6g/c16_gate.cpp \
+            engine/src/e6g/c16_size_worker.cpp \
+            engine/src/e6g/ir_transport.cpp \
+            engine/src/e6g/ir_transport.hpp \
+            engine/src/e6g/process_transport.cpp \
+            engine/src/e6g/process_transport.hpp \
+            engine/tests/e6/selector_test.cpp \
+            SPECS/COMPONENTS/e6-select/SPECS.md \
+            SPECS/SPECS-V2.md \
+            MARP/SPECS/COMPONENTS/e6-select/C16-SELECT-PROMPT.md \
+            MARP/SPECS/COMPONENTS/e6-select/C16-SELECT-FOLLOWUP-TIEBREAK-PROMPT.md \
+            specs_and_reports/v2/gates/C16-SELECT.tsv \
+            specs_and_reports/v2/logs/C16-SELECT.log \
+            specs_and_reports/v2/logs/C16-SELECT-tiebreak.log \
+            specs_and_reports/v2/corpus/E6/select.tsv \
+            specs_and_reports/v2/evidence/C16/SHA256SUMS \
+            REPORT/E6/C16-SELECT-REPORT.md
+          echo 'PASS: C16 clean-root gate leaves committed sources and evidence unchanged'

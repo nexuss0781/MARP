@@ -1,0 +1,16 @@
+case	input_bytes	tree_nodes	candidates	beam_width	selected_kind	selected_length	estimate_bits	verdict	log
+empty	0	1	0	6	Empty	0	824	PASS	C16-SELECT.log:empty
+one-byte	1	1	0	6	Atom	1	1216	PASS	C16-SELECT.log:one-byte
+exact-candidate	4	1	1	6	Zero	4	848	PASS	C16-SELECT.log:exact-candidate
+unaligned-candidate	4	1	1	6	Atom	4	1263	PASS	C16-SELECT.log:unaligned-candidate
+concat-repeat	6	3	0	6	Repeat	6	1318	PASS	C16-SELECT.log:concat-repeat
+same-interval-unary-level	4	4	1	6	Zero	4	848	PASS	C16-SELECT.log:same-interval-unary-level
+corrupted-candidate-aborts	3	1	1	6	none	-	-	PASS	C16-SELECT.log:corrupted-candidate-aborts
+wrong-length-candidate-aborts	3	1	1	6	none	-	-	PASS	C16-SELECT.log:wrong-length-candidate-aborts
+noncanonical-candidate-aborts	2	1	1	6	none	-	-	PASS	C16-SELECT.log:noncanonical-candidate-aborts
+lfsr-tie-forward	1	1	2	6	Lfsr	1	976	PASS	C16-SELECT.log:lfsr-tie-forward
+lfsr-tie-reverse	1	1	2	6	Lfsr	1	976	PASS	C16-SELECT.log:lfsr-tie-reverse
+beam-width-and-candidate-order	1	1	12	6	Lfsr	1	976	PASS	C16-SELECT.log:beam-width-and-candidate-order
+invalid-tree-gap	4	3	0	6	none	-	-	PASS	C16-SELECT.log:invalid-tree-gap
+canonical-key-truncation-collision	52001	1	2	6	Concat	52001	417048	PASS	C16-SELECT.log:canonical-key-truncation-collision
+single-leaf-large-level-6	68157440	1	1	6	Zero	68157440	896	PASS	C16-SELECT.log:single-leaf-large-level-6
