@@ -1,0 +1,9 @@
+id	construction	bytes	sha256	effort	memory_cap	candidate_cap	candidates_per_node	row
+P00	empty input	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	5	67108864	0	0	A
+P01	one byte 0xA5	1	6922e93e3827642ce4b883c756b31abf80036649d3614bf5fcb3adda43b8ea32	5	67108864	0	0	A
+P09	F09 shape: 10 x 20 KiB near-duplicates, 1 % mutation	204800	3bd27aec040cbf0b3cac0e4c1b5eecdfd4f4edd67db592f567ad724cba916859	5	67108864	512	8	A
+P-TEXT	128 KiB: 64 KiB pinned text + 64 KiB 4 KiB tile	131072	9f31504dd05cda02c1ef6beeaa78acdf81292a2ef2e0a57c669b8098ccced5ef	5	67108864	512	8	A
+P-ZERO	64 KiB zeros with 16 KiB markers, effort 0	65536	cdaede71396cabc8bb49b633c05dd5358cb88a48deade894c56e29e99b57fc9f	0	67108864	256	8	A
+P-MIX	128 KiB mixed: text, seeded random, LFSR, zeros	131072	17340737faf79720c3a8d694c6f00b3c5c1593db89ff64cf26aebf7de8389f68	5	67108864	512	8	A
+P-SPILL	256 KiB 4 KiB tile with 64 KiB plate ordinals, 32 KiB cap	262144	a5722ccad5dbdcd9e0577eb02d3afe63dbec27b2eb0e893ba65fa911beccf284	2	32768	512	8	B
+P-FAIL	P-SPILL input and cap, spill handle forced to fail	262144	a5722ccad5dbdcd9e0577eb02d3afe63dbec27b2eb0e893ba65fa911beccf284	2	32768	512	8	B

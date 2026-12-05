@@ -1,0 +1,174 @@
+name: MARP E6 C18 PLAN CI
+
+# C18 closes the pure planning pipeline.  It builds E1 + E2 + E4 + E5 + C16 + C17
+# + C18 and deliberately has no E3 encode/decode/validate, no E7, no plugin
+# loader, no CLI, and no MAU translation in the link.  E3 appears only inside
+# `engine/bin/c18_size_worker`, a separate process whose only request is C16's
+# `size_only` estimate.
+
+on:
+  push:
+    branches: [h2-gates, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  C18_ROWS: '8'
+
+jobs:
+  c18-isolation:
+    name: C18 source and link isolation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Reject downstream, plugin, CLI, and MAU includes
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            include/mapr/e6/e6_plan.hpp
+            engine/src/e6/e6_plan.cpp
+            engine/src/e6/spill_store.hpp
+            engine/src/e6/spill_store.cpp
+          )
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"](mapr/(e3|e7)/|mapr/e6/e6_plugin|marp/harness/|mapr/oracle/|mapr/(cli|mau)|.*stage[_-]?[12])' "${files[@]}"; then
+            echo 'FAIL: forbidden downstream, plugin, CLI, MAU, harness, or Stage 1/2 include'
+            exit 1
+          fi
+          echo 'PASS: C18 component include boundary'
+
+      - name: Reject forbidden operations, floating point, and environment access
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            include/mapr/e6/e6_plan.hpp
+            engine/src/e6/e6_plan.cpp
+            engine/src/e6/spill_store.cpp
+          )
+          code=$(sed -E -e 's://.*::' -e 's/"([^"\\]|\\.)*"//g' "${files[@]}")
+          if printf '%s\n' "$code" | grep -nE '(^|[^[:alnum:]_])(encode|decode|validate|dlopen|dlsym|Plugin|mau_translate)([^[:alnum:]_]|$)'; then
+            echo 'FAIL: downstream operation token in the C18 component'
+            exit 1
+          fi
+          if printf '%s\n' "$code" | grep -nE '(^|[^[:alnum:]_.])(double|float)([^[:alnum:]_]|$)|[0-9]+\.[0-9]+[eEfFlL]?'; then
+            echo 'FAIL: floating point or decimal literal in the C18 component'
+            exit 1
+          fi
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(chrono|ctime|time\.h|clocale|locale\.h|cstdlib|random|filesystem|fstream|sstream|iostream|cstdio)>' "${files[@]}"; then
+            echo 'FAIL: environment, clock, locale, filesystem, or stream include'
+            exit 1
+          fi
+          if printf '%s\n' "$code" | grep -nE '(std::filesystem|fstream|std::chrono|std::time|gmtime|localtime|getenv|getpid|std::locale|setlocale|random_device|rand\(|srand|extension\(|filename\(|\.path\()'; then
+            echo 'FAIL: environment, clock, randomness, or filename access in the C18 component'
+            exit 1
+          fi
+          echo 'PASS: C18 component is integer-only and environment-free'
+
+      - name: Require the spill store to use unnamed handles only
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'mkstemp' engine/src/e6/spill_store.cpp
+          grep -q 'unlink(' engine/src/e6/spill_store.cpp
+          if grep -nE '(fopen|ofstream|create_directories|rename\()' engine/src/e6/spill_store.cpp; then
+            echo 'FAIL: the spill store opens a named file'
+            exit 1
+          fi
+          echo 'PASS: spill storage is an unnamed handle with no named output'
+
+      - name: Build and inspect C18 objects and the E3 boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c18 c18-all
+          make -C engine -f Makefile.c18 c18-isolation-objects
+          echo 'PASS: isolated C18 objects and process-boundary size adapter'
+
+  c18-gate:
+    name: C18 build, unit suite, evidence, and repeat
+    runs-on: ubuntu-latest
+    needs: [c18-isolation]
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build strict C++20 binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c18 c18-clean
+          make -C engine -f Makefile.c18 c18-all
+
+      - name: Run unit suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c18_test
+
+      - name: Generate gate evidence in a clean root
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/c18" "$RUNNER_TEMP/c18-repeat"
+          ./engine/bin/c18_gate --root . --out-root "$RUNNER_TEMP/c18"
+          gate="$RUNNER_TEMP/c18/specs_and_reports/v2/gates/C18-PLAN.tsv"
+          test "$(head -1 "$gate")" = $'case\tinput_bytes\tthreads\trun\tnodes\tatoms\tselected_length\tir_sha256\tspill_bytes\tpeak_rss_kib\tverdict\tlog'
+          awk -F '\t' 'NR > 1 { if (NF != 12 || $11 != "PASS") exit 1; rows++ } END { exit rows == '"$C18_ROWS"' ? 0 : 1 }' "$gate"
+          echo 'PASS: eight official C18 rows, each on 1 and 4 threads twice'
+
+      - name: Verify committed C18 evidence and earlier manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c18_gate --root . --verify
+          sha256sum -c specs_and_reports/v2/evidence/C18/SHA256SUMS
+          count=0
+          for sums in specs_and_reports/v2/evidence/*/SHA256SUMS; do
+            case "$sums" in
+              specs_and_reports/v2/evidence/C18/SHA256SUMS) continue ;;
+            esac
+            sha256sum -c "$sums"
+            count=$((count + 1))
+          done
+          test "$count" -ge 20
+          echo "PASS: $count earlier evidence manifests verify"
+
+      - name: Repeat gate and require byte identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c18_gate --root . --out-root "$RUNNER_TEMP/c18-repeat"
+          diff -ru "$RUNNER_TEMP/c18" "$RUNNER_TEMP/c18-repeat"
+          echo 'PASS: independent C18 evidence roots are byte-identical'
+
+      - name: ASan and UBSan
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c18 c18-test-san
+          echo 'PASS: C18 sanitizer suite'
+
+      - name: Confirm the source tree was not rewritten
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- \
+            .github/workflows/e6-c18.yml \
+            engine/Makefile.c18 \
+            include/mapr/e6 engine/src/e6 engine/src/e6g engine/tests/e6 \
+            specs_and_reports/v2/gates/C18-PLAN.tsv \
+            specs_and_reports/v2/logs/C18-PLAN.log \
+            specs_and_reports/v2/logs/C18-PLAN-determinism.log \
+            specs_and_reports/v2/logs/C18-PLAN-memory.log \
+            specs_and_reports/v2/corpus/E6/plan.tsv \
+            specs_and_reports/v2/evidence/C18/SHA256SUMS \
+            REPORT/E6/C18-PLAN-REPORT.md
+          echo 'PASS: committed C18 files are unchanged by the clean-root run'

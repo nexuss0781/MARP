@@ -1,0 +1,19 @@
+C18 PLAN memory and spill log
+peak RSS and wall time are report rows, not gate values (E6-I11).
+Both are recorded as deterministic ceilings of the measurement -- peak RSS rounded up
+to 64 MiB, wall time up to 1 s -- because CI proves reproducibility by byte-diffing
+two independent evidence roots and these are the only host-dependent numbers here.
+The exact values are printed to the gate's stdout and in CI logs.
+
+case	memory_cap	atom_bytes	resident_bytes	spill_bytes	spilled	read_back_payloads	read_back_bytes	peak_rss_kib	wall_ms
+P00	67108864	0	0	0	0	0	0	65536	1000
+P01	67108864	0	0	0	0	0	0	65536	1000
+P09	67108864	204800	204800	0	0	0	0	196608	10000
+P-TEXT	67108864	131072	131072	0	0	0	0	196608	6000
+P-ZERO	67108864	1040	1040	0	0	0	0	196608	7000
+P-MIX	67108864	107520	107520	0	0	0	0	196608	11000
+P-SPILL	262144	-	-	262144	1	1	262144	262144	-
+P-FAIL	-	-	-	-	0	0	0	262144	-
+
+declared design bound (parent §13, report row only): encode 4 GiB <= 256 MiB RSS.
+C18 does not certify that bound; it records the bounded-corpus measurement above and the design in the report.
