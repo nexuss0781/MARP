@@ -45,8 +45,8 @@ using U64 = std::uint64_t;
     return total;
 }
 
-[[nodiscard]] U64 entropy_from_sorted(std::vector<U64>& keys) noexcept {
-    if (keys.empty()) return 0u;
+[[nodiscard]] Wide entropy_from_sorted(std::vector<U64>& keys) noexcept {
+    if (keys.empty()) return 0;
     std::sort(keys.begin(), keys.end());
     Wide total = 0;
     std::size_t begin = 0u;
@@ -57,7 +57,7 @@ using U64 = std::uint64_t;
         total += static_cast<Wide>(count) * static_cast<Wide>(ilog2_q24(count));
         begin = end;
     }
-    return static_cast<U64>(total);
+    return total;
 }
 
 [[nodiscard]] U64 order_one(std::span<const U8> bytes) noexcept {
@@ -112,7 +112,7 @@ void add_order_two(std::span<const U8> bytes, std::array<U64, 65'536>& context,
 
     const Wide numerator =
         entropy_term(std::span<const U64>(context.data(), context.size())) -
-        static_cast<Wide>(entropy_from_sorted(triple));
+        entropy_from_sorted(triple);
     const U64 observations = as_u64(triple.size());
     return observations == 0u ? 0u : static_cast<U64>(numerator / observations);
 }
@@ -156,9 +156,9 @@ void add_order_two(std::span<const U8> bytes, std::array<U64, 65'536>& context,
             pair.push_back((column << 16u) | (first << 8u) | second);
         }
     }
-    const U64 context_entropy = entropy_from_sorted(context);
-    const U64 pair_entropy = entropy_from_sorted(pair);
-    return static_cast<U64>((static_cast<Wide>(context_entropy) - pair_entropy) /
+    const Wide context_entropy = entropy_from_sorted(context);
+    const Wide pair_entropy = entropy_from_sorted(pair);
+    return static_cast<U64>((context_entropy - pair_entropy) /
                             static_cast<Wide>(observations));
 }
 
