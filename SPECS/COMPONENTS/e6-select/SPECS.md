@@ -478,7 +478,13 @@ Exactly parent §12.3, with the measured sizes:
 
 `F13`/`F14` virtual probes are E7-G.
 
-Classification KAT (`C-KAT`, 8 payloads, pinned by SHA-256 in `classify.tsv`): one payload per intended class, built from that class's signature in §4.7 — zeros for `SPARSE`, high-entropy random for `OPAQUE`, printable text for `TEXTUAL`, a skewed bit-plane pattern with stride correlation for `NUMERIC_PLANE`, a two-symbol alphabet for `LOW_ENTROPY`, an order-2-predictable cyclic pattern for `CODE_LIKE`, a repeated-16-byte-block pattern with no global period for `PERIODIC_RESIDUAL`, and a low-order-1 token stream for `TOKEN_STREAM`. Each payload is 4 KiB. The gate records the actual label; an intended label that disagrees with the implemented decision list is a specification defect to be resolved before the gate run, never by changing the verdict.
+Classification KAT (`C-KAT`, 8 payloads, pinned by SHA-256 in `classify.tsv`): one payload per intended class, built from that class's signature in §4.7 — zeros for `SPARSE`, high-entropy random for `OPAQUE`, printable text for `TEXTUAL`, a skewed bit-plane pattern with stride correlation for `NUMERIC_PLANE`, a two-symbol alphabet for `LOW_ENTROPY`, an order-2-predictable cyclic pattern for `CODE_LIKE`, a repeated-16-byte-block pattern with no global period for `PERIODIC_RESIDUAL`, and a low-order-1 token stream for `TOKEN_STREAM`. Six payloads are exactly 4 KiB. For `PERIODIC_RESIDUAL` and `TOKEN_STREAM`, use the smallest deterministic witness established for the intended class, capped at `kAtomMax` (1 MiB). Record the exact length, SHA-256, intended label, actual label and verdict for each of the eight official payloads. Require every label to match on two runs. An intended/actual disagreement is a specification defect to resolve before the gate run, never by changing the verdict. See the amendment below.
+
+#### §12.3 amendment — C-KAT payload lengths
+
+Six KAT payloads are exactly 4 KiB. `PERIODIC_RESIDUAL` and `TOKEN_STREAM` use the smallest deterministic witness established for the intended class, capped at `kAtomMax` (1 MiB), because the 4 KiB order-2 entropy bound makes those two labels unreachable at 4 KiB. The gate records the exact length, SHA-256, intended label, actual label, and verdict for each of the eight official payloads. The 4 KiB attempts are retained separately as `BLOCKED` defect evidence and are never relabeled. Thresholds, precedence, class numbering, and the decision list are unchanged.
+
+For the defect proof, cyclic trigrams give `3 · H(X3 | X1,X2) ≤ H(X1,X2,X3) ≤ log2(4096) = 12`; omitting two observations cannot increase the unnormalised conditional entropy, so `H2 ≤ 4 · 4096 / 4094`, strictly below the 6-bit cutoff under E4 Q24.24 arithmetic. The earlier `CODE_LIKE` repeat rule therefore captures both 4 KiB attempts as class 6.
 
 ### 12.4 Procedure
 
