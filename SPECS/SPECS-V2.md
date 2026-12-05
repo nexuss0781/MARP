@@ -609,8 +609,20 @@ A plugin MAY detect a byte pattern (for example a compressed frame or an executa
 When two candidates have equal cost, choose by:
 
 ```
-(kind, argc, canonical child ids, a, b, morph, predictor_id, lexicographic wire bytes)
+(kind, argc, canonical child ids, a, b, morph, predictor_id,
+ morph_k, lfsr_conn, lfsr_init, affine_start, affine_step,
+ predictor_param, lexicographic wire bytes)
 ```
+
+**Errata (E6 SELECT):** The original tuple omitted E2 denotation-affecting
+parameter slots. Compare the additional slots in the order shown, with
+irrelevant slots zero. Canonical child identities are exact structural
+identities, not DAG indices or insertion-assigned ordering. Atom identity is
+its length and SHA-256, not its atom-table index. Distinct canonical terms
+must not be collapsed because a bounded descriptor is truncated. If the
+structural fields match, exact identity makes the terms duplicates; the final
+wire-byte comparison is therefore not needed for distinct canonical terms.
+This correction changes no E2–E5 interface.
 
 No pointer values, timestamps, or hash-map iteration order may influence the choice.
 
