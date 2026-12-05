@@ -9,6 +9,8 @@
 
 You are an autonomous agent with shell, file, git, and GitHub CLI access. Work independently. If the spec is ambiguous, choose the narrowest interpretation consistent with `SPECS/COMPONENTS/e6-select/SPECS.md` §4.1–§4.6, §5.1–§5.2, and parent §7.4, implement it, and record the decision in the report.
 
+> **Tie-break amendment:** read `C16-SELECT-FOLLOWUP-TIEBREAK-PROMPT.md` before §7. The §7.4 tuple is extended with the E2 denotation-affecting parameter slots; E2 `canonical_key` is not used for exact identity because it truncates at 1 MiB.
+
 > **Authority:** selection is the only authority that admits a term into the root. It chooses among verified terms; it never verifies by choosing. A candidate that fails re-verification is `Invalid`, never a lower-ranked alternative.
 
 ---
