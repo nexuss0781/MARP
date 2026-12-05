@@ -4,11 +4,11 @@
 
 Environment: C++20; strict -O2 -Wall -Wextra -Werror
 Base branch: h2-gates
-Head SHA: pending
-Authoritative CI run ID: pending
-Authoritative CI run URL: pending
-Pull request URL: pending
-C16 status: Implementation and gate PASS; CI/PR completion pending.
+Head SHA: 8b999cb8132d323f8a20d01dc04115cd28e7e9e2
+Authoritative CI run ID: 47507502372
+Authoritative CI run URL: https://github.com/nexuss0781/MARP/actions/runs/47507502372
+Pull request URL: https://github.com/nexuss0781/MARP/pull/35
+C16 status: C16 complete: C16 CI is green and PR #35 is open; no E6-G claim.
 
 C16 implements selection only. It does not claim E6-G, E7, plugins, or C18 run/pipeline behavior.
 
@@ -52,4 +52,4 @@ The gate writes `C16-SELECT.tsv`, `C16-SELECT.log`, `C16-SELECT-tiebreak.log`, t
 
 C18 owns `run`, threads, scheduling, and spill; E6-G owns integrated wire/large-fixture acceptance. C16 supplies only `select` and `estimate_bits`; it makes no E6-G claim.
 
-**Verdict: Implementation and gate PASS; CI/PR completion pending.**
+**Verdict: C16 complete: C16 CI is green and PR #35 is open; no E6-G claim.**
