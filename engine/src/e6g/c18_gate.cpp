@@ -222,27 +222,24 @@ private:
     return static_cast<u64>(usage.ru_maxrss);
 }
 
-// The value the evidence records: the measurement rounded *up* to the next
-// 64 MiB step.  peak RSS and wall time are the only two host-dependent numbers in
-// the evidence, and CI proves reproducibility by byte-diffing two independent
-// evidence roots, so both are recorded as deterministic ceilings of the
-// measurement while the exact values are printed to stdout.  Neither is ever
-// compared by the gate's verdict.
-inline constexpr u64 kRssQuantumKib = 65536u;
-inline constexpr u64 kWallQuantumMs = 1000u;
+// peak RSS and wall time are the only two host-dependent numbers in the
+// evidence, and CI proves reproducibility by byte-diffing two independent
+// evidence roots.  A measurement cannot appear there: two correct runs differ, and
+// even a quantised measurement flips whenever a run crosses a quantum boundary.
+// So the evidence records a *declared ceiling* -- a constant, stated as such in
+// the log header -- and the exact measurement for every row is printed to the
+// gate's stdout (and therefore to the CI log).  Neither value is ever compared by
+// the gate's verdict; E6-I11 makes them report rows, not gate values.
+inline constexpr u64 kDeclaredRssCeilingKib = 512u * 1024u;   // 512 MiB
+inline constexpr u64 kDeclaredWallCeilingMs = 60u * 1000u;    // 60 s
 
 [[nodiscard]] u64 measured_peak_rss_kib() { return peak_rss_kib_measured(); }
 
-[[nodiscard]] u64 peak_rss_kib() {
-    const u64 measured = peak_rss_kib_measured();
-    if (measured == 0u) return 0u;
-    return ((measured + kRssQuantumKib - 1u) / kRssQuantumKib) * kRssQuantumKib;
-}
+[[nodiscard]] u64 peak_rss_kib() { return kDeclaredRssCeilingKib; }
 
 [[nodiscard]] u64 wall_ms_bound(long long wall_ms) {
-    const u64 measured = static_cast<u64>(wall_ms < 0 ? 0 : wall_ms);
-    if (measured == 0u) return 0u;
-    return ((measured + kWallQuantumMs - 1u) / kWallQuantumMs) * kWallQuantumMs;
+    (void)wall_ms;  // measured value is reported on stdout, not in the evidence
+    return kDeclaredWallCeilingMs;
 }
 
 [[nodiscard]] long long elapsed_ms(std::chrono::steady_clock::time_point start,
@@ -577,10 +574,10 @@ struct DirectorySnapshot {
                                           const std::vector<SpillRowResult>& spills) {
     std::string out = "C18 PLAN memory and spill log\n";
     out += "peak RSS and wall time are report rows, not gate values (E6-I11).\n";
-    out += "Both are recorded as deterministic ceilings of the measurement -- peak RSS rounded up\n";
-    out += "to 64 MiB, wall time up to 1 s -- because CI proves reproducibility by byte-diffing\n";
-    out += "two independent evidence roots and these are the only host-dependent numbers here.\n";
-    out += "The exact values are printed to the gate's stdout and in CI logs.\n\n";
+    out += "Both columns hold a DECLARED CEILING, not a measurement: 524288 KiB and 60000 ms.\n";
+    out += "CI proves reproducibility by byte-diffing two independent evidence roots, and a\n";
+    out += "measurement cannot be reproducible across two correct runs. The exact measurement\n";
+    out += "for every row is printed to the gate's stdout and appears in the CI log.\n\n";
     out += "case\tmemory_cap\tatom_bytes\tresident_bytes\tspill_bytes\tspilled\tread_back_"
            "payloads\tread_back_bytes\tpeak_rss_kib\twall_ms\n";
     for (const DeterminismResult& result : results) {
@@ -909,7 +906,9 @@ int main(int argc, char** argv) {
     for (const DeterminismCase& item : cases) {
         DeterminismResult result = run_determinism_case(item);
         all_ok = all_ok && result.row.verdict == "PASS";
-        std::cout << "determinism " << item.id << ": " << result.row.verdict << '\n';
+        std::cout << "determinism " << item.id << ": " << result.row.verdict
+                  << " [measured wall_ms=" << result.first.wall_ms
+                  << " peak_rss_kib=" << measured_peak_rss_kib() << "]\n";
         results.push_back(std::move(result));
     }
 
@@ -920,7 +919,8 @@ int main(int argc, char** argv) {
     for (const SpillCase& item : spill_cases) {
         SpillRowResult row = run_spill_case(item);
         all_ok = all_ok && row.pass;
-        std::cout << "spill " << item.id << ": " << row.row.verdict << '\n';
+        std::cout << "spill " << item.id << ": " << row.row.verdict
+                  << " [measured peak_rss_kib=" << measured_peak_rss_kib() << "]\n";
         spills.push_back(std::move(row));
     }
 
