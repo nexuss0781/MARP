@@ -76,7 +76,7 @@ For each node, bottom-up, build up to `beam_width` alternatives:
 3. **Concat:** `canon(Concat(best_1, …, best_k))` over the node's children, where each `best_i` ranges over that child's beam.
 4. **Repeat:** if all children alternatives are structurally identical and the node length is an exact multiple, `canon(Repeat(child, k, 0))`.
 
-Collapse duplicate `canonical_key`s before ranking. The Atom alternative guarantees at least one alternative whenever the atom budget suffices.
+Collapse duplicate exact structural identities before ranking. The Atom alternative guarantees at least one alternative whenever the atom budget suffices.
 
 `beam_width`, atom budget, and candidate caps come from the frozen policy/effort mapping (§5.6). Do not invent a second policy. Record the effort-5 values in the report.
 
@@ -115,41 +115,33 @@ cost_bits(T) = 8 * encoded_size(canon(T))
 - `atom_bits` follows parent Appendix A using a provisional class. `classify_atom` is the recommended provisional class (one source of truth); memoise by atom digest.
 - `model_bits` is the fixed §4.3 table: `OPAQUE 128`, `SPARSE 64`, `LOW_ENTROPY 64`, `PERIODIC_RESIDUAL 64`, `TEXTUAL 128`, `NUMERIC_PLANE 64`, `CODE_LIKE 64`, `TOKEN_STREAM 64`.
 - The estimate counts atom payloads twice (E3 wire size includes them; Appendix A adds `atom_bits` again). Implement the double count, record it in the report, and never call the estimate a size.
-- `cost_bits` is an integer number of bits, memoised by `canonical_key`. The key must be a true structural identity (kind, args, params, atom lengths and SHA-256), not a Dag index, pointer, or insertion order.
+- `cost_bits` is an integer number of bits, memoised by exact structural identity. The key must be a true structural identity (kind, args, params, atom lengths and SHA-256), not a Dag index, pointer, or insertion order.
 
 Rank by `(cost_bits, tie_key)` and keep the first `beam_width` distinct canonical keys.
 
 ---
 
-## 7. The §7.4 tie-break — the blocker
+## 7. The §7.4 tie-break — amended
 
-`tie_key` is exactly parent §7.4:
+Use the amended parent §7.4 tuple, in order:
 
 ```text
-(kind, argc, canonical child ids, a, b, morph, predictor_id, lexicographic wire bytes)
+(kind, argc, canonical child ids, a, b, morph, predictor_id,
+ morph_k, lfsr_conn, lfsr_init, affine_start, affine_step,
+ predictor_param, lexicographic wire bytes)
 ```
 
-Implement the full seven structural fields **in order**:
-
-- `kind` by numeric value;
-- `argc` exact;
-- `canonical child ids` as content-addressed canonical identities (not Dag indices);
-- `a`, `b` as exact integers;
-- `morph`, `predictor_id` exact.
-
-Every node parameter that affects denotation must appear in this tuple: LFSR init/taps, affine coefficients, morph, predictor id, and any other kind-specific field. If a parameter is missing, two distinct terms can tie falsely.
-
-The prototype returns `Limit` at the beam boundary when a tied pair reaches the final comparison. That is not a §7.4 resolution. The prototype's tie-break log demonstrates an equal-cost LFSR pair (`init 256` vs `init 257`) whose winner was computed harness-side. **Resolve this in C16:**
-
-1. Complete the seven structural fields. If the LFSR pair differs in `a`/`b` or another node parameter, it must resolve there. Record the exact tuple for both terms.
-2. For every distinct equal-cost pair in the test corpus, show that at least one of the seven fields differs. If all seven fields are equal, the two alternatives are the same canonical term and must be collapsed as duplicates — not ranked.
-3. Only if a genuinely distinct pair remains tied through all seven fields: **stop, keep the case `BLOCKED`, and write a one-page errata proposal** in `REPORT/E6/C16-SELECT-REPORT.md`. The proposal must choose one of:
-   - **(A)** amend parent §7.4's final component to a named, exact E2 canonical structural byte order (define the bytes and prove the order is total and deterministic); or
-   - **(B)** add an E3 size-only comparator behind the existing process boundary as a frozen-surface change. List every affected file and the gates that must re-run (`E3-G`, `E4-G`, `E5-G`, `E6-G`), and do not implement it without approval.
-   Not permitted: calling E3 `encode`, hashing a term as a substitute, input order, Dag id, pointer value, wall clock, or silently dropping a tied alternative.
-4. The tie-break test constructs equal-cost alternatives in **both input orders** (and permuted child order where semantics allow) and requires the same §7.4 winner. The winner must be independent of insertion order.
-
-The C16 gate is not PASS while this case is `BLOCKED`.
+The erratum adds denotation-affecting E2 slots absent from the original
+parent tuple. Compare relevant slots exactly, with irrelevant slots zero.
+Use exact interned structural identities, not E2's truncated canonical_key,
+DAG indices, or insertion order. Atom identity is `(length, SHA-256)`. The
+interned identity order must itself be independent of insertion order. Equal
+structural fields imply duplicate canonical terms, so wire bytes are never
+needed for distinct terms. The equal-cost LFSR pair with init 1 and 257 is
+resolved at lfsr_init; test both input orders and record the full tuples.
+If a genuinely distinct pair still ties through all fields, record a one-page
+errata proposal and mark the gate BLOCKED; never fabricate a winner.
+Test an E2 canonical_key truncation collision and prove the identities differ.
 
 ---
 
@@ -195,7 +187,7 @@ No operation panics, throws past `Result`, or terminates the process.
 - Cost: double count; `estimate_bits` exact; memoisation does not change the result.
 - Re-verification: non-canonical alternative rejected; wrong-length alternative rejected; corrupted candidate aborts with `Invalid` and no root.
 - Beam: width respected; best alternative stands when the beam is full.
-- **Tie-break:** equal-cost pair in both input orders; full tuple; permuted child order; the LFSR pair; any genuine seven-field tie produces the errata proposal and `BLOCKED`, not a fabricated winner.
+- **Tie-break:** equal-cost pair in both input orders; full tuple; permuted child order; the LFSR pair; any genuine amended-structural-field tie produces the errata proposal and `BLOCKED`, not a fabricated winner.
 - Assembly: final classification does not change denotation, ids, lengths, payloads, or order.
 
 ### 10.2 Evidence
@@ -293,7 +285,7 @@ Include:
 - [ ] Every alternative re-verified exactly; corrupted candidate aborts with `Invalid` and no root.
 - [ ] Cost is §4.3 with the parent §6.8 double count; estimate is never called a size.
 - [ ] Full §7.4 tuple implemented; tie-break is independent of input/child/insertion order.
-- [ ] Any genuine seven-field tie yields a documented errata proposal and `BLOCKED`, never a fabricated winner.
+- [ ] Any genuine amended-structural-field tie yields a documented errata proposal and `BLOCKED`, never a fabricated winner.
 - [ ] Final classification does not change denotation, ids, lengths, payloads, or order.
 - [ ] C16 component requests E3 `encoded_size` only; no `encode`/`decode`/`validate`; no E7; no plugin; no C18.
 - [ ] No floating point, environment, clock, locale, randomness, or file-name/media-type branching.

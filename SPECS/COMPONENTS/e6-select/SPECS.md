@@ -136,7 +136,7 @@ The cost is an integer number of bits. It is an estimate used only to rank exact
 
 `encoded_size` includes the raw atom payload bytes. Parent §6.8 adds `atom_bits` on top, so the estimate counts atom payloads twice. This is a property of the parent's model, not a licence to change it: E6 implements the parent formula, records the double count, and never claims the estimate is a size. A later parent revision may redefine `wire_bits` as payload-free; until then E6 follows §6.8 literally.
 
-`cost_bits` is memoised by `canonical_key`. Shared subtrees are costed once.
+`cost_bits` is memoised by exact structural identity (not E2’s capped `canonical_key`). Shared subtrees are costed once.
 
 ### 4.4 Ranking and beam
 
@@ -146,13 +146,23 @@ Alternatives at a node are sorted by
 (cost_bits, tie_key)
 ```
 
-`tie_key` is exactly parent §7.4:
+`tie_key` follows the amended parent §7.4:
 
 ```
-(kind, argc, canonical child ids, a, b, morph, predictor_id, lexicographic wire bytes)
+(kind, argc, canonical child ids, a, b, morph, predictor_id,
+ morph_k, lfsr_conn, lfsr_init, affine_start, affine_step,
+ predictor_param, lexicographic wire bytes)
 ```
 
-with `a`, `b` compared as exact integers, `kind` by numeric value, and child ids by their canonical order. The first `beam_width` distinct `canonical_key`s are kept. Duplicate keys are collapsed before ranking.
+**Errata:** The original parent tuple omitted E2 denotation-affecting slots.
+Compare relevant slots exactly and treat irrelevant slots as zero. `a` and `b`
+are exact integers, `kind` is numeric, and child identities have a canonical
+order independent of interning order. For Atom use `(length, SHA-256)` rather
+than the atom-table index. Deduplicate using exact structural identities, not
+E2's potentially truncated `canonical_key`. Equal structural fields imply
+duplicate canonical terms, so the final wire-byte comparison is unreachable
+for distinct terms. The first `beam_width` distinct identities are kept.
+This erratum changes no E2–E5 interface.
 
 The root's best alternative is the selected term.
 
