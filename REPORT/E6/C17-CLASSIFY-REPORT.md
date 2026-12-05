@@ -7,7 +7,7 @@ Base branch: h2-gates
 Head SHA: c27bf738f1d4a2f8b5a7d43c0344cecc8891ef4b
 Authoritative CI run ID: 47493428687
 Authoritative CI run URL: https://github.com/nexuss0781/MARP/actions/runs/47493428687
-Pull request URL: pending
+Pull request URL: https://github.com/nexuss0781/MARP/pull/33
 
 C17 is the classification component only. It does not claim E6-G.
 
