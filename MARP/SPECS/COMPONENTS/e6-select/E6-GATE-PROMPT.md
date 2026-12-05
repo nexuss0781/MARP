@@ -1,6 +1,6 @@
 # E6-G — SELECT Gate — End-to-End Prompt (Local-first, CI-validated)
 
-**Work item:** **E6 SELECT** — C16 `SELECT`, C17 `CLASSIFY`, C18 `PLAN`, C19 `PLUGIN` — and its integrated gate **E6-G** (MARP2-E6 v1.0).
+**Work item:** the integrated **E6-G** gate for **E6 SELECT** (MARP2-E6 v1.0), after the four component work orders **C17 CLASSIFY**, **C16 SELECT**, **C18 PLAN**, and **C19 PLUGIN** are merged green.
 **Repository:** `nexuss0781/MARP`. **Base:** the latest **`h2-gates`** head at or after `22df1dd` (PR #31, E4 adaptive base level, merged). Do not branch from `master`.
 **Depends on (required):** E0-G, E1-G, E2-G, E3-G, E4-G, E5-G **PASS** with evidence and frozen surfaces; H3 oracle available; **no E7 code linked**; **E6 may call E3 `encoded_size` only**.
 **Language:** C++20 only. No Python. No third-party libraries beyond GoogleTest (tests) and zlib where the project already permits it. Strict `-Wall -Wextra -Werror`.
@@ -8,7 +8,7 @@
 
 You are an autonomous agent with shell, file, git, and GitHub CLI access. Work independently. If the spec is ambiguous, choose the narrowest interpretation consistent with the normative text, implement it, record the decision in the report, and keep the gate honest.
 
-> **This is the gate that makes E6 green.** C16–C19 are responsibilities, not separate files. E6-G delivers the integrated, measured PASS and freezes selection, cost weights, tie-break, classification, budget semantics, and signatures.
+> **Phase 5 of 5 — the integrated gate only.** Do not start this work order until **C17 CLASSIFY**, **C16 SELECT**, **C18 PLAN**, and **C19 PLUGIN** are each merged green on `h2-gates` with their own committed evidence. See `MARP/SPECS/COMPONENTS/e6-select/E6-DECOMPOSITION.md`. This work order verifies the merged component surfaces end-to-end; it does not re-implement them and cannot replace their evidence. Only this gate may state **E6-G PASS** and freeze E6.
 
 ---
 
@@ -33,6 +33,7 @@ There is no tolerance, no retry, and no partial pass.
 
 ## 2. Execution model
 
+- **Component inputs are frozen:** start from the `h2-gates` head where C17, C16, C18, and C19 are merged green. Re-verify their evidence manifests; do not edit their sources or evidence except a minimal, justified, compatible fix kept green and documented.
 - **Local-first:** iterate locally on build, selection, determinism, coverage, classification, and tie-break.
 - **CI-authoritative:** the committed evidence must match a green GitHub Actions run on the pushed head. A local PASS with no green run is not E6-G PASS.
 - **Bounded runtime:** the gate must run in bounded time and memory on the CI host. Use virtual/sparse sources and streaming encode/decode for the 1 GiB and 4 GiB fixtures; never materialise a multi-GiB input in RAM. Give the gate workflow a generous timeout and record per-fixture wall time and peak RSS as **report rows only**.
@@ -51,6 +52,8 @@ E6 has four responsibilities (§3):
 | C17 | `CLASSIFY` | `classify_atom`, class thresholds |
 | C18 | `PLAN` | `run`, streaming and parallel merge |
 | C19 | `PLUGIN` | optional proposal interface |
+
+Each responsibility is closed by its own component work order and merged PR; E6-G verifies them end-to-end. The component work orders are `C17-CLASSIFY-PROMPT.md`, `C16-SELECT-PROMPT.md`, `C18-PLAN-PROMPT.md`, and `C19-PLUGIN-PROMPT.md`.
 
 The public API is §8:
 
@@ -261,7 +264,7 @@ Class numbering is exactly parent §6.9: `OPAQUE=0`, `SPARSE=1`, `LOW_ENTROPY=2`
 
 Classification runs **after** final canonicalisation, on final atom payloads. It is advisory to NEZITOR and never changes denotation or atom boundaries. Classification is a pure function of payload bytes; a second run must produce identical labels.
 
-**KAT (§12.3):** `C-KAT` is eight 4 KiB payloads, one per intended class, built from that class's signature. Pin each payload by SHA-256 in `corpus/E6/classify.tsv`. The gate records the actual label; an intended label that disagrees with the implemented decision list is a **specification defect to resolve before the gate run**, never by changing the verdict. Require all eight classes present across the KAT set.
+**KAT (§12.3, amended):** `C-KAT` is eight official payloads: six exactly 4 KiB, plus the two established larger witnesses for `PERIODIC_RESIDUAL` (1,011,472 bytes) and `TOKEN_STREAM` (781,472 bytes), both below `kAtomMax`. Pin each payload by length and SHA-256 in `corpus/E6/classify.tsv`. The §12.3 amendment and the two witnesses were closed by C17; E6-G re-verifies them. The gate records the actual label; an intended label that disagrees with the implemented decision list is a **specification defect to resolve before the gate run**, never by changing the verdict. The two 4 KiB attempts for classes 3 and 7 remain separate `BLOCKED` defect evidence and are not official rows. Require all eight classes present across the KAT set.
 
 ---
 
@@ -414,12 +417,14 @@ Precise checks:
 
 ## 14. Deliverables
 
+The C16–C19 sources and their evidence already exist from the merged component PRs and must be preserved. This work order adds the integrated harness and gate artifacts:
+
 ```text
-include/mapr/e6/*.hpp                         (C16-C19 public surface)
-engine/src/e6/*.cpp                           (select, classify, plan, plugin interface)
-engine/src/e6g/*                              (gate harness, corpus, evidence, verify)
-engine/tests/e6/*                             (unit/KAT/tie-break/corruption tests)
-engine/Makefile.e6                            (isolated build, sanitizer, isolation target)
+include/mapr/e6/*.hpp                         (C16-C19 public surface; inherited, preserved)
+engine/src/e6/*.cpp                           (select, classify, plan, plugin; inherited, preserved)
+engine/src/e6g/*                              (integrated gate harness, corpus, evidence, verify)
+engine/tests/e6/*                             (inherited component tests plus integrated tests)
+engine/Makefile.e6                            (integrated build, sanitizer, isolation target)
 .github/workflows/e6-gate.yml                 (build, gate, verify, repeat diff, sanitizer, isolation)
 specs_and_reports/v2/gates/E6-G.tsv
 specs_and_reports/v2/logs/E6-G.log
@@ -440,7 +445,7 @@ REPORT/E6/E6-GATE-REPORT.md
 Include:
 
 1. Environment, base branch, head SHA, authoritative CI run ID(s) and URL(s).
-2. Preconditions and component state (E0–E5, H3); no E7; E6-only `encoded_size` check.
+2. Preconditions and component state: C17/C16/C18/C19 merged green with their PR URLs and CI runs; E0–E5 and H3 PASS; no E7; E6-only `encoded_size` check; inherited component evidence manifests verified.
 3. Files changed/added; boundary confirmations; no regressions.
 4. Fixture identities and counts; F11/F12 provenance and exact SHA-256; what they are and are not.
 5. Results: exact round-trip for every fixture; four-wire identity; F10 ratio; F02/F03/F04 size bounds; coverage with exact numerators; corrupted-candidate abort; tie-break winner; classification KAT/all classes/purity; plugin absence; RSS/throughput report rows.

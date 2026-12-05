@@ -1,5 +1,7 @@
 # E6-G follow-up — accept the 4 KiB KAT defect, amend the spec, complete E6
 
+> **Superseded for execution.** This monolithic follow-up is retained as historical context. E6 is now executed as four component work orders plus the integrated gate; see `E6-DECOMPOSITION.md`, `C17-CLASSIFY-PROMPT.md`, `C16-SELECT-PROMPT.md`, `C18-PLAN-PROMPT.md`, `C19-PLUGIN-PROMPT.md`, and the updated `E6-GATE-PROMPT.md`. The KAT/spec correction in §1–§3 below is closed by C17.
+
 **Work item:** Follow-up to the E6 preflight on `arena/9f2bebc8-marp` at `ebfbb02` (CI run `47402146134`).
 **Repository:** `nexuss0781/MARP`. **Base:** `h2-gates` at `ea26fc9` (E6-G work order) or later. **Branch:** `arena/9f2bebc8-marp`.
 **Status:** E6-G **BLOCKED**; no integrated fixture run; no PASS PR. The 4 KiB classification KAT defect is **accepted as a specification defect**. Do not change the classifier thresholds, precedence, class numbering, or the decision list.
