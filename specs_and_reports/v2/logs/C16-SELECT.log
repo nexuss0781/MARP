@@ -1,0 +1,56 @@
+C16 SELECT deterministic gate log
+effort=5 beam_width=6 atom_chunk_budget=1048576 combination_budget=1048576 selectable_candidate_cap=1048576
+E5_budget effort5 grammar_rules=65536 grammar_tokens=16777216 transform_trials=1048576 generator_trials=262144 index_candidates=65536 candidates=1048576
+source_missing_fail_closed=PASS
+lfsr_tie=PASS
+canonical_key_truncation_collision=PASS
+case	input_bytes	tree_nodes	candidates	beam_width	actual_code	selected_kind	selected_length	estimate_bits	verdict	diagnostics
+empty	0	1	0	6	Ok	Empty	0	824	PASS	expected=Ok actual=Ok candidates_seen=0 alternatives=1 pruned=0 max_beam=1 atom_chunks=0 combination_budget_exhausted=0 unresolved_tie=0 estimate_bits=824
+one-byte	1	1	0	6	Ok	Atom	1	1216	PASS	expected=Ok actual=Ok candidates_seen=0 alternatives=1 pruned=0 max_beam=1 atom_chunks=1 combination_budget_exhausted=0 unresolved_tie=0 estimate_bits=1216
+exact-candidate	4	1	1	6	Ok	Zero	4	848	PASS	expected=Ok actual=Ok candidates_seen=1 alternatives=2 pruned=0 max_beam=2 atom_chunks=1 combination_budget_exhausted=0 unresolved_tie=0 estimate_bits=848
+unaligned-candidate	4	1	1	6	Ok	Atom	4	1263	PASS	expected=Ok actual=Ok candidates_seen=0 alternatives=1 pruned=0 max_beam=1 atom_chunks=1 combination_budget_exhausted=0 unresolved_tie=0 estimate_bits=1263
+concat-repeat	6	3	0	6	Ok	Repeat	6	1318	PASS	expected=Ok actual=Ok candidates_seen=0 alternatives=4 pruned=0 max_beam=2 atom_chunks=3 combination_budget_exhausted=0 unresolved_tie=0 estimate_bits=1318
+same-interval-unary-level	4	4	1	6	Ok	Zero	4	848	PASS	expected=Ok actual=Ok candidates_seen=2 alternatives=8 pruned=0 max_beam=3 atom_chunks=3 combination_budget_exhausted=0 unresolved_tie=0 estimate_bits=848
+corrupted-candidate-aborts	3	1	1	6	Invalid	none	-	-	PASS	expected=Invalid actual=Invalid candidates_seen=1 alternatives=0 pruned=0 max_beam=0 atom_chunks=0 combination_budget_exhausted=0 unresolved_tie=0
+wrong-length-candidate-aborts	3	1	1	6	Invalid	none	-	-	PASS	expected=Invalid actual=Invalid candidates_seen=1 alternatives=0 pruned=0 max_beam=0 atom_chunks=0 combination_budget_exhausted=0 unresolved_tie=0
+noncanonical-candidate-aborts	2	1	1	6	Invalid	none	-	-	PASS	expected=Invalid actual=Invalid candidates_seen=1 alternatives=0 pruned=0 max_beam=0 atom_chunks=0 combination_budget_exhausted=0 unresolved_tie=0
+lfsr-tie-forward	1	1	2	6	Ok	Lfsr	1	976	PASS	expected=Ok actual=Ok candidates_seen=2 alternatives=3 pruned=0 max_beam=3 atom_chunks=1 combination_budget_exhausted=0 unresolved_tie=0 estimate_bits=976
+lfsr-tie-reverse	1	1	2	6	Ok	Lfsr	1	976	PASS	expected=Ok actual=Ok candidates_seen=2 alternatives=3 pruned=0 max_beam=3 atom_chunks=1 combination_budget_exhausted=0 unresolved_tie=0 estimate_bits=976
+beam-width-and-candidate-order	1	1	12	6	Ok	Lfsr	1	976	PASS	expected=Ok actual=Ok candidates_seen=12 alternatives=13 pruned=7 max_beam=6 atom_chunks=1 combination_budget_exhausted=0 unresolved_tie=0 estimate_bits=976
+invalid-tree-gap	4	3	0	6	Invalid	none	-	-	PASS	expected=Invalid actual=Invalid candidates_seen=0 alternatives=0 pruned=0 max_beam=0 atom_chunks=0 combination_budget_exhausted=0 unresolved_tie=0
+canonical-key-truncation-collision	52001	1	2	6	Ok	Concat	52001	417048	PASS	expected=Ok actual=Ok candidates_seen=2 alternatives=3 pruned=0 max_beam=3 atom_chunks=1 combination_budget_exhausted=0 unresolved_tie=0 estimate_bits=417048 truncation_proof=PASS
+single-leaf-large-level-6	68157440	1	1	6	Ok	Zero	68157440	896	PASS	source=generated-zero-stream level=6 atom_budget_override=0 provenance=25631f11bd18756ec0029380ec886af0c8824dc6b2706bbdb1d9451c7cf45f42 selected=Zero atom_chunks=0 code=Ok
+
+large_level=source=generated-zero-stream level=6 atom_budget_override=0 provenance=25631f11bd18756ec0029380ec886af0c8824dc6b2706bbdb1d9451c7cf45f42 selected=Zero atom_chunks=0 code=Ok
+
+LFSR_PROOF
+case=lfsr-init-1-vs-257
+tuple=(kind,argc,canonical_child_ids,a,b,morph,predictor_id,morph_k,lfsr_conn,lfsr_init,affine_start,affine_step,predictor_param,wire_bytes)
+candidate_init_1=(kind=9,argc=0,canonical_child_ids=[],a=1,b=0,morph=0,predictor_id=0,morph_k=0,lfsr_conn=1,lfsr_init=1,affine_start=0,affine_step=0,predictor_param=0)
+candidate_init_257=(kind=9,argc=0,canonical_child_ids=[],a=1,b=0,morph=0,predictor_id=0,morph_k=0,lfsr_conn=1,lfsr_init=257,affine_start=0,affine_step=0,predictor_param=0)
+cost_init_1=976
+cost_init_257=976
+costs_equal=1
+candidate_order_forward=1,257 winner_init=1
+candidate_order_reverse=257,1 winner_init=1
+resolution=lfsr_init (1 < 257); wire_bytes_unreachable=1
+verdict=PASS
+
+TRUNCATION_PROOF
+case=canonical-key-1MiB-truncation-collision
+e2_canonical_key_cap=1048576
+candidate_a_key_bytes=1048576
+candidate_b_key_bytes=1048576
+candidate_keys_equal=1
+candidate_a_exact_fingerprint=1dbe1631805553c91be289c79f7555061ca92aa9d0aa07f2f6face1fa4761ff5
+candidate_b_exact_fingerprint=fe030f7bc2486e9eb81bd468b930f4cbe01c3e418bf46d421a85d197a23624c7
+candidate_exact_identities_differ=1
+candidate_a_cost_bits=417048
+candidate_b_cost_bits=417240
+candidate_order_forward=init1-prefix,final-init1;init257-prefix,final-init257
+candidate_order_reverse=init257-prefix,final-init257;init1-prefix,final-init1
+alternatives_retained_forward=3
+alternatives_retained_reverse=3
+selected_fingerprint_forward=1dbe1631805553c91be289c79f7555061ca92aa9d0aa07f2f6face1fa4761ff5
+selected_fingerprint_reverse=1dbe1631805553c91be289c79f7555061ca92aa9d0aa07f2f6face1fa4761ff5
+verdict=PASS

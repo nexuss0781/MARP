@@ -606,13 +606,19 @@ A plugin MAY detect a byte pattern (for example a compressed frame or an executa
 
 ### 7.4 Deterministic tie-breaking
 
-When two candidates have equal cost, choose by:
+When two candidates have equal cost, choose by the following tuple, comparing fields from left to right:
 
 ```
-(kind, argc, canonical child ids, a, b, morph, predictor_id, lexicographic wire bytes)
+(kind, argc, canonical child ids, a, b, morph, predictor_id,
+ morph_k, lfsr_conn, lfsr_init, affine_start, affine_step,
+ predictor_param, lexicographic wire bytes)
 ```
 
-No pointer values, timestamps, or hash-map iteration order may influence the choice.
+`kind` is compared by numeric value; `argc` and `a`/`b` are exact; child ids are content-addressed canonical structural identities, not Dag indices. The appended slots are the E2 denotation-affecting parameters omitted from the original tuple: `morph_k`, LFSR connection and initial state, affine start and step, and predictor parameter. Only kind-relevant slots participate; irrelevant slots are zero. Atom identities include `(length, SHA-256)`, never an atom-table index. The final wire-byte component remains formal but is unreachable for distinct canonical terms when exact structural identities are used: terms agreeing through the preceding fields are identical and are collapsed as duplicates. A selector must not call E3 `encode` to obtain tie bytes.
+
+**Erratum (E6 consumer correction).** The original §7.4 tuple omitted the E2 fields listed above, allowing distinct LFSR terms (for example, init 1 and init 257) to remain tied after the original prefix. E6 uses this extended tuple. No E1–E5 surface or wire format changes.
+
+No pointer values, timestamps, hash-map iteration order, Dag indices, or insertion order may influence the choice.
 
 ### 7.5 Failure behaviour
 

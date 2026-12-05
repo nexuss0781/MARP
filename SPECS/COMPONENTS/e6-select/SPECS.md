@@ -136,7 +136,9 @@ The cost is an integer number of bits. It is an estimate used only to rank exact
 
 `encoded_size` includes the raw atom payload bytes. Parent §6.8 adds `atom_bits` on top, so the estimate counts atom payloads twice. This is a property of the parent's model, not a licence to change it: E6 implements the parent formula, records the double count, and never claims the estimate is a size. A later parent revision may redefine `wire_bits` as payload-free; until then E6 follows §6.8 literally.
 
-`cost_bits` is memoised by `canonical_key`. Shared subtrees are costed once.
+`cost_bits` is memoised by an E6-local exact structural identity. It is not memoised by E2 `canonical_key`: C04 caps that descriptor at 1 MiB and truncates child keys, so it is not injective for large terms. The exact identity is built post-order from kind, every denotation-affecting parameter, canonical child identities, and `(atom length, SHA-256)`. Shared subterms are interned; selector memoisation is exact and does not use Dag indices, pointers, or insertion order.
+
+**Appendix A readings used by C16.** The parent names `H_plane` and `H_token` without defining their estimators. C16 uses (i) `H_plane` as the sum of the eight independent binary order-0 entropies of the byte bit-planes, each computed with E4's Q24.24 floor convention; and (ii) `H_token` as the exact coded-bit estimate for non-overlapping four-byte tokens: order-0 token entropy for `floor(N/4)` tokens plus eight literal bits for each trailing byte. The token cost is reported in bits, not as a size. These readings are local to C16 and do not change E4 probes or C17 classification.
 
 ### 4.4 Ranking and beam
 
@@ -146,13 +148,21 @@ Alternatives at a node are sorted by
 (cost_bits, tie_key)
 ```
 
-`tie_key` is exactly parent §7.4:
+`tie_key` implements the amended parent §7.4 tuple:
 
 ```
-(kind, argc, canonical child ids, a, b, morph, predictor_id, lexicographic wire bytes)
+(kind, argc, canonical child ids, a, b, morph, predictor_id,
+ morph_k, lfsr_conn, lfsr_init, affine_start, affine_step,
+ predictor_param, lexicographic wire bytes)
 ```
 
-with `a`, `b` compared as exact integers, `kind` by numeric value, and child ids by their canonical order. The first `beam_width` distinct `canonical_key`s are kept. Duplicate keys are collapsed before ranking.
+Compare in this order. `kind` is numeric, `argc` is exact, child ids are exact interned E6 structural identities in canonical order, and `a`, `b` are exact integers. Only kind-relevant parameter slots participate; all irrelevant slots are zero. For `Atom`, its payload's `(length, SHA-256)` identity occupies the canonical child-identity position; the E2 atom-table index is never a tie value. E2's capped `canonical_key` is not used for deduplication, memoization, or tie ordering.
+
+The final wire-byte component remains in the formal tuple but is unreachable for distinct canonical terms: equality of every preceding field implies equality of the exact structural identity, and such alternatives are collapsed before ranking. C16 MUST NOT call E3 `encode` to obtain bytes.
+
+**Erratum:** the original parent tuple omitted E2's denotation-affecting `morph_k`, `lfsr_conn`, `lfsr_init`, `affine_start`, `affine_step`, and `predictor_param`. They are appended above before the wire-byte component. This is an E6-local consumer correction; it does not change the E1–E5 frozen surfaces.
+
+The first `beam_width` distinct exact structural identities are kept. Duplicate identities are collapsed before ranking.
 
 The root's best alternative is the selected term.
 

@@ -1,0 +1,192 @@
+# MARP v2 — E6 C16 SELECT isolated build.
+#
+# The C16 component object uses frozen E1/E2/E4/E5 plus C17. E3 exists only in
+# the separate size-only worker process: its executable calls encoded_size and
+# never shares an address space with the incompatible E4 Source declaration.
+
+SHELL := /bin/bash
+
+CXX ?= g++
+C16_WARN := -std=c++20 -pedantic -Wall -Wextra -Werror \
+            -Wconversion -Wshadow -Wnull-dereference \
+            -Wdouble-promotion -Wformat=2
+C16_INC := -I. -I../include -Isrc/e6g
+C16_CXXFLAGS ?= $(C16_WARN) -O2 $(C16_INC)
+C16_SANFLAGS := $(C16_WARN) -O1 -g -fno-omit-frame-pointer \
+                -fsanitize=address,undefined -fno-sanitize-recover=all $(C16_INC)
+C16_WORKER_FLAGS := $(C16_CXXFLAGS) -ffunction-sections -fdata-sections
+C16_WORKER_LDFLAGS := -Wl,--gc-sections
+
+# Frozen E1/E2/E4 and the existing E5 effort budget implementation.
+C16_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp src/e1_gear.cpp
+C16_E2_SRCS := src/e2/e2_term.cpp src/e2/e2_canon.cpp src/e2/e2_dag.cpp src/e2/e2_eval.cpp
+C16_E4_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
+C16_E5_SRCS := src/e5/e5_grammar.cpp
+C16_E1_OBJS := $(patsubst src/%.cpp,obj/c16/%.o,$(C16_E1_SRCS))
+C16_E2_OBJS := $(patsubst src/%.cpp,obj/c16/%.o,$(C16_E2_SRCS))
+C16_E4_OBJS := $(patsubst src/%.cpp,obj/c16/%.o,$(C16_E4_SRCS))
+C16_E5_OBJS := $(patsubst src/%.cpp,obj/c16/%.o,$(C16_E5_SRCS))
+
+# C17 and C16 component.
+C16_COMPONENT_SRCS := src/e6/e6_classify.cpp src/e6/e6_select.cpp
+C16_COMPONENT_OBJS := $(patsubst src/%.cpp,obj/c16/%.o,$(C16_COMPONENT_SRCS))
+C16_GATE_SRCS := src/e6g/c16_cases.cpp src/e6g/c16_gate.cpp \
+                 src/e6g/ir_transport.cpp src/e6g/process_transport.cpp
+C16_GATE_OBJS := $(patsubst src/%.cpp,obj/c16_gate/%.o,$(C16_GATE_SRCS))
+C16_TEST_SRC := tests/e6/selector_test.cpp
+C16_TEST_OBJ := obj/c16_tests/e6/selector_test.o
+
+C16_HEADERS := ../include/mapr/e6/e6_select.hpp \
+               ../include/mapr/e6/e6_classify.hpp \
+               ../include/mapr/e6/e6_classify_detail.hpp \
+               src/e6/size_boundary.hpp \
+               src/e6g/c16_cases.hpp src/e6g/ir_transport.hpp \
+               src/e6g/process_transport.hpp
+C16_FROZEN_HEADERS := $(wildcard ../include/mapr/e1_*.hpp \
+                     ../include/mapr/e2/*.hpp ../include/mapr/e4/*.hpp \
+                     ../include/mapr/e5/*.hpp)
+
+# The worker is a separate process and links only the E3 encoded_size closure.
+C16_WORKER_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp \
+                      src/e1_crc32.cpp src/e1_gear.cpp
+C16_WORKER_E2_SRCS := $(C16_E2_SRCS)
+C16_WORKER_E3_SRCS := src/e3/e3_wire.cpp src/e3/e3_wire_read.cpp \
+                      src/e3/e3_wire_index.cpp
+C16_WORKER_SRCS := $(C16_WORKER_E1_SRCS) $(C16_WORKER_E2_SRCS) \
+                   $(C16_WORKER_E3_SRCS) src/e6g/ir_transport.cpp \
+                   src/e6g/c16_size_worker.cpp
+C16_WORKER_OBJS := $(patsubst src/%.cpp,obj/c16_worker/%.o,$(C16_WORKER_SRCS))
+C16_WORKER_HEADERS := $(C16_FROZEN_HEADERS) ../include/mapr/e3/e3_wire.hpp \
+                      src/e3/e3_wire_internal.hpp src/e6g/ir_transport.hpp
+
+.PHONY: c16-all c16-test c16-test-san c16-gate c16-isolation \
+        c16-isolation-source c16-check c16-clean
+
+c16-all: bin/c16_size_worker bin/c16_test bin/c16_gate
+
+obj/c16/e6/%.o: src/e6/%.cpp $(C16_HEADERS) $(C16_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_CXXFLAGS) -c $< -o $@
+
+obj/c16/e1_%.o: src/e1_%.cpp $(C16_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_CXXFLAGS) -c $< -o $@
+
+obj/c16/e2/%.o: src/e2/%.cpp $(C16_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_CXXFLAGS) -c $< -o $@
+
+obj/c16/e4/%.o: src/e4/%.cpp $(C16_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_CXXFLAGS) -c $< -o $@
+
+obj/c16/e5/%.o: src/e5/%.cpp $(C16_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_CXXFLAGS) -c $< -o $@
+
+obj/c16_gate/e6g/%.o: src/e6g/%.cpp $(C16_HEADERS) $(C16_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_CXXFLAGS) -c $< -o $@
+
+obj/c16_tests/e6/%.o: tests/e6/%.cpp $(C16_HEADERS) $(C16_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_CXXFLAGS) -c $< -o $@
+
+obj/c16_worker/e6g/%.o: src/e6g/%.cpp $(C16_WORKER_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_WORKER_FLAGS) -c $< -o $@
+
+obj/c16_worker/e3/%.o: src/e3/%.cpp $(C16_WORKER_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_WORKER_FLAGS) -c $< -o $@
+
+obj/c16_worker/e2/%.o: src/e2/%.cpp $(C16_WORKER_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_WORKER_FLAGS) -c $< -o $@
+
+obj/c16_worker/e1_%.o: src/e1_%.cpp $(C16_WORKER_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C16_WORKER_FLAGS) -c $< -o $@
+
+C16_COMPONENT_LINK_OBJS := $(C16_E1_OBJS) $(C16_E2_OBJS) $(C16_E4_OBJS) \
+                            $(C16_E5_OBJS) $(C16_COMPONENT_OBJS) $(C16_GATE_OBJS)
+
+bin/c16_gate: $(C16_COMPONENT_LINK_OBJS) $(C16_WORKER_OBJS) | bin/c16_size_worker
+	@mkdir -p bin
+	$(CXX) $(C16_CXXFLAGS) -o $@ $(C16_E1_OBJS) $(C16_E2_OBJS) \
+	  $(C16_E4_OBJS) $(C16_E5_OBJS) $(C16_COMPONENT_OBJS) \
+	  $(C16_GATE_OBJS) -pthread
+
+bin/c16_test: $(C16_E1_OBJS) $(C16_E2_OBJS) $(C16_E4_OBJS) $(C16_E5_OBJS) \
+              $(C16_COMPONENT_OBJS) obj/c16_gate/e6g/c16_cases.o \
+              obj/c16_gate/e6g/ir_transport.o \
+              obj/c16_gate/e6g/process_transport.o $(C16_TEST_OBJ) \
+              | bin/c16_size_worker
+	@mkdir -p bin
+	$(CXX) $(C16_CXXFLAGS) -o $@ $^ -pthread
+
+bin/c16_size_worker: $(C16_WORKER_OBJS)
+	@mkdir -p bin
+	$(CXX) $(C16_WORKER_FLAGS) $(C16_WORKER_LDFLAGS) -o $@ $^ -pthread
+
+C16_SAN_COMMON_SRCS := $(C16_E1_SRCS) $(C16_E2_SRCS) $(C16_E4_SRCS) \
+                       $(C16_E5_SRCS) $(C16_COMPONENT_SRCS)
+C16_TRANSPORT_SRCS := src/e6g/ir_transport.cpp src/e6g/process_transport.cpp
+
+bin/c16_test_san: $(C16_SAN_COMMON_SRCS) $(C16_TRANSPORT_SRCS) \
+                  src/e6g/c16_cases.cpp $(C16_TEST_SRC) $(C16_HEADERS) \
+                  $(C16_FROZEN_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(C16_SANFLAGS) -o $@ $(C16_SAN_COMMON_SRCS) $(C16_TRANSPORT_SRCS) \
+	  src/e6g/c16_cases.cpp $(C16_TEST_SRC) -pthread
+
+bin/c16_gate_san: $(C16_SAN_COMMON_SRCS) $(C16_GATE_SRCS) $(C16_HEADERS) \
+                  $(C16_FROZEN_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(C16_SANFLAGS) -o $@ $(C16_SAN_COMMON_SRCS) $(C16_GATE_SRCS) -pthread
+
+c16-test: bin/c16_test bin/c16_size_worker
+	./bin/c16_test
+
+c16-test-san: bin/c16_test_san bin/c16_gate_san bin/c16_size_worker
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./bin/c16_test_san
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./bin/c16_gate_san --root .. --out-root /tmp/c16-san
+	rm -rf /tmp/c16-san
+
+c16-gate: bin/c16_gate
+	./bin/c16_gate --root ..
+
+c16-isolation-source:
+	@set -euo pipefail; files=(../include/mapr/e6/e6_select.hpp src/e6/size_boundary.hpp src/e6/e6_select.cpp); \
+	  if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*["<](mapr/(e3|e7)/|mapr/e6/(e6_plan|e6_plugin)|marp/harness/|mapr/oracle/|.*stage[_-]?[12])' "$${files[@]}"; then \
+	    echo 'FAIL: forbidden downstream include in C16 component'; exit 1; fi; \
+	  if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"mapr/' "$${files[@]}" | \
+	     grep -vE '"mapr/e1_sha256\.hpp"|"mapr/e2/e2_(canon|dag|eval)\.hpp"|"mapr/e4/e4_(measure|probe|segment)\.hpp"|"mapr/e5/e5_structure\.hpp"|"mapr/e6/e6_(classify(_detail)?|select)\.hpp"'; then \
+	    echo 'FAIL: C16 component includes outside frozen E1/E2/E4/E5 and C17'; exit 1; fi; \
+	  code=$$(sed -E -e 's://.*::' -e 's/"([^"\\]|\\.)*"//g' "$${files[@]}"); \
+	  if printf '%s\n' "$$code" | grep -nE '(^|[^[:alnum:]_])(encode|decode|validate|dlopen|dlsym|Plugin|run|plan|pipeline)([^[:alnum:]_]|$$)'; then \
+	    echo 'FAIL: forbidden operation token in C16 component'; exit 1; fi; \
+	  if printf '%s\n' "$$code" | grep -nE '(^|[^[:alnum:]_.])(double|float)([^[:alnum:]_]|$$)|[0-9]+\.[0-9]+[eEfFlL]?'; then \
+	    echo 'FAIL: floating point in C16 component'; exit 1; fi; \
+	  if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(chrono|ctime|time\.h|clocale|locale\.h|cstdlib|random|filesystem|fstream|sstream|iostream|cstdio)>' "$${files[@]}"; then \
+	    echo 'FAIL: environment, clock, locale, filesystem, or stream include in C16 component'; exit 1; fi; \
+	  if printf '%s\n' "$$code" | grep -nE '(std::filesystem|fstream|std::chrono|std::time|gmtime|localtime|getenv|getpid|std::locale|setlocale|random_device|rand\(|srand|extension\(|filename\(|\.path\()'; then \
+	    echo 'FAIL: environment or filename access in C16 component'; exit 1; fi; \
+	  echo 'PASS: C16 source boundary'
+
+c16-isolation: c16-isolation-source obj/c16/e6/e6_select.o bin/c16_size_worker
+	@set -euo pipefail; \
+	  if nm -C --undefined-only obj/c16/e6/e6_select.o | grep -nE 'marp::v2::(encoded_size|encode|decode|validate)|mapr::v2::(encoded_size|encode|decode|validate)'; then \
+	    echo 'FAIL: E3 wire symbol in e6_select.o'; exit 1; fi; \
+	  if nm -C --undefined-only obj/c16/e6/e6_select.o | grep -q 'marp::v2::e6_detail::size_only'; then :; else \
+	    echo 'FAIL: C16 size request does not use the approved boundary'; exit 1; fi; \
+	  if nm -C --undefined-only bin/c16_size_worker | grep -nE 'marp::v2::(encode\(|decode\(|validate\(|encode_to)'; then \
+	    echo 'FAIL: size worker references forbidden E3 operation'; exit 1; fi; \
+	  echo 'PASS: C16 object and size-worker isolation'
+
+c16-check: c16-all c16-isolation c16-test c16-gate
+
+c16-clean:
+	rm -rf obj/c16 obj/c16_gate obj/c16_tests obj/c16_worker
+	rm -f bin/c16_gate bin/c16_test bin/c16_size_worker \
+	      bin/c16_test_san bin/c16_gate_san
