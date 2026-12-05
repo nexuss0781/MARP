@@ -1,0 +1,146 @@
+# MARP v2 — E6 C17 CLASSIFY isolated build.
+#
+# This makefile owns only the pure atom classifier, its deterministic KAT case
+# generator, the C17 gate, and the standalone unit/KAT test. The link graph uses
+# frozen E1 support and the E4 fixed-point/log/probe helpers. It does not link
+# E3, E5, the other E6 responsibilities, E7, H3, or the integrated harness.
+
+CXX ?= g++
+C17_WARN := -std=c++20 -pedantic -Wall -Wextra -Werror \
+            -Wconversion -Wshadow -Wnull-dereference \
+            -Wdouble-promotion -Wformat=2
+C17_INC := -I. -I../include -Isrc/e6g
+C17_CXXFLAGS ?= $(C17_WARN) -O2 $(C17_INC)
+C17_SANFLAGS := $(C17_WARN) -O1 -g -fno-omit-frame-pointer \
+                -fsanitize=address,undefined -fno-sanitize-recover=all $(C17_INC)
+
+# --- Frozen E1 -------------------------------------------------------------
+C17_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_gear.cpp
+C17_E1_OBJS := $(patsubst src/%.cpp,obj/c17/%.o,$(C17_E1_SRCS))
+
+# --- Frozen E4 -------------------------------------------------------------
+# e4_segment supplies the exact H0/logarithm routines; e4_probe supplies the
+# frozen H2 sampling constants and the fully checked smallest-period helper.
+C17_E4_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
+C17_E4_OBJS := $(patsubst src/%.cpp,obj/c17/%.o,$(C17_E4_SRCS))
+
+# --- C17 -------------------------------------------------------------------
+C17_LIB_SRC := src/e6/e6_classify.cpp
+C17_LIB_OBJ := obj/c17/e6/e6_classify.o
+C17_CASE_SRC := src/e6g/classify_cases.cpp
+C17_CASE_OBJ := obj/c17/e6g/classify_cases.o
+C17_GATE_SRC := src/e6g/c17_gate.cpp
+C17_GATE_OBJ := obj/c17_gate/c17_gate.o
+C17_TEST_SRC := tests/e6/classify_test.cpp
+C17_TEST_OBJ := obj/c17_tests/e6/classify_test.o
+
+C17_DEP_SRCS := $(C17_E1_SRCS) $(C17_E4_SRCS) $(C17_LIB_SRC) $(C17_CASE_SRC)
+C17_DEP_OBJS := $(C17_E1_OBJS) $(C17_E4_OBJS) $(C17_LIB_OBJ) $(C17_CASE_OBJ)
+C17_HEADERS := ../include/mapr/e6/e6_classify.hpp \
+              ../include/mapr/e6/e6_classify_detail.hpp \
+              ../include/mapr/e4/e4_measure.hpp \
+              ../include/mapr/e4/e4_probe.hpp \
+              ../include/mapr/e4/e4_segment.hpp
+
+.PHONY: c17-all c17-gate c17-test c17-test-san c17-evidence \
+        c17-verify-evidence c17-isolation-source c17-isolation c17-check c17-clean
+
+c17-all: bin/c17_gate bin/c17_test
+
+obj/c17/e6/%.o: src/e6/%.cpp $(C17_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C17_CXXFLAGS) -c $< -o $@
+
+obj/c17/e6g/%.o: src/e6g/%.cpp $(C17_HEADERS) src/e6g/classify_cases.hpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C17_CXXFLAGS) -c $< -o $@
+
+obj/c17/e4/%.o: src/e4/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C17_CXXFLAGS) -c $< -o $@
+
+obj/c17/e1_%.o: src/e1_%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C17_CXXFLAGS) -c $< -o $@
+
+$(C17_GATE_OBJ): $(C17_GATE_SRC) $(C17_HEADERS) src/e6g/classify_cases.hpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C17_CXXFLAGS) -c $< -o $@
+
+$(C17_TEST_OBJ): $(C17_TEST_SRC) $(C17_HEADERS) src/e6g/classify_cases.hpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(C17_CXXFLAGS) -c $< -o $@
+
+bin/c17_gate: $(C17_DEP_OBJS) $(C17_GATE_OBJ)
+	@mkdir -p bin
+	$(CXX) $(C17_CXXFLAGS) -o $@ $^ -pthread
+
+bin/c17_test: $(C17_DEP_OBJS) $(C17_TEST_OBJ)
+	@mkdir -p bin
+	$(CXX) $(C17_CXXFLAGS) -o $@ $^ -pthread
+
+bin/c17_gate_san: $(C17_DEP_SRCS) $(C17_GATE_SRC) $(C17_HEADERS) src/e6g/classify_cases.hpp
+	@mkdir -p bin
+	$(CXX) $(C17_SANFLAGS) -o $@ $(C17_DEP_SRCS) $(C17_GATE_SRC) -pthread
+
+bin/c17_test_san: $(C17_DEP_SRCS) $(C17_TEST_SRC) $(C17_HEADERS) src/e6g/classify_cases.hpp
+	@mkdir -p bin
+	$(CXX) $(C17_SANFLAGS) -o $@ $(C17_DEP_SRCS) $(C17_TEST_SRC) -pthread
+
+c17-gate: bin/c17_gate
+
+c17-test: bin/c17_test
+	./bin/c17_test
+
+c17-test-san: bin/c17_test_san bin/c17_gate_san
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./bin/c17_test_san
+	@rm -rf /tmp/c17-san
+	./bin/c17_gate_san --root .. --out-root /tmp/c17-san
+	@rm -rf /tmp/c17-san
+
+c17-evidence: bin/c17_gate
+	./bin/c17_gate --root ..
+
+c17-verify-evidence: bin/c17_gate
+	./bin/c17_gate --root .. --verify
+
+# The source check is intentionally limited to the C17 library. The gate is
+# allowed to write evidence and use the standard stream/filesystem facilities;
+# the pure library is not.
+c17-isolation-source:
+	@echo "Checking C17 library includes..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<\"](mapr/(e3|e5|e6/(e6_select|e6_plan|e6_plugin))|marp/harness/|mapr/oracle|mapr/(container|encoder|decoder|pipeline|mau_translate|bitseq|dag|math_core|chunk_analyzer|crypto|dedup_index|deflate_frontend|hwprobe|noise_detector|profile|thread_pool)|e7/)' \
+	    ../include/mapr/e6/e6_classify.hpp ../include/mapr/e6/e6_classify_detail.hpp src/e6/e6_classify.cpp \
+	  || { echo "FAIL: forbidden E3/E5/E6/E7/harness include"; exit 1; }
+	@! grep -hE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"mapr/' \
+	    ../include/mapr/e6/e6_classify.hpp ../include/mapr/e6/e6_classify_detail.hpp src/e6/e6_classify.cpp \
+	  | grep -vE '"mapr/e4/e4_(probe|segment)\.hpp"|"mapr/e6/e6_classify(_detail)?\.hpp"' \
+	  || { echo "FAIL: C17 library includes a non-E4/C17 mapr header"; exit 1; }
+	@echo "Checking C17 library for forbidden operation tokens..."
+	@! sed -E 's://.*::' ../include/mapr/e6/e6_classify.hpp ../include/mapr/e6/e6_classify_detail.hpp src/e6/e6_classify.cpp \
+	  | grep -nE '(^|[^[:alnum:]_])(encode|decode|validate|dlopen|dlsym|Plugin|select|run|estimate_bits)([^[:alnum:]_]|$$)' \
+	  || { echo "FAIL: C17 library contains a downstream operation token"; exit 1; }
+	@echo "Checking C17 library for floating point and decimal literals..."
+	@! sed -E -e 's://.*::' -e 's/\"([^\"\\]|\\.)*\"//g' \
+	    ../include/mapr/e6/e6_classify.hpp ../include/mapr/e6/e6_classify_detail.hpp src/e6/e6_classify.cpp \
+	  | grep -nE '(^|[^[:alnum:]_.])(double|float)([^[:alnum:]_]|$$)|[0-9]+\.[0-9]+[eEfFlL]?' \
+	  || { echo "FAIL: floating point or decimal literal in C17 library"; exit 1; }
+	@echo "Checking C17 library for environment, locale, clock, and file-name access..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(chrono|ctime|time\.h|clocale|locale\.h|cstdlib|random|filesystem|fstream|sstream|iostream|cstdio)>' \
+	    ../include/mapr/e6/e6_classify.hpp ../include/mapr/e6/e6_classify_detail.hpp src/e6/e6_classify.cpp \
+	  || { echo "FAIL: environment facility included by C17 library"; exit 1; }
+	@! sed -E 's://.*::' ../include/mapr/e6/e6_classify.hpp ../include/mapr/e6/e6_classify_detail.hpp src/e6/e6_classify.cpp \
+	  | grep -nE '(std::filesystem|fstream|std::chrono|std::time|gmtime|localtime|getenv|getpid|std::locale|setlocale|random_device|rand\(|srand|extension\(|filename\(|\.path\()' \
+	  || { echo "FAIL: environment, clock, randomness, or filename access in C17 library"; exit 1; }
+	@echo "C17 library source isolation PASS."
+
+c17-isolation: c17-isolation-source $(C17_LIB_OBJ)
+	@! nm -C --undefined-only $(C17_LIB_OBJ) | grep -nE 'marp::v2::(e3|e5|select|run|encode|decode|validate)|marp::harness|dlopen|dlsym' \
+	  || { echo "FAIL: forbidden undefined symbol"; exit 1; }
+	@echo "C17 object isolation PASS."
+
+c17-check: c17-all c17-isolation c17-test c17-verify-evidence
+
+c17-clean:
+	rm -rf obj/c17 obj/c17_gate obj/c17_tests
+	rm -f bin/c17_gate bin/c17_test bin/c17_gate_san bin/c17_test_san

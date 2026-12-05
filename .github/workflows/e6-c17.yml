@@ -1,0 +1,164 @@
+name: MARP E6 C17 CLASSIFY CI
+
+# C17 closes the pure classification component. It does not build or claim the
+# integrated E6-G and deliberately has no E3/E5/E6 select/plan/plugin/E7 link.
+
+on:
+  push:
+    branches: [h2-gates, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  c17-isolation:
+    name: C17 source and link isolation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Reject downstream, harness, and Stage 1/2 includes
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            include/mapr/e6/e6_classify.hpp
+            include/mapr/e6/e6_classify_detail.hpp
+            engine/src/e6/e6_classify.cpp
+          )
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*["<](mapr/(e3|e5)/|mapr/e6/(e6_select|e6_plan|e6_plugin)|mapr/e7/|marp/harness/|mapr/oracle/|.*stage[_-]?[12])' "${files[@]}"; then
+            echo 'FAIL: forbidden downstream, harness, oracle, or Stage 1/2 include'
+            exit 1
+          fi
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"mapr/' "${files[@]}" \
+             | grep -vE '"mapr/e4/e4_(probe|segment)\.hpp"|"mapr/e6/e6_classify(_detail)?\.hpp"'; then
+            echo 'FAIL: C17 library includes a header outside C17 and frozen E4'
+            exit 1
+          fi
+          echo 'PASS: C17 library include boundary'
+
+      - name: Reject forbidden operations, floating point, and environment access
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            include/mapr/e6/e6_classify.hpp
+            include/mapr/e6/e6_classify_detail.hpp
+            engine/src/e6/e6_classify.cpp
+          )
+          code=$(sed -E -e 's://.*::' -e 's/"([^"\\]|\\.)*"//g' "${files[@]}")
+          if printf '%s\n' "$code" | grep -nE '(^|[^[:alnum:]_])(encode|decode|validate|dlopen|dlsym|Plugin|select|run|estimate_bits)([^[:alnum:]_]|$)'; then
+            echo 'FAIL: downstream operation token in C17 library'
+            exit 1
+          fi
+          if printf '%s\n' "$code" | grep -nE '(^|[^[:alnum:]_.])(double|float)([^[:alnum:]_]|$)|[0-9]+\.[0-9]+[eEfFlL]?'; then
+            echo 'FAIL: floating point or decimal literal in C17 library'
+            exit 1
+          fi
+          if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(chrono|ctime|time\.h|clocale|locale\.h|cstdlib|random|filesystem|fstream|sstream|iostream|cstdio)>' "${files[@]}"; then
+            echo 'FAIL: environment, clock, locale, filesystem, or stream include'
+            exit 1
+          fi
+          if printf '%s\n' "$code" | grep -nE '(std::filesystem|fstream|std::chrono|std::time|gmtime|localtime|getenv|getpid|std::locale|setlocale|random_device|rand\(|srand|extension\(|filename\(|\.path\()'; then
+            echo 'FAIL: environment or filename access in C17 library'
+            exit 1
+          fi
+          echo 'PASS: C17 library is integer-only and environment-free'
+
+      - name: Build and inspect isolated object
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c17 c17-isolation
+          if nm -C --undefined-only engine/obj/c17/e6/e6_classify.o \
+             | grep -nE 'marp::v2::(e3|e5|select|run|encode|decode|validate)|marp::harness|dlopen|dlsym'; then
+            echo 'FAIL: forbidden symbol in C17 classifier object'
+            exit 1
+          fi
+          echo 'PASS: isolated C17 object'
+
+  c17-gate:
+    name: C17 build, KAT, evidence, and repeat
+    runs-on: ubuntu-latest
+    needs: [c17-isolation]
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build strict C++20 binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c17 c17-clean c17-all
+
+      - name: Run unit and KAT suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c17_test
+
+      - name: Generate gate evidence in a clean root
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/c17" "$RUNNER_TEMP/c17-repeat"
+          ./engine/bin/c17_gate --out-root "$RUNNER_TEMP/c17"
+          gate="$RUNNER_TEMP/c17/specs_and_reports/v2/gates/C17-CLASSIFY.tsv"
+          test "$(head -1 "$gate")" = $'id\tlength\tsha256\tintended_class\tactual_class\trun1\trun2\tverdict\tlog'
+          awk -F '\t' 'NR > 1 { if (NF != 9 || $8 != "PASS") exit 1; rows++ } END { exit rows == 8 ? 0 : 1 }' "$gate"
+          echo 'PASS: eight official C17 rows'
+
+      - name: Verify committed C17 evidence and earlier manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c17_gate --verify
+          sha256sum -c specs_and_reports/v2/evidence/C17/SHA256SUMS
+          count=0
+          for sums in specs_and_reports/v2/evidence/*/SHA256SUMS; do
+            case "$sums" in
+              specs_and_reports/v2/evidence/C17/SHA256SUMS) continue ;;
+            esac
+            sha256sum -c "$sums"
+            count=$((count + 1))
+          done
+          test "$count" -ge 20
+          echo "PASS: $count earlier evidence manifests verify"
+
+      - name: Repeat gate and require byte identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c17_gate --out-root "$RUNNER_TEMP/c17-repeat"
+          diff -ru "$RUNNER_TEMP/c17" "$RUNNER_TEMP/c17-repeat"
+          echo 'PASS: independent C17 evidence roots are byte-identical'
+
+      - name: ASan and UBSan
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c17 c17-test-san
+          echo 'PASS: C17 sanitizer suite'
+
+      - name: Confirm source tree was not rewritten by temporary generation
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- \
+            .github/workflows/e6-c17.yml \
+            engine/Makefile.c17 \
+            include/mapr/e6 engine/src/e6 engine/src/e6g engine/tests/e6 \
+            SPECS/COMPONENTS/e6-select/SPECS.md \
+            MARP/SPECS/COMPONENTS/e6-select/E6-GATE-PROMPT.md \
+            specs_and_reports/v2/gates/C17-CLASSIFY.tsv \
+            specs_and_reports/v2/logs/C17-CLASSIFY.log \
+            specs_and_reports/v2/logs/C17-CLASSIFY-repeat.log \
+            specs_and_reports/v2/corpus/E6/classify.tsv \
+            specs_and_reports/v2/evidence/C17/SHA256SUMS \
+            REPORT/E6/C17-CLASSIFY-REPORT.md
+          echo 'PASS: committed C17 files are unchanged by the clean-root run'
