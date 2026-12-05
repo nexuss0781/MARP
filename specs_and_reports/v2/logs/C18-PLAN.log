@@ -1,8 +1,8 @@
 C18 PLAN gate log
 environment=C++20; strict -O2 -Wall -Wextra -Werror
 base_branch=h2-gates
-head_sha=pending
-run_id=pending
+head_sha=06717bb
+run_id=47564590841
 
 case=P00
   construction=P00

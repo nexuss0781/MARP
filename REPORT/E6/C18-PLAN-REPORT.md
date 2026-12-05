@@ -4,11 +4,11 @@
 
 Environment: C++20; strict -O2 -Wall -Wextra -Werror
 Base branch: h2-gates
-Head SHA: pending
-Authoritative CI run ID: pending
-Authoritative CI run URL: pending
-Pull request URL: pending
-Status: pending
+Head SHA: 06717bb
+Authoritative CI run ID: 47564590841
+Authoritative CI run URL: https://github.com/nexuss0781/MARP/actions/runs/47564590841
+Pull request URL: https://github.com/nexuss0781/MARP/pull/36
+Status: PASS
 
 C18 is the PLAN component only. It does not claim E6-G: 1-4 GiB streaming, wire round-trip, size bounds, and coverage belong to E6-G.
 
