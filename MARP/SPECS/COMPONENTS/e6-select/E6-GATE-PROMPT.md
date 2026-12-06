@@ -1,7 +1,7 @@
 # E6-G — SELECT Gate — End-to-End Prompt (Local-first, CI-validated)
 
 **Work item:** the integrated **E6-G** gate for **E6 SELECT** (MARP2-E6 v1.0), after the four component work orders **C17 CLASSIFY**, **C16 SELECT**, **C18 PLAN**, and **C19 PLUGIN** are merged green.
-**Repository:** `nexuss0781/MARP`. **Base:** the latest **`h2-gates`** head at or after `22df1dd` (PR #31, E4 adaptive base level, merged). Do not branch from `master`.
+**Repository:** `nexuss0781/MARP`. **Base:** the latest **`h2-gates`** head at or after `6796e2b` (PR #37, C19 PLUGIN, merged; C17 `0e1327e`, C16 `6559ce9`, C18 `c9c0922`). Do not branch from `master`.
 **Depends on (required):** E0-G, E1-G, E2-G, E3-G, E4-G, E5-G **PASS** with evidence and frozen surfaces; H3 oracle available; **no E7 code linked**; **E6 may call E3 `encoded_size` only**.
 **Language:** C++20 only. No Python. No third-party libraries beyond GoogleTest (tests) and zlib where the project already permits it. Strict `-Wall -Wextra -Werror`.
 **Required outcome:** E6-G is complete only when the **E6-G gate condition (§12.2) is satisfied by a green authoritative GitHub Actions run**, with implementation/harness, gate-written evidence/logs/corpora/manifests/report committed and pushed, **and a pull request is open against `h2-gates`**. E6-G freezes E6.
@@ -55,7 +55,7 @@ E6 has four responsibilities (§3):
 
 Each responsibility is closed by its own component work order and merged PR; E6-G verifies them end-to-end. The component work orders are `C17-CLASSIFY-PROMPT.md`, `C16-SELECT-PROMPT.md`, `C18-PLAN-PROMPT.md`, and `C19-PLUGIN-PROMPT.md`.
 
-The public API is §8:
+The public API is §8, as merged: C17, C16, C18, and C19 already own these declarations. E6-G consumes them; it does not redeclare or reimplement them.
 
 ```cpp
 namespace marp::v2 {
@@ -65,14 +65,24 @@ struct SelectionInput {
     const std::vector<Segment>& tree;
     const Provenance& provenance;
     const Policy& policy;
+    const Source* source = nullptr;   // additive C16 field; null fails closed
 };
 
-Result<Ir>  select(const SelectionInput&);
-BigInt      estimate_bits(const Ir&);
-u8          classify_atom(std::span<const u8>);
-Result<Ir>  run(Source&, const Policy&);
+Result<Ir>        select(const SelectionInput&);
+MeasureResult<Ir> select_checked(const SelectionInput&);
+BigInt            estimate_bits(const Ir&);
+MeasureResult<BigInt> estimate_bits_checked(const Ir&);
+u8                classify_atom(std::span<const u8>);
 
-struct Plugin {
+struct RunOptions {                    // additive C18 options
+    u32 threads = 1;
+    u64 memory_cap = 64ull << 20;
+};
+MeasureResult<Ir> run(Source&, const Policy&);
+MeasureResult<Ir> run(Source&, const Policy&, const RunOptions&);
+// Instrumented overloads add PlanStats / FrontierAlignment for the gate.
+
+struct Plugin {                        // C19; interface only, no implementation
     virtual ~Plugin() = default;
     virtual std::string_view id() const = 0;
     virtual Result<std::vector<Candidate>> propose(Source&, const Segment&) = 0;
@@ -81,7 +91,7 @@ struct Plugin {
 } // namespace marp::v2
 ```
 
-You may add an **additive** `RunOptions`/overload carrying `threads` (and the memory cap) so the gate can run 1 vs 4 threads; keep the normative `run(Source&, const Policy&)` signature and make its default deterministic. Record the additive surface in the report.
+The normative `run(Source&, const Policy&)` is already exactly `run(source, policy, RunOptions{})`; 1-vs-4-thread determinism is proven through the `RunOptions` overload. Record the inherited surface in the report; do not add a second options type.
 
 Suggested layout, mirroring E4/E5: `include/mapr/e6/*.hpp`, `engine/src/e6/*.cpp`, `engine/src/e6g/*` (gate harness only), `engine/tests/e6/*`, `engine/Makefile.e6`, `.github/workflows/e6-gate.yml`.
 
@@ -133,7 +143,7 @@ For F02–F08, F10, F15, implement a deterministic **random-access `Source`** th
 The current H1 registry marks F11/F12 **BLOCKED** because no external paths are registered. E6-G cannot PASS while they are missing. This prompt adopts the narrow, honest reading:
 
 - **F11** — an existing committed, opaque binary artifact: `specs_and_reports/v2/W-V1/test_1mb.mapr` (1,038,503 bytes). Pass it via `--real`.
-- **F12** — a committed, deterministic already-entropy-coded byte string: `specs_and_reports/v2/corpus/E6/real/F12.zlib` (a `gzip -9 -n` / zlib stream of a fixed E6 corpus payload, generated once and committed). Pass it via `--coded`.
+- **F12** — a committed, deterministic already-entropy-coded byte string: `specs_and_reports/v2/corpus/E6/real/F12.zlib`. **It is not committed yet**; E6-G creates it deterministically (for example `gzip -9 -n` over a pinned E6 corpus payload, or an equivalent fixed zlib level-9 stream), commits the bytes, and records in `corpus/E6/corpus.tsv` the exact generator command, the input payload's SHA-256, the output length, and the output SHA-256. Pass it via `--coded`. The stream must be reproducible byte-for-byte; do not ship a host-dependent compressor version without recording the exact command and verifying the pinned SHA-256.
 
 Rules:
 
@@ -146,6 +156,8 @@ Rules:
 ---
 
 ## 6. C16 SELECT — exact requirements (§4.1–§4.5, §5.1–§5.2)
+
+C16 is merged and frozen. E6-G re-verifies the behavior below on the integrated fixtures and re-verifies C16's evidence manifest; it does not reimplement the selector or replace C16's evidence.
 
 ### 6.1 Tree indexing
 
@@ -166,7 +178,7 @@ For each node, bottom-up, build up to `beam_width` alternatives:
 3. **Concat:** `canon(Concat(best_1, …, best_k))` over the node's children, where each `best_i` ranges over that child's beam.
 4. **Repeat:** if all children alternatives are structurally identical and the node length is an exact multiple, `canon(Repeat(child, k, 0))`.
 
-Duplicate canonical keys are collapsed before ranking. The Atom alternative guarantees at least one alternative whenever the atom budget suffices.
+Duplicate exact canonical identities are collapsed before ranking. The Atom alternative guarantees at least one alternative whenever the atom budget suffices.
 
 ### 6.4 Exact re-verification (§5.1)
 
@@ -204,18 +216,22 @@ cost_bits(T) = 8 * encoded_size(canon(T))
 | `TOKEN_STREAM` | 64 |
 
 - `encoded_size` already includes the raw atom payload bytes; parent §6.8 adds `atom_bits` on top. **Implement the double count, record it in the report, and never report the estimate as a size.**
-- The cost is an integer number of bits. Memoise by `canonical_key`; shared subtrees are costed once.
+- The cost is an integer number of bits. Memoise by the exact interned canonical identity (C16's E6-local structural id); shared subtrees are costed once. Do **not** use E2 `canonical_key` for identity: it truncates descriptors at 1 MiB and is not injective for large terms (C16 errata).
 - The provisional class may be `classify_atom` (recommended: one source of truth) or a documented cheaper deterministic mapping. The final class is always §4.7, assigned after canonicalisation.
 
-### 6.6 Ranking and beam (§4.4)
+### 6.6 Ranking and beam (§4.4, amended parent §7.4)
 
-Sort alternatives by `(cost_bits, tie_key)`. `tie_key` is exactly parent §7.4:
+Sort alternatives by `(cost_bits, tie_key)`. `tie_key` is the **merged C16 amended tuple** (approved errata; the parent's original seven fields omit E2 denotation-affecting parameters):
 
 ```
-(kind, argc, canonical child ids, a, b, morph, predictor_id, lexicographic wire bytes)
+(kind, argc, canonical child ids, a, b, morph, predictor_id,
+ morph_k, lfsr_conn, lfsr_init, affine_start, affine_step,
+ predictor_param, lexicographic wire bytes)
 ```
 
-`kind` by numeric value; `argc` exact; child ids by canonical order; `a`, `b` as exact integers; `morph`, `predictor_id` exact; wire bytes lexicographic. No pointer values, timestamps, or hash-map iteration order may influence the choice. Keep the first `beam_width` distinct `canonical_key`s.
+`kind` by numeric value; `argc` exact; child ids by their exact interned canonical order; `a`, `b` as exact integers; every remaining parameter exact. Irrelevant fields for a kind are zero. `canonical child ids` are C16's exact content-addressed identities, not Dag indices, pointers, insertion order, or E2 `canonical_key`. No pointer values, timestamps, or hash-map iteration order may influence the choice. Keep the first `beam_width` distinct exact canonical identities.
+
+The final `lexicographic wire bytes` component remains as a last resort but is unreachable for distinct canonical terms when the identity is exact: two alternatives that agree on every preceding field have the same canonical identity and are collapsed as duplicates. Do **not** call E3 `encode` to obtain wire bytes. The observed LFSR pair must resolve at `lfsr_init` (`1 < 257`). Record the errata in the E6-G report and re-verify C16's tie-break evidence; if a genuinely distinct pair ties through every field, the gate is `BLOCKED` with the exact pair, never a fabricated winner.
 
 The root's best alternative is the selected term. The selector is **not** a global minimiser and is never reported as one.
 
@@ -232,6 +248,8 @@ Atom sharing follows E2's `Dag` rules. The selector's cost does not model sharin
 ---
 
 ## 7. C17 CLASSIFY — exact requirements (§4.7, §4.8)
+
+C17 is merged and frozen. E6-G re-verifies the KAT, determinism, purity, and final-position rule through the merged `classify_atom`; it does not reimplement the decision list.
 
 `classify_atom(payload)` is a pure decision list over exact integer statistics. All thresholds are Q24.24 or exact counts. No floating point, no locale.
 
@@ -295,7 +313,9 @@ E7 adds encoding, self-verification, and atomic write. E6 does **not** write a f
 
 ## 9. C19 PLUGIN — optional interface (§5.4)
 
-Implement the `Plugin` interface from §8. Plugins are **disabled by default and in every gate run**. A plugin proposal enters the same verification predicate and the same selector; it cannot change the wire format, introduce file-type semantics, bypass verification, be required by any gate, or alter `klass` after classification.
+C19 is merged and frozen: it provides the abstract `Plugin` interface and no implementation, registry, factory, loader, or gate path. E6-G re-verifies that absence; it does not add a plugin path.
+
+Plugins are **disabled by default and in every gate run**. A plugin proposal would enter the same verification predicate and the same selector; it cannot change the wire format, introduce file-type semantics, bypass verification, be required by any gate, or alter `klass` after classification.
 
 The gate binary MUST NOT load a plugin. Do not implement, register, `dlopen`, or link a plugin implementation into `e6g_gate`. The interface header may exist in the library; the gate must not instantiate it. The isolation check verifies this.
 
@@ -314,7 +334,7 @@ The gate binary MUST NOT load a plugin. Do not implement, register, `dlopen`, or
 7. F02/F03: require `wire <= 1 048 576`; F04: require `wire <= 8 388 608`.
 8. Coverage: compute §4.5 on the canonical decoded `Ir` for F02–F08. Require `covered · 1000 >= 999 · L` for each. Record `covered`, `L`, `coverage_q24`, `stored_atom_bytes`, `uncovered_output_bytes`.
 9. Corrupted-candidate injection: construct a `CandidateSet` with one fragment whose denotation differs from its declared range; call `select`; require `Invalid` and no root term.
-10. Tie-break: construct equal-cost alternatives in both input orders; require the §7.4 winner. Repeat with permuted child order where semantics allow.
+10. Tie-break: construct equal-cost alternatives in both input orders; require the amended §7.4 winner (exact interned identities, extended parameter tuple). Repeat with permuted child order where semantics allow. The LFSR pair must resolve at `lfsr_init`; the wire-byte component must not be requested from E3.
 11. Classification: run `classify_atom` on the eight KAT payloads and on every final atom; require deterministic labels, all eight classes present across the KAT set, and no label change on a second run.
 12. Plugin check: verify the gate binary has no plugin loaded and that the default `run` path uses none.
 13. Record memory and throughput as report rows. They do not decide the gate.
@@ -356,7 +376,7 @@ fixture  input_bytes  wire_bytes  ratio  sha_match  covered_bytes  coverage_q24 
 `corpus/E6/corpus.tsv`: `id`, exact length, SHA-256, construction/registration note.
 `coverage.tsv`: interval-union count, stored atom bytes, uncovered output bytes per fixture.
 `classify.tsv`: KAT payload id, length, SHA-256, intended class, actual class, verdict; final atom labels per fixture in the classify log.
-`SHA256SUMS`: hash every evidence/log/corpus/report file the gate writes and the E6 source files that determine the result.
+`corpus/E6/classify.tsv`, `corpus/E6/select.tsv`, and `corpus/E6/plan.tsv` are inherited component evidence. E6-G re-verifies them and must not rewrite them; it writes `corpus.tsv`, `coverage.tsv`, and its own logs. `SHA256SUMS` hashes every evidence/log/corpus/report file the gate writes and the E6 source files that determine the result.
 
 The gate must support `--verify` (re-hash committed evidence) and a repeat run to a temporary root; CI regenerates and diffs every artifact. No hand-edited values.
 
@@ -373,7 +393,7 @@ The gate fails on any of:
 - F02/F03 above 1 MiB, or F04 above 8 MiB;
 - F02–F08 coverage below 99.9 %;
 - a corrupted candidate admitted, or selection not aborting;
-- a tie-break decision that disagrees with §7.4;
+- a tie-break decision that disagrees with the amended §7.4 tuple, or one that had to fall through to the wire-byte component for distinct canonical terms;
 - a non-deterministic or impure classification;
 - any plugin active in the gate run;
 - a missing fixture, missing log, or hand-edited TSV value;
@@ -458,6 +478,7 @@ Include:
 ## 16. Acceptance checklist (CI-authoritative)
 
 - [ ] Preconditions satisfied/recorded; no E7 linked; E6 component calls E3 `encoded_size` only.
+- [ ] C17/C16/C18/C19 merged evidence manifests re-verified unchanged; no component source or evidence edited.
 - [ ] Builds warning-free; tests pass; no regressions.
 - [ ] Fixtures F00–F10/F15 generated deterministically with recorded SHA-256; F11/F12 registered with paths/SHA-256 (or rows BLOCKED).
 - [ ] Every fixture round-trips byte-exactly and by SHA-256 with E3 and H3.
@@ -466,7 +487,7 @@ Include:
 - [ ] F02/F03 `<= 1 MiB`; F04 `<= 8 MiB`.
 - [ ] F02–F08 coverage `covered · 1000 >= 999 · L`; exact numerators recorded.
 - [ ] Corrupted candidate aborts with `Invalid` and no root.
-- [ ] Tie-break matches parent §7.4 in both input orders.
+- [ ] Tie-break matches the amended §7.4 tuple in both input orders; the LFSR pair resolves at `lfsr_init`; no wire-byte fallback for distinct canonical terms.
 - [ ] Classification pure, deterministic, all eight classes exercised; final atoms classified after canonicalisation.
 - [ ] No plugin linked/loaded/required; default path uses none.
 - [ ] No file-name/extension/media-type branching.
@@ -512,7 +533,7 @@ Rules:
 - **Repeat:** only when all children are structurally identical and the length is an exact multiple; `Repeat(child, k, 0)` must pass `canon` and re-verification.
 - **Cost double count:** `encoded_size` includes payload bytes; `atom_bits` adds them again per parent §6.8. Record the double count; never call the estimate a size.
 - **Provisional class:** using `classify_atom` is simplest and keeps one decision list; memoise by atom digest.
-- **Tie-break:** the wire-byte component is the lexicographic canonical wire bytes; compare as unsigned bytes, not as text.
+- **Tie-break:** compare the extended amended tuple in order. Child ids are the exact interned canonical identities; the final wire-byte component is unreachable for distinct canonical terms and must not be produced by E3 `encode`. The LFSR pair resolves at `lfsr_init`.
 - **Corrupted candidate:** mutate a fragment's payload or declared range so its denotation differs; `select` must return `Invalid` and no root. A silently dropped candidate fails the gate.
 - **Classification:** all statistics are integer Q24.24; `2^24` is the unit; no floating point anywhere. H2 is sampled above 2 MiB per E4.
 - **Coverage:** interval union over reachable non-Atom/non-Empty/non-plain-Concat nodes; `Repeat(Atom(tile), q, 0)` is fully covered; `Concat(Atom, Atom)` is not. `L = 0` is full coverage.
