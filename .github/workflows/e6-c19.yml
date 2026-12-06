@@ -1,0 +1,141 @@
+name: MARP E6 C19 PLUGIN CI
+
+# C19 is the §5.4 PLUGIN interface and its absence proof.  This workflow builds
+# the E6 library, the gate, the minimal gate, and the unit suite, then proves
+# four things about the result:
+#
+#   1. No plugin exists in the production graph.  `include/mapr/e6/` and
+#      `engine/src/e6/` contain the interface and no implementation; the E6
+#      archive and every gate binary resolve no `Plugin`, `dlopen`, `dlsym`,
+#      `dlclose`, or `dlerror` symbol and depend on no loader library.
+#   2. No gate path accepts a plugin.  `run` has no `Plugin*`, `Plugin&`, or
+#      callback parameter; three probes call it with one and MUST fail to
+#      compile, and one positive control MUST compile.
+#   3. The test-only plugin is confined to the test binary that no gate runs.
+#   4. Nothing in C19 branches on a file name, extension, or media type.
+#
+# The gate writes its own evidence.  CI regenerates it into two independent
+# temporary roots, byte-diffs them, and verifies the committed manifest and
+# every earlier manifest without altering any of them.
+
+on:
+  push:
+    branches: [h2-gates, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  C19_ROWS: '14'
+
+jobs:
+  c19-isolation:
+    name: C19 source and link isolation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Reject loader, registry, factory, and derived implementation tokens
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c19 c19-isolation-source
+
+      - name: Build and inspect the link graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c19 c19-all
+          make -C engine -f Makefile.c19 c19-isolation-objects
+          echo 'PASS: no plugin or loader symbol; no libdl; test plugin confined'
+
+      - name: Require the default path to reject a plugin argument
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c19 c19-probes
+          echo 'PASS: three negative probes fail and the positive control compiles'
+
+  c19-gate:
+    name: C19 build, unit suite, evidence, and repeat
+    runs-on: ubuntu-latest
+    needs: [c19-isolation]
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build strict C++20 binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c19 c19-clean
+          make -C engine -f Makefile.c19 c19-all
+
+      - name: Run unit suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c19_test
+          ./engine/bin/c19_min_gate
+
+      - name: Generate gate evidence in a clean root
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/c19" "$RUNNER_TEMP/c19-repeat"
+          ./engine/bin/c19_gate --root . --out-root "$RUNNER_TEMP/c19"
+          gate="$RUNNER_TEMP/c19/specs_and_reports/v2/gates/C19-PLUGIN.tsv"
+          test "$(head -1 "$gate")" = $'check\ttarget\tobserved\texpected\tverdict\tlog'
+          awk -F '\t' 'NR > 1 { if (NF != 6 || $5 != "PASS") exit 1; rows++ } END { exit rows == '"$C19_ROWS"' ? 0 : 1 }' "$gate"
+          echo 'PASS: fourteen official C19 rows, every verdict PASS'
+
+      - name: Verify committed C19 evidence and earlier manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c19_gate --root . --verify
+          sha256sum -c specs_and_reports/v2/evidence/C19/SHA256SUMS
+          count=0
+          for sums in specs_and_reports/v2/evidence/*/SHA256SUMS; do
+            case "$sums" in
+              specs_and_reports/v2/evidence/C19/SHA256SUMS) continue ;;
+            esac
+            sha256sum -c "$sums"
+            count=$((count + 1))
+          done
+          test "$count" -ge 24
+          echo "PASS: $count earlier evidence manifests verify unaltered"
+
+      - name: Repeat gate and require byte identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./engine/bin/c19_gate --root . --out-root "$RUNNER_TEMP/c19-repeat"
+          diff -ru "$RUNNER_TEMP/c19" "$RUNNER_TEMP/c19-repeat"
+          echo 'PASS: independent C19 evidence roots are byte-identical'
+
+      - name: ASan and UBSan
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C engine -f Makefile.c19 c19-test-san
+          echo 'PASS: C19 sanitizer suite (ASan + UBSan, leaks on)'
+
+      - name: Confirm the source tree was not rewritten
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- \
+            .github/workflows/e6-c19.yml \
+            engine/Makefile.c19 \
+            include/mapr/e6 engine/src/e6 engine/src/e6g engine/tests/e6 \
+            specs_and_reports/v2/gates/C19-PLUGIN.tsv \
+            specs_and_reports/v2/logs/C19-PLUGIN.log \
+            specs_and_reports/v2/evidence/C19/SHA256SUMS \
+            REPORT/E6/C19-PLUGIN-REPORT.md
+          echo 'PASS: committed C19 files are unchanged by the clean-root run'
