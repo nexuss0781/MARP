@@ -1,12 +1,12 @@
 # C19 PLUGIN report
 
-Environment: C++20; strict -O2 -Wall -Wextra -Werror; ubuntu-latest; g++ (CI)
+Environment: C++20; strict -O2 -Wall -Wextra -Werror; ubuntu-latest; g++ (GCC) on the GitHub Actions image
 Base branch: h2-gates
-Head SHA: pending-the-authoritative-commit
-Authoritative CI run ID: pending
-Authoritative CI run URL: pending
-Pull request URL: pending
-Status: pending
+Head SHA: dbd3109
+Authoritative CI run ID: 47637441324
+Authoritative CI run URL: https://github.com/nexuss0781/MARP/actions/runs/47637441324
+Pull request URL: https://github.com/nexuss0781/MARP/pull/37
+Status: PASS
 
 `C19-PLUGIN.tsv` SHA-256: `3c1c0cc3f3b5f964d5bea5f8fca397a258d75cd6f6d872058799820f4d32b805`
 

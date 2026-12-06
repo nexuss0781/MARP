@@ -1,9 +1,9 @@
 C19 PLUGIN isolation log
-environment=C++20; strict -O2 -Wall -Wextra -Werror; ubuntu-latest; g++ (CI)
+environment=C++20; strict -O2 -Wall -Wextra -Werror; ubuntu-latest; g++ (GCC) on the GitHub Actions image
 base_branch=h2-gates
-head_sha=pending-the-authoritative-commit
-run_id=pending
-pull_request=pending
+head_sha=dbd3109
+run_id=47637441324
+pull_request=https://github.com/nexuss0781/MARP/pull/37
 All commands below were executed by the gate itself.  `nm` output is recorded as the gate parsed it; `ldd` output is address-stripped and sorted, because loader addresses differ on every execution and are not evidence.
 
 == 1. Source absence ==
