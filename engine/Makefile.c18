@@ -1,0 +1,213 @@
+# MARP v2 — E6 C18 PLAN isolated build.
+#
+# This makefile builds the planner, its atom spill store, the deterministic gate
+# corpus, the standalone unit suite, and the gate.  The link graph is frozen
+# E1 + E2 + E4 + E5 + C16 + C17 + C18.
+#
+# E3 appears only inside `bin/c18_size_worker`, a separate process that is the
+# only object in this build graph that imports `encoded_size`.  Its client side
+# (`c18_size_client`) carries no E3 header, so `nm -u` on the C18 objects shows no
+# E3 wire symbol and the only E3 request the plan makes is C16's `size_only`.
+# E7, the plugin loader, the wire worker for anything other than size, the CLI,
+# MAU translation, and the integrated E6-G harness are absent.
+
+SHELL := /bin/bash
+
+CXX ?= g++
+C18_WARN := -std=c++20 -pedantic -Wall -Wextra -Werror \
+            -Wconversion -Wshadow -Wnull-dereference \
+            -Wdouble-promotion -Wformat=2
+C18_INC := -I. -I../include -Isrc/e6 -Isrc/e6g
+C18_CXXFLAGS ?= $(C18_WARN) -O2 $(C18_INC)
+C18_SANFLAGS := $(C18_WARN) -O1 -g -fno-omit-frame-pointer \
+                -fsanitize=address,undefined -fno-sanitize-recover=all $(C18_INC)
+# The gate and its corpus are test code, not the component: `-Wnull-dereference`
+# is dropped there only because libstdc++ 12's `<streambuf>` trips it.  The
+# component objects below keep the full warning set.
+C18_GATE_CXXFLAGS := $(C18_WARN) -O2 $(C18_INC) -Wno-null-dereference
+C18_WORKER_FLAGS := $(C18_CXXFLAGS) -ffunction-sections -fdata-sections
+C18_WORKER_LDFLAGS := -Wl,--gc-sections
+
+# --- Frozen E1 -------------------------------------------------------------
+C18_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp src/e1_gear.cpp
+# --- Frozen E2 -------------------------------------------------------------
+C18_E2_SRCS := src/e2/e2_term.cpp src/e2/e2_canon.cpp src/e2/e2_dag.cpp src/e2/e2_eval.cpp
+# --- Frozen E4 -------------------------------------------------------------
+C18_E4_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
+# --- Frozen E5 -------------------------------------------------------------
+C18_E5_SRCS := src/e5/e5_grammar.cpp src/e5/e5_transform.cpp src/e5/e5_generate.cpp \
+               src/e5/e5_index.cpp src/e5/e5_discover.cpp
+# --- E6 components ---------------------------------------------------------
+C18_COMPONENT_SRCS := src/e6/e6_select.cpp src/e6/e6_classify.cpp \
+                      src/e6/e6_plan.cpp src/e6/spill_store.cpp
+
+C18_LIB_SRCS := $(C18_E1_SRCS) $(C18_E2_SRCS) $(C18_E4_SRCS) $(C18_E5_SRCS) \
+                $(C18_COMPONENT_SRCS)
+C18_LIB_OBJS := $(patsubst src/%.cpp,obj/c18/%.o,$(C18_LIB_SRCS))
+
+# The plan's own objects, named so isolation can inspect exactly them.
+C18_PLAN_OBJS := obj/c18/e6/e6_plan.o obj/c18/e6/spill_store.o
+
+# --- Gate-side objects (no E3) ---------------------------------------------
+C18_GATE_SRCS := src/e6g/c18_cases.cpp src/e6g/c18_gate.cpp \
+                 src/e6g/ir_transport.cpp src/e6g/c18_size_client.cpp
+C18_GATE_OBJS := $(patsubst src/%.cpp,obj/c18_gate/%.o,$(C18_GATE_SRCS))
+C18_TEST_SRC := tests/e6/plan_test.cpp
+C18_TEST_OBJ := obj/c18_tests/e6/plan_test.o
+
+# --- Size worker (E3 lives only here) --------------------------------------
+C18_WORKER_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp \
+                      src/e1_crc32.cpp src/e1_gear.cpp
+C18_WORKER_E3_SRCS := src/e3/e3_wire.cpp src/e3/e3_wire_read.cpp src/e3/e3_wire_index.cpp
+C18_WORKER_SRCS := $(C18_WORKER_E1_SRCS) $(C18_E2_SRCS) $(C18_WORKER_E3_SRCS) \
+                   src/e6g/ir_transport.cpp src/e6g/c18_size_worker.cpp
+C18_WORKER_OBJS := $(patsubst src/%.cpp,obj/c18_worker/%.o,$(C18_WORKER_SRCS))
+
+C18_HEADERS := ../include/mapr/e6/e6_plan.hpp \
+               ../include/mapr/e6/e6_select.hpp \
+               ../include/mapr/e6/e6_classify.hpp \
+               ../include/mapr/e6/e6_classify_detail.hpp \
+               src/e6/size_boundary.hpp src/e6/spill_store.hpp \
+               src/e6g/c18_cases.hpp src/e6g/c18_size_client.hpp src/e6g/ir_transport.hpp
+C18_FROZEN_HEADERS := $(wildcard ../include/mapr/e1_*.hpp \
+                     ../include/mapr/e2/*.hpp ../include/mapr/e4/*.hpp \
+                     ../include/mapr/e5/*.hpp)
+C18_WORKER_HEADERS := $(C18_FROZEN_HEADERS) ../include/mapr/e3/e3_wire.hpp \
+                      src/e3/e3_wire_internal.hpp src/e6g/ir_transport.hpp
+
+.PHONY: c18-all c18-gate c18-test c18-test-san c18-evidence c18-verify-evidence \
+        c18-isolation c18-isolation-source c18-isolation-objects c18-check c18-clean
+
+c18-all: bin/c18_size_worker bin/c18_test bin/c18_gate
+
+obj/c18/e6/%.o: src/e6/%.cpp $(C18_HEADERS) $(C18_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C18_CXXFLAGS) -c $< -o $@
+
+obj/c18/e1_%.o: src/e1_%.cpp $(C18_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C18_CXXFLAGS) -c $< -o $@
+
+obj/c18/e2/%.o: src/e2/%.cpp $(C18_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C18_CXXFLAGS) -c $< -o $@
+
+obj/c18/e4/%.o: src/e4/%.cpp $(C18_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C18_CXXFLAGS) -c $< -o $@
+
+obj/c18/e5/%.o: src/e5/%.cpp $(C18_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C18_CXXFLAGS) -c $< -o $@
+
+obj/c18_gate/%.o: src/%.cpp $(C18_HEADERS) $(C18_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C18_GATE_CXXFLAGS) -c $< -o $@
+
+obj/c18_tests/%.o: tests/%.cpp $(C18_HEADERS) $(C18_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C18_GATE_CXXFLAGS) -c $< -o $@
+
+obj/c18_worker/%.o: src/%.cpp $(C18_WORKER_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C18_WORKER_FLAGS) -c $< -o $@
+
+bin/c18_size_worker: $(C18_WORKER_OBJS)
+	@mkdir -p bin
+	$(CXX) $(C18_WORKER_FLAGS) $(C18_WORKER_LDFLAGS) -o $@ $^ -pthread
+
+bin/c18_gate: $(C18_LIB_OBJS) $(C18_GATE_OBJS) | bin/c18_size_worker
+	@mkdir -p bin
+	$(CXX) $(C18_CXXFLAGS) -o $@ $^ -pthread
+
+bin/c18_test: $(C18_LIB_OBJS) obj/c18_gate/e6g/c18_cases.o \
+              obj/c18_gate/e6g/ir_transport.o obj/c18_gate/e6g/c18_size_client.o \
+              $(C18_TEST_OBJ) | bin/c18_size_worker
+	@mkdir -p bin
+	$(CXX) $(C18_CXXFLAGS) -o $@ $^ -pthread
+
+bin/c18_gate_san: $(C18_LIB_SRCS) $(C18_GATE_SRCS) $(C18_HEADERS) $(C18_FROZEN_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(C18_SANFLAGS) -o $@ $(C18_LIB_SRCS) $(C18_GATE_SRCS) -pthread
+
+bin/c18_test_san: $(C18_LIB_SRCS) src/e6g/c18_cases.cpp src/e6g/ir_transport.cpp \
+                  src/e6g/c18_size_client.cpp $(C18_TEST_SRC) $(C18_HEADERS) \
+                  $(C18_FROZEN_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(C18_SANFLAGS) -o $@ $(C18_LIB_SRCS) src/e6g/c18_cases.cpp \
+	  src/e6g/ir_transport.cpp src/e6g/c18_size_client.cpp $(C18_TEST_SRC) -pthread
+
+c18-gate: bin/c18_gate
+	./bin/c18_gate --root ..
+
+c18-test: bin/c18_test
+	./bin/c18_test
+
+c18-evidence: bin/c18_gate
+	./bin/c18_gate --root ..
+
+c18-verify-evidence: bin/c18_gate
+	./bin/c18_gate --root .. --verify
+
+c18-test-san: bin/c18_test_san bin/c18_gate_san bin/c18_size_worker
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./bin/c18_test_san
+	@rm -rf /tmp/c18-san
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./bin/c18_gate_san --root .. --out-root /tmp/c18-san
+	@rm -rf /tmp/c18-san
+
+# Source isolation: the C18 component may include only frozen E1/E2/E4/E5, C16,
+# C17, and its own store.  No E3, E7, plugin, CLI, MAU, clock, locale,
+# environment, randomness, floating point, or file-name access.
+c18-isolation-source:
+	@echo "Checking C18 component includes..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"](mapr/(e3|e7)/|mapr/e6/(e6_plugin)|marp/harness/|mapr/oracle|mapr/(container|encoder|decoder|pipeline|mau_translate|bitseq|dag|math_core|chunk_analyzer|crypto|dedup_index|deflate_frontend|hwprobe|noise_detector|profile|thread_pool)|e7/)' \
+	    ../include/mapr/e6/e6_plan.hpp src/e6/e6_plan.cpp src/e6/spill_store.cpp src/e6/spill_store.hpp \
+	  || { echo "FAIL: forbidden E3/E7/plugin/harness include in C18"; exit 1; }
+	@echo "Checking C18 component for forbidden operation tokens..."
+	@! sed -E 's://.*::' ../include/mapr/e6/e6_plan.hpp src/e6/e6_plan.cpp src/e6/spill_store.cpp \
+	  | grep -nE '(^|[^[:alnum:]_])(encode|decode|validate|dlopen|dlsym|Plugin|mau_translate|argv)([^[:alnum:]_]|$$)' \
+	  || { echo "FAIL: downstream operation token in C18"; exit 1; }
+	@echo "Checking C18 component for floating point..."
+	@! sed -E -e 's://.*::' -e 's/"([^"\\]|\\.)*"//g' \
+	    ../include/mapr/e6/e6_plan.hpp src/e6/e6_plan.cpp src/e6/spill_store.cpp \
+	  | grep -nE '(^|[^[:alnum:]_.])(double|float)([^[:alnum:]_]|$$)|[0-9]+\.[0-9]+[eEfFlL]?' \
+	  || { echo "FAIL: floating point or decimal literal in C18"; exit 1; }
+	@echo "Checking C18 component for environment, clock, locale, and file-name access..."
+	@! grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(chrono|ctime|time\.h|clocale|locale\.h|cstdlib|random|filesystem|fstream|iostream|sstream)>' \
+	    ../include/mapr/e6/e6_plan.hpp src/e6/e6_plan.cpp src/e6/spill_store.cpp \
+	  || { echo "FAIL: environment or clock facility included by C18"; exit 1; }
+	@! sed -E 's://.*::' src/e6/e6_plan.cpp ../include/mapr/e6/e6_plan.hpp \
+	  | grep -nE '(std::filesystem|fstream|std::chrono|std::time|gmtime|localtime|getenv|getpid|std::locale|setlocale|random_device|rand\(|srand|extension\(|filename\(|\.path\()' \
+	  || { echo "FAIL: environment, clock, randomness, or filename access in C18"; exit 1; }
+	@echo "Checking the spill store uses unnamed handles only..."
+	@grep -q 'mkstemp' src/e6/spill_store.cpp || { echo "FAIL: spill store does not use an unnamed handle"; exit 1; }
+	@grep -q 'unlink(' src/e6/spill_store.cpp || { echo "FAIL: spill store does not unlink its handle"; exit 1; }
+	@! grep -nE '(fopen|ofstream|create_directories|rename\()' src/e6/spill_store.cpp \
+	  || { echo "FAIL: spill store opens a named file"; exit 1; }
+	@echo "C18 component source isolation PASS."
+
+# Object and link isolation: no E3 wire symbol is undefined from the C18 objects,
+# and the only E3 request is C16's size adapter, which crosses a process boundary.
+c18-isolation-objects: $(C18_LIB_OBJS)
+	@echo "Checking C18 objects for E3 wire symbols..."
+	@! nm -C --undefined-only $(C18_LIB_OBJS) \
+	  | grep -nE 'marp::v2::(encode|encode_to|decode|validate|WirePlan|plan\()|e3::' \
+	  || { echo "FAIL: E3 wire symbol undefined from a C18 object"; exit 1; }
+	@echo "Checking the C18 plan objects for selection/plugin/E7 symbols..."
+	@! nm -C --undefined-only $(C18_PLAN_OBJS) \
+	  | grep -nE 'marp::v2::(e3|encode|decode|validate)|Plugin|dlopen|dlsym|mau|harness' \
+	  || { echo "FAIL: forbidden undefined symbol in the C18 plan objects"; exit 1; }
+	@echo "Checking the size worker is the only E3 importer..."
+	@nm -C bin/c18_size_worker | grep -qE ' T marp::v2::encoded_size\(' \
+	  || { echo "FAIL: size worker does not contain the E3 encoded_size definition"; exit 1; }
+	@! nm -C bin/c18_gate | grep -nE 'marp::v2::encode\b|marp::v2::decode\b|marp::v2::validate\b|Plugin|dlopen' \
+	  || { echo "FAIL: forbidden symbol linked into the gate"; exit 1; }
+	@echo "C18 object and link isolation PASS."
+
+c18-isolation: c18-isolation-source c18-isolation-objects
+
+c18-check: c18-all c18-isolation c18-test c18-evidence c18-verify-evidence
+
+c18-clean:
+	rm -rf obj/c18 obj/c18_gate obj/c18_tests obj/c18_worker
+	rm -f bin/c18_gate bin/c18_test bin/c18_gate_san bin/c18_test_san bin/c18_size_worker
