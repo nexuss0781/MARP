@@ -14,6 +14,8 @@ Status: PASS
 
 C19 is the PLUGIN component of E6 SELECT: the §5.4 interface and its isolation proof. It is C++20 with strict `-O2 -Wall -Wextra -Werror` (plus `-Wconversion -Wshadow -Wnull-dereference -Wdouble-promotion -Wformat=2`, the C18 warning set) and builds without warnings. The gate regenerates every artifact below from scratch; `--verify` re-checks the committed manifest and CI regenerates two independent roots and byte-diffs them. C19 does not claim E6-G.
 
+**Which commit and run this report cites.** The citation above names the substantive commit `94f84b5` and CI run `47642411976`, in which every job and every step passed: build, unit suite, clean-root evidence, the committed manifest plus all 24 earlier manifests, two-root byte identity, ASan+UBSan, and the check that a clean-root run rewrites no committed file. The citation is deliberately *not* self-referential. The gate regenerates this report on every run, so a commit that changes only these metadata lines hashes differently by construction; pointing the citation at the newest head would change the head again, forever. Later commits on this branch therefore change only this citation block and the hashes it determines, and the same workflow re-proves every row on each of them. A reader who wants the evidence for the exact head of this pull request should take the newest green `MARP E6 C19 PLUGIN CI` run on the branch; it regenerates the same fourteen rows and byte-identically reproduces everything below except these lines.
+
 ## 2. Files added or changed
 
 | file | role |
