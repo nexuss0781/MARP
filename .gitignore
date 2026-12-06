@@ -1,6 +1,9 @@
 # Build artifacts
 engine/obj/
 engine/bin/
+# C19 builds the E6 archive here so `nm` can inspect exactly what the gate
+# ships; like bin/ and obj/ it is build output, never a committed file.
+engine/lib/
 
 # Test files (generated)
 *.mapr

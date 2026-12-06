@@ -1,0 +1,148 @@
+C19 PLUGIN isolation log
+environment=C++20; strict -O2 -Wall -Wextra -Werror; ubuntu-latest; g++ (CI)
+base_branch=h2-gates
+head_sha=pending-the-authoritative-commit
+run_id=pending
+pull_request=pending
+All commands below were executed by the gate itself.  `nm` output is recorded as the gate parsed it; `ldd` output is address-stripped and sorted, because loader addresses differ on every execution and are not evidence.
+
+== 1. Source absence ==
+scanned files (comment and literal bodies stripped before counting):
+  engine/src/e6/e6_classify.cpp loader=0 registry=0 derived_plugin=0 plugin_token=0 file_type=0
+  engine/src/e6/e6_plan.cpp loader=0 registry=0 derived_plugin=0 plugin_token=0 file_type=0
+  engine/src/e6/e6_select.cpp loader=0 registry=0 derived_plugin=0 plugin_token=0 file_type=0
+  engine/src/e6/size_boundary.hpp loader=0 registry=0 derived_plugin=0 plugin_token=0 file_type=0
+  engine/src/e6/spill_store.cpp loader=0 registry=0 derived_plugin=0 plugin_token=0 file_type=0
+  engine/src/e6/spill_store.hpp loader=0 registry=0 derived_plugin=0 plugin_token=0 file_type=0
+  include/mapr/e6/e6_classify.hpp loader=0 registry=0 derived_plugin=0 plugin_token=0 file_type=0
+  include/mapr/e6/e6_classify_detail.hpp loader=0 registry=0 derived_plugin=0 plugin_token=0 file_type=0
+  include/mapr/e6/e6_plan.hpp loader=0 registry=0 derived_plugin=0 plugin_token=0 file_type=0
+  include/mapr/e6/e6_plugin.hpp loader=0 registry=0 derived_plugin=0 plugin_token=2 file_type=0
+  include/mapr/e6/e6_select.hpp loader=0 registry=0 derived_plugin=0 plugin_token=0 file_type=0
+tokens: loader={dlopen,dlsym,dlclose,dlerror,dlmopen,dlinfo,dlfcn,LoadLibrary,LoadPackagedLibrary,GetProcAddress,FreeLibrary} registry={PluginRegistry,PluginFactory,plugin_registry,plugin_factory,register_plugin,registerPlugin,create_plugin,createPlugin,load_plugin,loadPlugin,plugin_path,plugin_dl} file_type={extension,filename,file_name,media_type,mimetype,mime_type,content_type,file_type,filetype,suffix,ends_with,std::filesystem,ifstream,ofstream}
+expected plugin_token=2: `struct Plugin {` and `virtual ~Plugin() = default;`, both in the interface declaration.  No other `Plugin` identifier may appear anywhere in the component.
+observed: loader=0 registry=0 derived_plugin=0 plugin_token=2 file_type=0 files=11
+verdict=PASS
+
+== 2. Interface is header-only ==
+header: include/mapr/e6/e6_plugin.hpp
+implementation translation unit: engine/src/e6/e6_plugin.cpp
+implementation_present=0
+include count=3 (<string_view>, <vector>, mapr/e5/e5_structure.hpp)
+pure virtual member functions=2 (id, propose); the destructor is virtual with a defaulted body
+verdict=PASS
+
+== 3. Link graph: E6 library archive ==
+$ nm -C --defined-only ./engine/lib/libc19_e6.a ; nm -C --undefined-only ./engine/lib/libc19_e6.a
+exit=0
+plugin_symbols=0 loader_symbols=0
+verdict=PASS
+
+== 4. Link graph: gate-binary ==
+$ nm -C --defined-only ./engine/bin/c19_gate ; nm -C --undefined-only ./engine/bin/c19_gate
+exit=0
+(no Plugin or loader symbol matched)
+plugin_symbols=0 loader_symbols=0
+verdict=PASS
+
+== 4. Link graph: minimal-gate-binary ==
+$ nm -C --defined-only ./engine/bin/c19_min_gate ; nm -C --undefined-only ./engine/bin/c19_min_gate
+exit=0
+(no Plugin or loader symbol matched)
+plugin_symbols=0 loader_symbols=0
+verdict=PASS
+
+== 4. Link graph: test-binary ==
+$ nm -C --defined-only ./engine/bin/c19_test ; nm -C --undefined-only ./engine/bin/c19_test
+exit=0
+(no Plugin or loader symbol matched)
+plugin_symbols=0 loader_symbols=0
+verdict=PASS
+
+== 5. ldd: gate-binary ==
+$ ldd engine/bin/c19_gate
+exit=0
+sonames (address-stripped, sorted, unique): ld-linux-x86-64.so.2,linux-vdso.so.1
+libdl=absent
+verdict=PASS
+
+== 5. ldd: minimal-gate-binary ==
+$ ldd engine/bin/c19_min_gate
+exit=0
+sonames (address-stripped, sorted, unique): ld-linux-x86-64.so.2,linux-vdso.so.1
+libdl=absent
+verdict=PASS
+
+== 5. ldd: test-binary ==
+$ ldd engine/bin/c19_test
+exit=0
+sonames (address-stripped, sorted, unique): ld-linux-x86-64.so.2,linux-vdso.so.1
+libdl=absent
+verdict=PASS
+
+== 6. Default path has no plugin parameter ==
+header: include/mapr/e6/e6_plan.hpp
+run(source, policy)
+run(source, policy, RunOptions)
+run(source, policy, RunOptions, PlanStats)
+run(source, policy, RunOptions, PlanStats)
+run(source, policy, RunOptions, PlanStats, FrontierAlignment)
+each forwarder is declared `run(`; call sites inside the same header are not declarations and are not counted.
+run_overloads=5 plugin_parameters=0
+compile-time proof: `plugin_test.cpp` static_asserts that no `run` overload accepts `Plugin*`, `Plugin&`, or a plugin callback, and that `Plugin` is abstract.  CI also compiles three negative probes that MUST fail and one positive probe that MUST pass.
+verdict=PASS
+
+== 6b. Default path: compile probes ==
+negative probes are compiled with `c++ -std=c++20 -fsyntax-only` and MUST fail; the positive probe MUST pass.
+$ c++ -std=c++20 -fsyntax-only -I./include engine/src/e6g/c19_probes/probe_accepts_pointer.cpp
+exit=1 expected=failure agrees  (run(source, policy, Plugin*))
+$ c++ -std=c++20 -fsyntax-only -I./include engine/src/e6g/c19_probes/probe_accepts_reference.cpp
+exit=1 expected=failure agrees  (run(source, policy, Plugin&))
+$ c++ -std=c++20 -fsyntax-only -I./include engine/src/e6g/c19_probes/probe_run_options_pointer.cpp
+exit=1 expected=failure agrees  (run(source, policy, RunOptions, Plugin*))
+$ c++ -std=c++20 -fsyntax-only -I./include engine/src/e6g/c19_probes/probe_positive.cpp
+exit=0 expected=success agrees  (run(source, policy) and run(source, policy, RunOptions))
+verdict=PASS
+
+== 7. The gate binary requires no plugin ==
+$ engine/bin/c19_min_gate
+exit=0
+C19 minimal gate: default path run(source, policy)
+plugin_parameter=0 plugin_constructed=0 plugin_loaded=0
+empty PASS input_bytes=0 term_length=0 nodes=1 atoms=0 stream_digest=0
+one-byte PASS input_bytes=1 term_length=1 nodes=1 atoms=0 stream_digest=165
+zeros-1024 PASS input_bytes=1024 term_length=1024 nodes=1 atoms=0 stream_digest=0
+C19 minimal gate: PASS
+the minimal gate binary links the E6 library, runs `run(source, policy)` on real inputs, and carries no plugin symbol (section 4) and no loader symbol; it therefore cannot load, link, or require a plugin.
+verdict=PASS
+
+== 8. The test plugin is confined to the test binary ==
+test plugin classes: C19TestPlugin, C19LyingPlugin (engine/tests/e6/plugin_test.cpp; compiled only into bin/c19_test)
+  bin/c19_test symbols=18
+  bin/c19_gate symbols=0
+  lib/libc19_e6.a symbols=0
+  bin/c18_size_worker symbols=0
+verdict=PASS
+
+== 9. No file-name, extension, or media-type branching ==
+tokens: {extension,filename,file_name,media_type,mimetype,mime_type,content_type,file_type,filetype,suffix,ends_with,std::filesystem,ifstream,ofstream}
+file_type_tokens=0
+verdict=PASS
+
+== Summary ==
+source-absence	include/mapr/e6 engine/src/e6	loader=0 registry=0 derived_plugin=0 plugin_token=2 file_type=0 files=11	loader=0 registry=0 derived_plugin=0 plugin_token=2 file_type=0	PASS
+header-only	include/mapr/e6/e6_plugin.hpp	implementation_present=0 includes=3 virtuals=2	implementation_present=0 includes=3 virtuals=2	PASS
+link-graph	engine/lib/libc19_e6.a	plugin_symbols=0 loader_symbols=0 nm_exit=0	plugin_symbols=0 loader_symbols=0 nm_exit=0	PASS
+link-graph	engine/bin/c19_gate	plugin_symbols=0 loader_symbols=0 nm_exit=0	plugin_symbols=0 loader_symbols=0 nm_exit=0	PASS
+link-graph	engine/bin/c19_min_gate	plugin_symbols=0 loader_symbols=0 nm_exit=0	plugin_symbols=0 loader_symbols=0 nm_exit=0	PASS
+link-graph	engine/bin/c19_test	plugin_symbols=0 loader_symbols=0 nm_exit=0	plugin_symbols=0 loader_symbols=0 nm_exit=0	PASS
+ldd	engine/bin/c19_gate	libdl=absent ldd_exit=0	libdl=absent ldd_exit=0	PASS
+ldd	engine/bin/c19_min_gate	libdl=absent ldd_exit=0	libdl=absent ldd_exit=0	PASS
+ldd	engine/bin/c19_test	libdl=absent ldd_exit=0	libdl=absent ldd_exit=0	PASS
+default-path-signature	include/mapr/e6/e6_plan.hpp	run_overloads=5 plugin_parameters=0	run_overloads=5 plugin_parameters=0	PASS
+default-path-compile-probe	engine/src/e6g/c19_probes	probes_agreeing=4/4	probes_agreeing=4/4	PASS
+gate-binary	engine/bin/c19_min_gate	default_run_exit=0	default_run_exit=0	PASS
+test-only-confinement	bin/c19_test bin/c19_gate lib/libc19_e6.a bin/c18_size_worker	test_plugin_in_test=18 test_plugin_in_gate=0 test_plugin_in_library=0 test_plugin_in_size_worker=0	test_plugin_in_test>=1 test_plugin_in_gate=0 test_plugin_in_library=0 test_plugin_in_size_worker=0	PASS
+no-file-type-branching	include/mapr/e6 engine/src/e6	file_type_tokens=0	file_type_tokens=0	PASS
+rows=14 pass=14
+verdict=PASS

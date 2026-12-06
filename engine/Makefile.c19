@@ -1,0 +1,261 @@
+# MARP v2 — E6 C19 PLUGIN isolated build.
+#
+# C19 is the §5.4 optional-accelerator interface and its isolation proof.  This
+# makefile builds exactly four things:
+#
+#   lib/libc19_e6.a    the E6 library: frozen E1 + E2 + E4 + E5 + C16 + C17 + C18
+#                      and *no* plugin implementation.  It is the artifact the
+#                      C19 gate inspects with `nm`.
+#   bin/c19_min_gate   a minimal gate binary that links the library and runs the
+#                      default path `run(source, policy)`.
+#   bin/c19_gate       the C19 gate: source, link, `ldd`, and signature checks.
+#   bin/c19_test       the unit suite.  This is the ONLY binary that contains the
+#                      test plugin, and it is the only thing here that touches
+#                      `e6_plugin.hpp` from the test side.
+#
+# No plugin implementation, no registry, no loader, no `-ldl`, no E7, and no CLI
+# exists anywhere in this graph.  `c19-isolation` proves it for a local run; CI
+# and the gate repeat the same checks on the built artifacts.
+#
+# The E6 pipeline reaches E3's `encoded_size` only through C16's process
+# boundary, so the C18 size worker is built here as a side binary.  E3 is
+# linked into that worker and nowhere else.
+
+SHELL := /bin/bash
+
+CXX ?= g++
+C19_WARN := -std=c++20 -pedantic -Wall -Wextra -Werror \
+            -Wconversion -Wshadow -Wnull-dereference \
+            -Wdouble-promotion -Wformat=2
+C19_INC := -I. -I../include -Isrc/e6 -Isrc/e6g
+C19_CXXFLAGS ?= $(C19_WARN) -O2 $(C19_INC)
+C19_SANFLAGS := $(C19_WARN) -O1 -g -fno-omit-frame-pointer \
+                -fsanitize=address,undefined -fno-sanitize-recover=all $(C19_INC)
+# The gate, the probes, and the tests are test code, not the component:
+# `-Wnull-dereference` is dropped there only because libstdc++ 12's
+# `<streambuf>` trips it.  The library objects keep the full warning set.
+C19_TEST_CXXFLAGS := $(C19_WARN) -O2 $(C19_INC) -Wno-null-dereference
+C19_WORKER_FLAGS := $(C19_CXXFLAGS) -ffunction-sections -fdata-sections
+C19_WORKER_LDFLAGS := -Wl,--gc-sections
+
+# --- Frozen E1 -------------------------------------------------------------
+C19_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp src/e1_gear.cpp
+# --- Frozen E2 -------------------------------------------------------------
+C19_E2_SRCS := src/e2/e2_term.cpp src/e2/e2_canon.cpp src/e2/e2_dag.cpp src/e2/e2_eval.cpp
+# --- Frozen E4 -------------------------------------------------------------
+C19_E4_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
+# --- Frozen E5 -------------------------------------------------------------
+C19_E5_SRCS := src/e5/e5_grammar.cpp src/e5/e5_transform.cpp src/e5/e5_generate.cpp \
+               src/e5/e5_index.cpp src/e5/e5_discover.cpp
+# --- E6 components (C16, C17, C18) ----------------------------------------
+C19_E6_SRCS := src/e6/e6_select.cpp src/e6/e6_classify.cpp \
+               src/e6/e6_plan.cpp src/e6/spill_store.cpp
+# --- C16's process-boundary size transport (no E3 header) ------------------
+C19_TRANSPORT_SRCS := src/e6g/ir_transport.cpp src/e6g/c18_size_client.cpp
+
+C19_LIB_SRCS := $(C19_E1_SRCS) $(C19_E2_SRCS) $(C19_E4_SRCS) $(C19_E5_SRCS) \
+                $(C19_E6_SRCS) $(C19_TRANSPORT_SRCS)
+C19_LIB_OBJS := $(patsubst src/%.cpp,obj/c19/lib/%.o,$(C19_LIB_SRCS))
+
+# The component objects of `include/mapr/e6/` + `engine/src/e6/`: E6's own
+# binaries.  Named separately so `nm` can inspect exactly them.
+C19_COMPONENT_OBJS := obj/c19/lib/e6/e6_select.o obj/c19/lib/e6/e6_classify.o \
+                      obj/c19/lib/e6/e6_plan.o obj/c19/lib/e6/spill_store.o
+
+# --- Gate-side objects -----------------------------------------------------
+C19_GATE_OBJS := obj/c19/gate/e6g/c19_gate.o
+C19_MIN_GATE_OBJS := obj/c19/gate/e6g/c19_min_gate.o
+C19_TEST_OBJ := obj/c19/tests/e6/plugin_test.o
+C19_TEST_SRCS := $(C19_LIB_SRCS) $(C19_TRANSPORT_SRCS) tests/e6/plugin_test.cpp
+
+# --- Size worker (E3 lives only here) -------------------------------------
+C19_WORKER_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp \
+                      src/e1_crc32.cpp src/e1_gear.cpp
+C19_WORKER_E3_SRCS := src/e3/e3_wire.cpp src/e3/e3_wire_read.cpp src/e3/e3_wire_index.cpp
+C19_WORKER_SRCS := $(C19_WORKER_E1_SRCS) $(C19_E2_SRCS) $(C19_WORKER_E3_SRCS) \
+                   src/e6g/ir_transport.cpp src/e6g/c18_size_worker.cpp
+C19_WORKER_OBJS := $(patsubst src/%.cpp,obj/c19/worker/%.o,$(C19_WORKER_SRCS))
+
+C19_HEADERS := ../include/mapr/e6/e6_plugin.hpp \
+               ../include/mapr/e6/e6_plan.hpp \
+               ../include/mapr/e6/e6_select.hpp \
+               ../include/mapr/e6/e6_classify.hpp \
+               ../include/mapr/e6/e6_classify_detail.hpp \
+               src/e6/size_boundary.hpp src/e6/spill_store.hpp \
+               src/e6g/c18_size_client.hpp src/e6g/ir_transport.hpp
+C19_FROZEN_HEADERS := $(wildcard ../include/mapr/e1_*.hpp \
+                     ../include/mapr/e2/*.hpp ../include/mapr/e4/*.hpp \
+                     ../include/mapr/e5/*.hpp)
+C19_WORKER_HEADERS := $(C19_FROZEN_HEADERS) ../include/mapr/e3/e3_wire.hpp \
+                      src/e3/e3_wire_internal.hpp src/e6g/ir_transport.hpp
+
+# The files the isolation proof reads.  `engine/src/e6` is scanned wholesale;
+# the list here is the explicit form of that claim.
+C19_COMPONENT_FILES := ../include/mapr/e6/e6_plugin.hpp \
+                       ../include/mapr/e6/e6_plan.hpp \
+                       ../include/mapr/e6/e6_select.hpp \
+                       ../include/mapr/e6/e6_classify.hpp \
+                       ../include/mapr/e6/e6_classify_detail.hpp \
+                       src/e6/e6_select.cpp src/e6/e6_classify.cpp \
+                       src/e6/e6_plan.cpp src/e6/spill_store.cpp \
+                       src/e6/spill_store.hpp src/e6/size_boundary.hpp
+
+.PHONY: c19-all c19-gate c19-test c19-test-san c19-evidence c19-verify-evidence \
+        c19-isolation c19-isolation-source c19-isolation-objects c19-probes \
+        c19-check c19-clean
+
+c19-all: bin/c18_size_worker lib/libc19_e6.a bin/c19_min_gate bin/c19_gate bin/c19_test
+
+# --- Library ---------------------------------------------------------------
+
+lib/libc19_e6.a: $(C19_LIB_OBJS)
+	@mkdir -p lib
+	@rm -f $@
+	ar rcs $@ $^
+
+obj/c19/lib/%.o: src/%.cpp $(C19_HEADERS) $(C19_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C19_CXXFLAGS) -c $< -o $@
+
+# --- Binaries --------------------------------------------------------------
+
+bin/c19_min_gate: $(C19_MIN_GATE_OBJS) lib/libc19_e6.a | bin/c18_size_worker
+	@mkdir -p bin
+	$(CXX) $(C19_CXXFLAGS) -o $@ $(C19_MIN_GATE_OBJS) lib/libc19_e6.a -pthread
+
+bin/c19_gate: $(C19_GATE_OBJS) lib/libc19_e6.a
+	@mkdir -p bin
+	$(CXX) $(C19_TEST_CXXFLAGS) -o $@ $(C19_GATE_OBJS) lib/libc19_e6.a -pthread
+
+bin/c19_test: $(C19_TEST_OBJ) lib/libc19_e6.a | bin/c18_size_worker
+	@mkdir -p bin
+	$(CXX) $(C19_TEST_CXXFLAGS) -o $@ $(C19_TEST_OBJ) lib/libc19_e6.a -pthread
+
+obj/c19/gate/%.o: src/%.cpp $(C19_HEADERS) $(C19_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C19_TEST_CXXFLAGS) -c $< -o $@
+
+obj/c19/tests/%.o: tests/%.cpp $(C19_HEADERS) $(C19_FROZEN_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C19_TEST_CXXFLAGS) -c $< -o $@
+
+bin/c18_size_worker: $(C19_WORKER_OBJS)
+	@mkdir -p bin
+	$(CXX) $(C19_WORKER_FLAGS) $(C19_WORKER_LDFLAGS) -o $@ $^ -pthread
+
+obj/c19/worker/%.o: src/%.cpp $(C19_WORKER_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(C19_WORKER_FLAGS) -c $< -o $@
+
+# --- Sanitizers -----------------------------------------------------------
+# `plugin_test.cpp` is the only source that includes a `Plugin`, so ASan/UBSan
+# on this suite is sanitizer coverage of exactly the code the interface touches.
+
+bin/c19_test_san: $(C19_TEST_SRCS) tests/e6/plugin_test.cpp $(C19_HEADERS) $(C19_FROZEN_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(C19_SANFLAGS) -o $@ $(C19_LIB_SRCS) tests/e6/plugin_test.cpp -pthread
+
+bin/c19_min_gate_san: src/e6g/c19_min_gate.cpp $(C19_LIB_SRCS) $(C19_HEADERS) $(C19_FROZEN_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(C19_SANFLAGS) -o $@ $(C19_LIB_SRCS) src/e6g/c19_min_gate.cpp -pthread
+
+bin/c19_gate_san: src/e6g/c19_gate.cpp src/e1_sha256.cpp $(C19_HEADERS) $(C19_FROZEN_HEADERS)
+	@mkdir -p bin
+	$(CXX) $(C19_WARN) -O1 -g -fno-omit-frame-pointer \
+	  -fsanitize=address,undefined -fno-sanitize-recover=all $(C19_INC) \
+	  -Wno-null-dereference -o $@ src/e6g/c19_gate.cpp src/e1_sha256.cpp -pthread
+
+# The sanitized gate inspects the *plain* artifacts: the absence proof is about
+# the binaries CI ships, so `c19-all` is a prerequisite rather than a duplicate
+# build.  The sanitizers cover the gate's own code and the unit suite.
+c19-test-san: c19-all bin/c19_test_san bin/c19_min_gate_san bin/c19_gate_san
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./bin/c19_test_san
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./bin/c19_min_gate_san
+	@rm -rf /tmp/c19-san
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./bin/c19_gate_san --root .. --out-root /tmp/c19-san
+	@rm -rf /tmp/c19-san
+
+# --- Targets --------------------------------------------------------------
+
+c19-gate: bin/c19_gate
+	./bin/c19_gate --root ..
+
+c19-test: bin/c19_test
+	./bin/c19_test
+
+c19-evidence: bin/c19_gate
+	./bin/c19_gate --root ..
+
+c19-verify-evidence: bin/c19_gate
+	./bin/c19_gate --root .. --verify
+
+# Source isolation: the C19 interface and the E6 component may contain no
+# loader, no registry or factory, no derived implementation, and no file-type
+# branching.  This is the shell form of the gate's `source-absence` and
+# `no-file-type-branching` rows, kept so a local `make` fails the same way CI
+# does.
+#
+# Comment and string bodies are stripped before the tokens are counted, exactly
+# as the gate strips them: the header names `dlopen` in prose only to say it is
+# absent, and a scan that could not tell prose from code would force the
+# documentation to be less honest than the code.
+C19_STRIP := perl -0777 -pe 's{/\*.*?\*/}{ }gs; s{//[^\n]*}{ }g; s{"(?:\\.|[^"\\])*"}{""}gs'
+
+c19-isolation-source:
+	@echo "Checking C19/E6 for loader, registry, factory, and derived implementations..."
+	@! $(C19_STRIP) $(C19_COMPONENT_FILES) | grep -nE '(dlopen|dlsym|dlclose|dlerror|dlfcn|LoadLibrary|GetProcAddress|FreeLibrary|PluginRegistry|PluginFactory|register_plugin|create_plugin|load_plugin|plugin_path)' \
+	  || { echo "FAIL: loader, registry, or factory token in the E6 component"; exit 1; }
+	@! $(C19_STRIP) $(C19_COMPONENT_FILES) | grep -nE ': *(public +)?(marp::v2::)?Plugin([^[:alnum:]_]|$$)' \
+	  || { echo "FAIL: derived Plugin implementation in the E6 component"; exit 1; }
+	@test "$$($(C19_STRIP) $(C19_COMPONENT_FILES) | grep -o 'Plugin' | wc -l)" -eq 2 \
+	  || { echo "FAIL: the only Plugin identifiers are the interface declaration"; exit 1; }
+	@echo "Checking C19/E6 for file-name, extension, and media-type branching..."
+	@! $(C19_STRIP) $(C19_COMPONENT_FILES) | grep -nE '(^|[^[:alnum:]_])(extension|filename|file_name|media_type|mime_type|content_type|file_type|filetype|suffix|ends_with|std::filesystem|ifstream|ofstream)([^[:alnum:]_]|$$)' \
+	  || { echo "FAIL: file-type branch in the E6 component"; exit 1; }
+	@echo "C19 component source isolation PASS."
+
+# Object and link isolation: no plugin symbol and no loader symbol in the
+# library, the gate, the minimal gate, or the test binary's non-test symbols;
+# no libdl dependency anywhere.
+c19-isolation-objects: c19-all
+	@echo "Checking the E6 library objects for plugin and loader symbols..."
+	@! nm -C --defined-only lib/libc19_e6.a | grep -nE 'Plugin|dlopen|dlsym|dlclose' \
+	  || { echo "FAIL: plugin or loader symbol defined in the E6 library"; exit 1; }
+	@! nm -C --undefined-only lib/libc19_e6.a | grep -nE 'Plugin|dlopen|dlsym|dlclose' \
+	  || { echo "FAIL: plugin or loader symbol referenced by the E6 library"; exit 1; }
+	@echo "Checking gate binaries for plugin and loader symbols..."
+	@! nm -C bin/c19_gate | grep -nE 'Plugin|dlopen|dlsym|dlclose' \
+	  || { echo "FAIL: plugin or loader symbol in bin/c19_gate"; exit 1; }
+	@! nm -C bin/c19_min_gate | grep -nE 'Plugin|dlopen|dlsym|dlclose' \
+	  || { echo "FAIL: plugin or loader symbol in bin/c19_min_gate"; exit 1; }
+	@echo "Checking the test plugin is confined to bin/c19_test..."
+	@nm -C bin/c19_test | grep -q 'C19TestPlugin' \
+	  || { echo "FAIL: bin/c19_test does not contain the test plugin"; exit 1; }
+	@! nm -C bin/c19_min_gate lib/libc19_e6.a bin/c19_gate | grep -n 'C19TestPlugin' \
+	  || { echo "FAIL: the test plugin escaped into a non-test binary"; exit 1; }
+	@echo "Checking no binary depends on libdl..."
+	@! ldd bin/c19_gate bin/c19_min_gate bin/c19_test | grep -nE 'libdl\.so' \
+	  || { echo "FAIL: a C19 binary depends on libdl"; exit 1; }
+	@echo "C19 object and link isolation PASS."
+
+# The compile probes: three calls that MUST NOT compile and one that MUST.
+c19-probes:
+	@echo "Compiling the negative and positive default-path probes..."
+	@for probe in probe_accepts_pointer probe_accepts_reference probe_run_options_pointer; do \
+	  if $(CXX) -std=c++20 -fsyntax-only $(C19_INC) src/e6g/c19_probes/$$probe.cpp 2>/dev/null; then \
+	    echo "FAIL: $$probe.cpp compiled; run() accepts a plugin"; exit 1; \
+	  else echo "PASS: $$probe.cpp does not compile"; fi; \
+	done
+	@$(CXX) -std=c++20 -fsyntax-only $(C19_INC) src/e6g/c19_probes/probe_positive.cpp \
+	  || { echo "FAIL: the positive control does not compile"; exit 1; }
+	@echo "PASS: probe_positive.cpp compiles"
+	@echo "C19 default-path compile probes PASS."
+
+c19-isolation: c19-isolation-source c19-isolation-objects c19-probes
+
+c19-check: c19-all c19-test c19-isolation c19-evidence c19-verify-evidence
+
+c19-clean:
+	rm -rf obj/c19 obj/c19/gate obj/c19/tests obj/c19/worker lib
+	rm -f bin/c19_gate bin/c19_test bin/c19_min_gate bin/c18_size_worker \
+	      bin/c19_gate_san bin/c19_test_san bin/c19_min_gate_san

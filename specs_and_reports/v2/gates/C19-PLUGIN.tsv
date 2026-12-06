@@ -1,0 +1,15 @@
+check	target	observed	expected	verdict	log
+source-absence	include/mapr/e6 engine/src/e6	loader=0 registry=0 derived_plugin=0 plugin_token=2 file_type=0 files=11	loader=0 registry=0 derived_plugin=0 plugin_token=2 file_type=0	PASS	C19-PLUGIN.log:source-absence
+header-only	include/mapr/e6/e6_plugin.hpp	implementation_present=0 includes=3 virtuals=2	implementation_present=0 includes=3 virtuals=2	PASS	C19-PLUGIN.log:header-only
+link-graph	engine/lib/libc19_e6.a	plugin_symbols=0 loader_symbols=0 nm_exit=0	plugin_symbols=0 loader_symbols=0 nm_exit=0	PASS	C19-PLUGIN.log:link-graph-library
+link-graph	engine/bin/c19_gate	plugin_symbols=0 loader_symbols=0 nm_exit=0	plugin_symbols=0 loader_symbols=0 nm_exit=0	PASS	C19-PLUGIN.log:link-graph-gate-binary
+link-graph	engine/bin/c19_min_gate	plugin_symbols=0 loader_symbols=0 nm_exit=0	plugin_symbols=0 loader_symbols=0 nm_exit=0	PASS	C19-PLUGIN.log:link-graph-minimal-gate-binary
+link-graph	engine/bin/c19_test	plugin_symbols=0 loader_symbols=0 nm_exit=0	plugin_symbols=0 loader_symbols=0 nm_exit=0	PASS	C19-PLUGIN.log:link-graph-test-binary
+ldd	engine/bin/c19_gate	libdl=absent ldd_exit=0	libdl=absent ldd_exit=0	PASS	C19-PLUGIN.log:ldd-gate-binary
+ldd	engine/bin/c19_min_gate	libdl=absent ldd_exit=0	libdl=absent ldd_exit=0	PASS	C19-PLUGIN.log:ldd-minimal-gate-binary
+ldd	engine/bin/c19_test	libdl=absent ldd_exit=0	libdl=absent ldd_exit=0	PASS	C19-PLUGIN.log:ldd-test-binary
+default-path-signature	include/mapr/e6/e6_plan.hpp	run_overloads=5 plugin_parameters=0	run_overloads=5 plugin_parameters=0	PASS	C19-PLUGIN.log:default-path-signature
+default-path-compile-probe	engine/src/e6g/c19_probes	probes_agreeing=4/4	probes_agreeing=4/4	PASS	C19-PLUGIN.log:default-path-compile-probe
+gate-binary	engine/bin/c19_min_gate	default_run_exit=0	default_run_exit=0	PASS	C19-PLUGIN.log:gate-binary
+test-only-confinement	bin/c19_test bin/c19_gate lib/libc19_e6.a bin/c18_size_worker	test_plugin_in_test=18 test_plugin_in_gate=0 test_plugin_in_library=0 test_plugin_in_size_worker=0	test_plugin_in_test>=1 test_plugin_in_gate=0 test_plugin_in_library=0 test_plugin_in_size_worker=0	PASS	C19-PLUGIN.log:test-only-confinement
+no-file-type-branching	include/mapr/e6 engine/src/e6	file_type_tokens=0	file_type_tokens=0	PASS	C19-PLUGIN.log:no-file-type-branching
