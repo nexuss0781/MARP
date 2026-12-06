@@ -1,0 +1,121 @@
+name: MARP E6-G SELECT CI
+
+on:
+  push:
+    branches:
+      - arena/bbc009da-marp
+  pull_request:
+    branches:
+      - h2-gates
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e6-gate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  e6-gate:
+    name: Integrated E6-G, wire round-trip, determinism, and evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Record deterministic fixture toolchain
+        run: |
+          g++ --version | head -1
+          gzip --version | head -1
+          test "$(gzip --version | head -1)" = "gzip 1.12"
+
+      - name: Build and verify frozen C17 CLASSIFY
+        working-directory: engine
+        run: |
+          make -f Makefile.c17 c17-all c17-isolation c17-test
+          ./bin/c17_gate --root .. --verify
+
+      - name: Build and verify frozen C16 SELECT
+        working-directory: engine
+        run: |
+          make -f Makefile.c16 c16-all c16-isolation c16-test
+          ./bin/c16_gate --root .. --verify
+
+      - name: Build and verify frozen C18 PLAN
+        working-directory: engine
+        run: |
+          make -f Makefile.c18 c18-all c18-isolation c18-test
+          ./bin/c18_gate --root .. --verify
+
+      - name: Build and verify frozen C19 PLUGIN absence
+        working-directory: engine
+        run: |
+          make -f Makefile.c19 c19-all c19-test c19-isolation
+          ./bin/c19_gate --root .. --verify
+
+      - name: Build independent H3 oracle
+        working-directory: engine
+        run: |
+          make -f Makefile.h3 bin/mapr_oracle h3-independence
+
+      - name: Build and test integrated harness and enforce boundaries
+        working-directory: engine
+        run: |
+          make -f Makefile.e6 e6-all e6-isolation e6-test e6-test-san
+
+      - name: Generate integrated E6-G evidence
+        working-directory: engine
+        run: make -f Makefile.e6 e6-evidence
+
+      - name: Require regenerated evidence to match the committed tree
+        run: |
+          files=( \
+            specs_and_reports/v2/gates/E6-G.tsv \
+            specs_and_reports/v2/logs/E6-G.log \
+            specs_and_reports/v2/logs/E6-G-determinism.log \
+            specs_and_reports/v2/logs/E6-G-tiebreak.log \
+            specs_and_reports/v2/logs/E6-G-classify.log \
+            specs_and_reports/v2/corpus/E6/corpus.tsv \
+            specs_and_reports/v2/corpus/E6/coverage.tsv \
+            specs_and_reports/v2/corpus/E6/real/F12.zlib \
+            specs_and_reports/v2/evidence/E6/SHA256SUMS \
+            REPORT/E6/E6-GATE-REPORT.md )
+          for file in "${files[@]}"; do
+            git ls-files --error-unmatch "$file" >/dev/null || {
+              echo "FAIL: generated evidence is not committed: $file"
+              exit 1
+            }
+          done
+          git diff --exit-code HEAD -- "${files[@]}"
+
+      - name: Verify committed E6-G and all component manifests
+        working-directory: engine
+        run: |
+          ./bin/e6g_gate --root .. --verify
+          for component in E1 E2 E2G E3 E4 E5 H1 H3 C16 C17 C18 C19; do
+            (cd .. && sha256sum -c "specs_and_reports/v2/evidence/${component}/SHA256SUMS")
+          done
+
+      - name: Regenerate to a clean root and byte-diff every E6 artifact
+        working-directory: engine
+        run: make -f Makefile.e6 e6-repeat
+
+      - name: Preserve generated E6-G artifacts for recovery and audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e6-g-generated-evidence-${{ github.run_id }}
+          if-no-files-found: warn
+          path: |
+            specs_and_reports/v2/gates/E6-G.tsv
+            specs_and_reports/v2/logs/E6-G.log
+            specs_and_reports/v2/logs/E6-G-determinism.log
+            specs_and_reports/v2/logs/E6-G-tiebreak.log
+            specs_and_reports/v2/logs/E6-G-classify.log
+            specs_and_reports/v2/corpus/E6/corpus.tsv
+            specs_and_reports/v2/corpus/E6/coverage.tsv
+            specs_and_reports/v2/corpus/E6/real/F12.zlib
+            specs_and_reports/v2/evidence/E6/SHA256SUMS
+            REPORT/E6/E6-GATE-REPORT.md

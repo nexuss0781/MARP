@@ -1,0 +1,140 @@
+# MARP v2 — integrated E6 SELECT gate. E6 component objects are built without
+# E3 encode/decode/validate; those wire operations live only in the separate
+# gate worker. C18's size-only worker remains a separate process.
+
+SHELL := /bin/bash
+CXX ?= g++
+
+E6_WARN := -std=c++20 -pedantic -Wall -Wextra -Werror \
+           -Wconversion -Wshadow -Wnull-dereference \
+           -Wdouble-promotion -Wformat=2
+E6_CXXFLAGS ?= $(E6_WARN) -O2 -I. -I../include -Isrc/e6 -Isrc/e6g
+# Test-side streams in libstdc++ 12 trigger -Wnull-dereference; component
+# objects retain the full warning set.
+E6_GATE_CXXFLAGS := $(E6_CXXFLAGS) -Wno-null-dereference
+E6_SANFLAGS := $(E6_WARN) -O1 -g -fno-omit-frame-pointer \
+               -fsanitize=address,undefined -fno-sanitize-recover=all \
+               -I. -I../include -Isrc/e6 -Isrc/e6g
+
+E6_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp src/e1_gear.cpp
+E6_E2_SRCS := src/e2/e2_term.cpp src/e2/e2_canon.cpp src/e2/e2_dag.cpp src/e2/e2_eval.cpp
+E6_E4_SRCS := src/e4/e4_provenance.cpp src/e4/e4_segment.cpp src/e4/e4_probe.cpp
+E6_E5_SRCS := src/e5/e5_grammar.cpp src/e5/e5_transform.cpp src/e5/e5_generate.cpp \
+              src/e5/e5_index.cpp src/e5/e5_discover.cpp
+E6_COMPONENT_SRCS := src/e6/e6_select.cpp src/e6/e6_classify.cpp \
+                      src/e6/e6_plan.cpp src/e6/spill_store.cpp
+E6_LIB_SRCS := $(E6_E1_SRCS) $(E6_E2_SRCS) $(E6_E4_SRCS) $(E6_E5_SRCS) \
+               $(E6_COMPONENT_SRCS)
+E6_LIB_OBJS := $(patsubst src/%.cpp,obj/e6g/lib/%.o,$(E6_LIB_SRCS))
+
+E6_GATE_SRCS := src/e6g/e6g_cases.cpp src/e6g/c16_cases.cpp \
+                src/e6g/classify_cases.cpp src/e6g/ir_transport.cpp \
+                src/e6g/c18_size_client.cpp src/e6g/e6g_gate.cpp
+E6_GATE_OBJS := $(patsubst src/%.cpp,obj/e6g/gate/%.o,$(E6_GATE_SRCS))
+
+E6_WIRE_E1_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e1_length.cpp \
+                   src/e1_crc32.cpp src/e1_gear.cpp
+E6_WIRE_SRCS := $(E6_WIRE_E1_SRCS) $(E6_E2_SRCS) src/e3/e3_wire.cpp \
+                src/e3/e3_wire_read.cpp src/e3/e3_wire_index.cpp \
+                src/e6g/ir_transport.cpp src/e6g/e6g_wire_worker.cpp
+E6_WIRE_OBJS := $(patsubst src/%.cpp,obj/e6g/wire/%.o,$(E6_WIRE_SRCS))
+
+E6_TEST_SRCS := src/e1_bigint.cpp src/e1_sha256.cpp src/e2/e2_term.cpp \
+                src/e6g/e6g_cases.cpp tests/e6/e6g_test.cpp
+
+.PHONY: e6-all e6-test e6-test-san e6-isolation e6-evidence \
+        e6-verify-evidence e6-repeat e6-check e6-clean
+
+e6-all: bin/c18_size_worker bin/mapr_oracle bin/e6g_gate bin/e6g_wire_worker bin/e6g_test
+
+bin/c18_size_worker:
+	$(MAKE) -f Makefile.c18 bin/c18_size_worker
+
+bin/mapr_oracle:
+	$(MAKE) -f Makefile.h3 bin/mapr_oracle
+
+obj/e6g/lib/%.o: src/%.cpp ../include/mapr/e6/e6_plan.hpp \
+                 ../include/mapr/e6/e6_select.hpp ../include/mapr/e6/e6_classify.hpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(E6_CXXFLAGS) -c $< -o $@
+
+obj/e6g/gate/%.o: src/%.cpp ../include/mapr/e6/e6_plan.hpp \
+                  ../include/mapr/e6/e6_select.hpp ../include/mapr/e6/e6_classify.hpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(E6_GATE_CXXFLAGS) -c $< -o $@
+
+obj/e6g/wire/%.o: src/%.cpp ../include/mapr/e3/e3_wire.hpp \
+                  src/e6g/ir_transport.hpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(E6_CXXFLAGS) -c $< -o $@
+
+bin/e6g_gate: $(E6_LIB_OBJS) $(E6_GATE_OBJS) | bin/c18_size_worker
+	@mkdir -p bin
+	$(CXX) $(E6_CXXFLAGS) -o $@ $^ -pthread
+
+bin/e6g_wire_worker: $(E6_WIRE_OBJS)
+	@mkdir -p bin
+	$(CXX) $(E6_CXXFLAGS) -o $@ $^ -pthread
+
+bin/e6g_test: $(E6_TEST_SRCS)
+	@mkdir -p bin
+	$(CXX) $(E6_CXXFLAGS) -I. -Isrc/e6g -o $@ $(E6_TEST_SRCS) -pthread
+
+e6-test: bin/e6g_test
+	./bin/e6g_test ..
+
+bin/e6g_test_san: $(E6_TEST_SRCS)
+	@mkdir -p bin
+	$(CXX) $(E6_SANFLAGS) -o $@ $(E6_TEST_SRCS) -pthread
+
+e6-test-san: bin/e6g_test_san
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 ./bin/e6g_test_san ..
+
+e6-isolation: bin/e6g_gate bin/e6g_wire_worker
+	@set -euo pipefail; \
+	  component=(../include/mapr/e6/e6_plan.hpp ../include/mapr/e6/e6_select.hpp \
+	             ../include/mapr/e6/e6_classify.hpp src/e6/e6_plan.cpp \
+	             src/e6/e6_select.cpp src/e6/e6_classify.cpp src/e6/spill_store.cpp \
+	             src/e6/size_boundary.hpp); \
+	  if grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"]mapr/e3/|mapr/e7/|e6_plugin|marp/oracle' "$${component[@]}"; then \
+	    echo 'FAIL: downstream header in E6 component'; exit 1; fi; \
+	  if nm -C --undefined-only obj/e6g/lib/e6/e6_select.o obj/e6g/lib/e6/e6_plan.o \
+	       obj/e6g/lib/e6/e6_classify.o obj/e6g/lib/e6/spill_store.o \
+	       | grep -nE 'marp::v2::(encode_to|encode\(|decode_stream|decode\(|validate\()'; then \
+	    echo 'FAIL: E3 wire symbol in E6 component object'; exit 1; fi; \
+	  if nm -C bin/e6g_gate | grep -nE 'marp::v2::(encode_to|decode_stream|validate\()|e7::|mapr::v2::Plugin|dlopen|dlsym'; then \
+	    echo 'FAIL: E3 wire, E7, or plugin linked into integrated gate process'; exit 1; fi; \
+  nm -C bin/e6g_wire_worker | grep -F 'marp::v2::encode_to' >/dev/null || { echo 'FAIL: E3 worker lacks encode_to'; exit 1; }; \
+  nm -C bin/e6g_wire_worker | grep -F 'marp::v2::decode_stream' >/dev/null || { echo 'FAIL: E3 worker lacks decode_stream'; exit 1; }; \
+	  echo 'E6 component and gate boundary PASS; E3 wire operations isolated to harness worker.'
+
+e6-evidence: e6-all
+	./bin/e6g_gate --root ..
+
+e6-verify-evidence: bin/e6g_gate
+	./bin/e6g_gate --root .. --verify
+
+e6-repeat: e6-all
+	@rm -rf build/e6-repeat
+	./bin/e6g_gate --root .. --out-root build/e6-repeat
+	@set -euo pipefail; files=( \
+	  specs_and_reports/v2/gates/E6-G.tsv \
+	  specs_and_reports/v2/logs/E6-G.log \
+	  specs_and_reports/v2/logs/E6-G-determinism.log \
+	  specs_and_reports/v2/logs/E6-G-tiebreak.log \
+	  specs_and_reports/v2/logs/E6-G-classify.log \
+	  specs_and_reports/v2/corpus/E6/corpus.tsv \
+	  specs_and_reports/v2/corpus/E6/coverage.tsv \
+	  specs_and_reports/v2/corpus/E6/real/F12.zlib \
+	  specs_and_reports/v2/evidence/E6/SHA256SUMS \
+	  REPORT/E6/E6-GATE-REPORT.md ); \
+	  for file in "$${files[@]}"; do cmp -s "../$$file" "build/e6-repeat/$$file" || { \
+	    echo "FAIL: repeat-root artifact differs: $$file"; exit 1; }; done; \
+	  echo 'E6-G repeat-root byte identity PASS.'
+
+e6-check: e6-all e6-isolation e6-test e6-test-san e6-evidence e6-verify-evidence e6-repeat
+
+e6-clean:
+	rm -rf obj/e6g
+	rm -f bin/e6g_gate bin/e6g_wire_worker bin/e6g_test bin/e6g_test_san
+	rm -rf build/e6-repeat
